@@ -5,12 +5,12 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
-\defined('NEWBB_FUNCTIONS_INI') || require \dirname(__DIR__) . '/include/functions.ini.php';
+\defined('NEWBB_FUNCTIONS_INI') || require __DIR__ . '/functions.ini.php';
 
 \define('NEWBB_STATS_TYPE_TOPIC', 1);
 \define('NEWBB_STATS_TYPE_POST', 2);
@@ -27,33 +27,30 @@ namespace XoopsModules\Newbb;
  */
 class StatsHandler
 {
-    /** @var \XoopsMySQLDatabase|null $db */
-    public ?\XoopsMySQLDatabase $db;
-    /** @var string $table */
-    public string $table;
-    /** @var array $param */
-    public array $param = [
+    public $db;
+    public $table;
+    public $param = [
         'type'   => ['topic', 'post', 'digest', 'view'],
         'period' => ['total', 'day', 'week', 'month'],
     ];
 
     /**
-     * @param \XoopsMySQLDatabase|null $db
+     * @param null|\XoopsDatabase $db
      */
-    public function __construct(\XoopsMySQLDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
-        $this->db = $db;
-        //if (!$db || !($db instanceof \XoopsMySQLDatabase)) {
-//        $this->db = $GLOBALS['xoopsDB'];
+        //$this->db = $db;
+        //if (!$db || !($db instanceof \XoopsDatabase)) {
+        $this->db = $GLOBALS['xoopsDB'];
         //}
         $this->table = $this->db->prefix('newbb_stats');
     }
 
     /**
-     * @param \XoopsMySQLDatabase|null $db
+     * @param null|\XoopsDatabase $db
      * @return StatsHandler
      */
-    public static function getInstance(\XoopsMySQLDatabase $db = null): StatsHandler
+    public static function getInstance(?\XoopsDatabase $db = null)
     {
         static $instance;
         if (null === $instance) {
@@ -64,17 +61,17 @@ class StatsHandler
     }
 
     /**
-     * @param int|string $id
-     * @param string     $type
-     * @param int        $increment
+     * @param       $id
+     * @param       $type
+     * @param int   $increment
      * @return bool
      */
-    public function update($id, string $type, int $increment = 1): bool
+    public function update($id, $type, $increment = 1)
     {
         $id        = (int)$id;
         $increment = (int)$increment;
 
-        if ($increment !== 0 || false === ($type = \array_search($type, $this->param['type'], true))) {
+        if (empty($increment) || false === ($type = \array_search($type, $this->param['type'], true))) {
             return false;
         }
 
@@ -87,7 +84,7 @@ class StatsHandler
                   . '    WHERE '
                   . "        (stats_id = '0' OR stats_id = '{$id}') "
                   . "        AND stats_type='{$type}' ";
-        $result = $this->db->queryF($sql);
+        $result = $this->db->exec($sql);
         $rows   = $this->db->getAffectedRows();
         if (0 == $rows) {
             $sql    = "    INSERT INTO {$this->table}"
@@ -105,9 +102,9 @@ class StatsHandler
                       . "        ('0', '{$increment}', '{$type}', '"
                       . \array_search('month', $this->param['period'], true)
                       . "', NOW(), '%Y%m')";
-            $result = $this->db->queryF($sql);
+            $result = $this->db->exec($sql);
         }
-        if ($rows < 2 * (is_countable($this->param['period']) ? \count($this->param['period']) : 0) && !empty($id)) {
+        if ($rows < 2 * \count($this->param['period']) && !empty($id)) {
             $sql    = "    INSERT INTO {$this->table}"
                       . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) '
                       . '    VALUES '
@@ -123,23 +120,19 @@ class StatsHandler
                       . "        ('{$id}', '{$increment}', '{$type}', '"
                       . \array_search('month', $this->param['period'], true)
                       . "', NOW(), '%Y%m')";
-            $result = $this->db->queryF($sql);
+            $result = $this->db->exec($sql);
         }
-        return $result;
     }
 
     /**
-     *  Get stats of "Today"
+     * Get stats of "Today"
      *
      * @param array $ids     ID of forum: > 0, forum; 0 - global; empty - all
      * @param array $types   type of stats items: 1 - topic; 2 - post; 3 - digest; 4 - click; empty - all
      * @param array $periods time period: 1 - all time; 2 - today; 3 - this week; 4 - this month; empty - all
-     *
-     * @return array[][]
-     *
-     * @psalm-return array<string, array<array>>
+     * @return array
      */
-    public function getStats(array $ids = [], array $types = [], array $periods = []): array
+    public function getStats(array $ids = [], array $types = [], array $periods = [])
     {
         $ret = [];
 
@@ -151,25 +144,25 @@ class StatsHandler
         foreach ($periods as $period) {
             $_periods[] = \array_search($period, $this->param['period'], true);
         }
-        $sql    = '    SELECT stats_id, stats_value, stats_type, stats_period ' . "    FROM {$this->table} " . '    WHERE ' . "        ( time_format = '' OR DATE_FORMAT(time_update, time_format) = DATE_FORMAT(NOW(), time_format) ) " . '        ' . ($ids === [] ? '' : 'AND stats_id IN (' . \implode(
+        $sql    = '    SELECT stats_id, stats_value, stats_type, stats_period ' . "    FROM {$this->table} " . '    WHERE ' . "        ( time_format = '' OR DATE_FORMAT(time_update, time_format) = DATE_FORMAT(NOW(), time_format) ) " . '        ' . (empty($ids) ? '' : 'AND stats_id IN (' . \implode(
                     ', ',
                     \array_map(
                         '\intval',
                         $ids
                     )
-                ) . ')') . '        ' . ($_types === [] ? '' : 'AND stats_type IN (' . \implode(', ', $_types) . ')') . '        ' . ($_periods === [] ? '' : 'AND stats_period IN (' . \implode(', ', $_periods) . ')');
+                ) . ')') . '        ' . (empty($_types) ? '' : 'AND stats_type IN (' . \implode(', ', $_types) . ')') . '        ' . (empty($_periods) ? '' : 'AND stats_period IN (' . \implode(', ', $_periods) . ')');
         $result = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($row = $this->db->fetchArray($result))) {
-                $ret[(string)$row['stats_id']][$this->param['type'][$row['stats_type']]][$this->param['period'][$row['stats_period']]] = $row['stats_value'];
-            }
+
+        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
+            $ret[(string)$row['stats_id']][$this->param['type'][$row['stats_type']]][$this->param['period'][$row['stats_period']]] = $row['stats_value'];
         }
+
         return $ret;
     }
 
     public function reset(): void
     {
-        $this->db->queryF('TRUNCATE TABLE ' . $this->table);
+        $this->db->exec('TRUNCATE TABLE ' . $this->table);
         $now        = \time();
         $time_start = [
             'day'   => '%Y%j',
@@ -179,101 +172,82 @@ class StatsHandler
         $counts     = [];
 
         $sql = '    SELECT forum_id' . '    FROM ' . $this->db->prefix('newbb_forums');
-        $ret = $this->db->query($sql);
-        if (!$this->db->isResultSet($ret)) {
-            \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-        }
-        while ([$forum_id] = $this->db->fetchRow($ret)) {
+        $ret = Utility::queryAndCheck($this->db, $sql);
+        while (\is_array($_xfRow = (($this->db->isResultSet($ret) && ($ret instanceof \mysqli_result)) ? $this->db->fetchRow($ret) : false)) && ([$forum_id] = $_xfRow)) {
             $sql    = '    SELECT COUNT(*), SUM(topic_views)' . '    FROM ' . $this->db->prefix('newbb_topics') . "    WHERE approved=1 AND forum_id = {$forum_id}";
-            $result = $this->db->query($sql);
-            if (!$this->db->isResultSet($result)) {
-                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-            }
-            [$topics, $views] = $this->db->fetchRow($result);
-            $this->update($forum_id, 'topic', (int)$topics);
-            $this->update($forum_id, 'view', (int)$views);
+            $result = Utility::queryAndCheck($this->db, $sql);
+            [$topics, $views] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null, null];
+            $this->update($forum_id, 'topic', $topics);
+            $this->update($forum_id, 'view', $views);
 
             $sql    = '    SELECT COUNT(*)' . '    FROM ' . $this->db->prefix('newbb_topics') . "    WHERE approved=1 AND topic_digest >0 AND forum_id = {$forum_id}";
-            $result = $this->db->query($sql);
-            if (!$this->db->isResultSet($result)) {
-                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-            }
-            [$digests] = $this->db->fetchRow($result);
-            $this->update($forum_id, 'digest', (int)$digests);
+            $result = Utility::queryAndCheck($this->db, $sql);
+            [$digests] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
+            $this->update($forum_id, 'digest', $digests);
 
             $sql    = '    SELECT COUNT(*)' . '    FROM ' . $this->db->prefix('newbb_posts') . "    WHERE approved=1 AND forum_id = {$forum_id}";
-            $result = $this->db->query($sql);
-            if (!$this->db->isResultSet($result)) {
-                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-            }
-            [$posts] = $this->db->fetchRow($result);
-            $this->update($forum_id, 'post', (int)$posts);
+            $result = Utility::queryAndCheck($this->db, $sql);
+            [$posts] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
+            $this->update($forum_id, 'post', $posts);
 
             foreach ($time_start as $period => $format) {
                 $sql    = '    SELECT COUNT(*), SUM(topic_views)' . '    FROM ' . $this->db->prefix('newbb_topics') . "    WHERE approved=1 AND forum_id = {$forum_id}" . "        AND FROM_UNIXTIME(topic_time, '{$format}') >= FROM_UNIXTIME({$now}, '{$format}')";
-                $result = $this->db->query($sql);
-                if (!$this->db->isResultSet($result)) {
-                    \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-                }
-                [$topics, $views] = $this->db->fetchRow($result);
+                $result = Utility::queryAndCheck($this->db, $sql);
+                [$topics, $views] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null, null];
                 $views = empty($views) ? 0 : $views; // null check
-
-                $sql    = " INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('{$forum_id}', '{$topics}', '" . \array_search('topic', $this->param['type'], true) . "', '" . \array_search(
+                $this->db->exec(
+                    "    INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('{$forum_id}', '{$topics}', '" . \array_search('topic', $this->param['type'], true) . "', '" . \array_search(
                         $period,
                         $this->param['period'],
                         true
-                    ) . "', NOW(), '{$format}')";
-                $result = $this->db->queryF($sql);
-
-                $sql    = " INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('{$forum_id}', '{$views}', '" . \array_search('view', $this->param['type'], true) . "', '" . \array_search(
+                    ) . "', NOW(), '{$format}')"
+                );
+                $this->db->exec(
+                    "    INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('{$forum_id}', '{$views}', '" . \array_search('view', $this->param['type'], true) . "', '" . \array_search(
                         $period,
                         $this->param['period'],
                         true
-                    ) . "', NOW(), '{$format}')";
-                $result = $this->db->queryF($sql);
+                    ) . "', NOW(), '{$format}')"
+                );
                 @$counts['topic'][$period] += $topics;
                 @$counts['view'][$period] += $views;
 
                 $sql    = '    SELECT COUNT(*)' . '    FROM ' . $this->db->prefix('newbb_topics') . "    WHERE approved=1 AND topic_digest >0 AND forum_id = {$forum_id}" . "        AND FROM_UNIXTIME(digest_time, '{$format}') >= FROM_UNIXTIME({$now}, '{$format}')";
-                $result = $this->db->query($sql);
-                if (!$this->db->isResultSet($result)) {
-                    \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-                }
-                [$digests] = $this->db->fetchRow($result);
-                $sql    = " INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('{$forum_id}', '{$digests}', '" . \array_search('digest', $this->param['type'], true) . "', '" . \array_search(
+                $result = Utility::queryAndCheck($this->db, $sql);
+                [$digests] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
+                $this->db->exec(
+                    "    INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('{$forum_id}', '{$digests}', '" . \array_search('digest', $this->param['type'], true) . "', '" . \array_search(
                         $period,
                         $this->param['period'],
                         true
-                    ) . "', NOW(), '{$format}')";
-                $result = $this->db->queryF($sql);
+                    ) . "', NOW(), '{$format}')"
+                );
                 @$counts['digest'][$period] += $digests;
 
-                $sql    = ' SELECT COUNT(*)' . '    FROM ' . $this->db->prefix('newbb_posts') . "    WHERE approved=1 AND forum_id = {$forum_id}" . "        AND FROM_UNIXTIME(post_time, '{$format}') >= FROM_UNIXTIME({$now}, '{$format}')";
-                $result = $this->db->query($sql);
-                if (!$this->db->isResultSet($result)) {
-                    \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-                }
-                [$posts] = $this->db->fetchRow($result);
-                $sql    = " INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('{$forum_id}', '{$posts}', '" . \array_search('post', $this->param['type'], true) . "', '" . \array_search(
+                $sql    = '    SELECT COUNT(*)' . '    FROM ' . $this->db->prefix('newbb_posts') . "    WHERE approved=1 AND forum_id = {$forum_id}" . "        AND FROM_UNIXTIME(post_time, '{$format}') >= FROM_UNIXTIME({$now}, '{$format}')";
+                $result = Utility::queryAndCheck($this->db, $sql);
+                [$posts] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
+                $this->db->exec(
+                    "    INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('{$forum_id}', '{$posts}', '" . \array_search('post', $this->param['type'], true) . "', '" . \array_search(
                         $period,
                         $this->param['period'],
                         true
-                    ) . "', NOW(), '{$format}')";
-                $result = $this->db->queryF($sql);
+                    ) . "', NOW(), '{$format}')"
+                );
                 @$counts['post'][$period] += $posts;
             }
         }
 
-        $sql    = "    DELETE FROM {$this->table}" . "    WHERE stats_id = '0' AND stats_period <> " . \array_search('total', $this->param['period'], true);
-        $result = $this->db->queryF($sql);
+        $this->db->exec("    DELETE FROM {$this->table}" . "    WHERE stats_id = '0' AND stats_period <> " . \array_search('total', $this->param['period'], true));
         foreach ($time_start as $period => $format) {
             foreach (\array_keys($counts) as $type) {
-                $sql    = " INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('0', '{$counts[$type][$period]}', '" . \array_search($type, $this->param['type'], true) . "', '" . \array_search(
+                $this->db->exec(
+                    "    INSERT INTO {$this->table}" . '        (`stats_id`, `stats_value`, `stats_type`, `stats_period`, `time_update`, `time_format`) ' . '    VALUES ' . "        ('0', '{$counts[$type][$period]}', '" . \array_search($type, $this->param['type'], true) . "', '" . \array_search(
                         $period,
                         $this->param['period'],
                         true
-                    ) . "', NOW(), '{$format}')";
-                $result = $this->db->queryF($sql);
+                    ) . "', NOW(), '{$format}')"
+                );
             }
         }
     }

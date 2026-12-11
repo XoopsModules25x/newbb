@@ -13,7 +13,7 @@ namespace XoopsModules\Newbb;
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       phppp (D.J., infomax@gmail.com)
  * @author       XOOPS Development Team
@@ -27,18 +27,12 @@ if (!\class_exists('ObjectTree')) {
     class ObjectTree extends \XoopsObjectTree
     {
         /**
-         * Constructor
-         *
-         * @param array       $objectArr Array of {@link XoopsObject}s
-         * @param string|null $myId      field name of object ID
-         * @param string|null $parentId  field name of parent object ID
-         * @param string|null $rootId    field name of root object ID
+         * @param array       $objectArr
+         * @param string|null $rootId
          */
-        public function __construct(array $objectArr, $myId = null, $parentId = null, $rootId = null)
+        public function __construct($objectArr, $rootId = null)
         {
-            $myId     ??= 'forum_id';
-            $parentId ??= 'parent_forum';
-            parent::__construct($objectArr, $myId, $parentId, $rootId);
+            parent::__construct($objectArr, 'forum_id', 'parent_forum', $rootId);
         }
 
         /**
@@ -48,16 +42,16 @@ if (!\class_exists('ObjectTree')) {
          * @param array      $ret           (reference to a string when called from outside) Result from previous recursions
          * @param string     $prefix_orig   String to indent items at deeper levels
          * @param string     $prefix_curr   String to indent the current item
-         * @param array|null $tags
+         * @param null|array $tags
          * @internal  param string $fieldName Name of the member variable from the
          *                                  node objects that should be used as the title for the options.
          * @internal  param string $selected Value to display as selected
          * @access    private
          */
-        private function makeTreeItems(int $key, array &$ret, string $prefix_orig, string $prefix_curr = '', array $tags = null): void
+        protected function makeTreeItems($key, &$ret, $prefix_orig, $prefix_curr = '', $tags = null): void
         {
             if ($key > 0) {
-                if (\count((array) $tags) > 0) {
+                if (\count($tags) > 0) {
                     foreach ($tags as $tag) {
                         $ret[$key][$tag] = $this->tree[$key]['obj']->getVar($tag);
                     }
@@ -77,9 +71,9 @@ if (!\class_exists('ObjectTree')) {
         /**
          * Make a select box with options from the tree
          *
-         * @param string     $prefix           String to indent deeper levels
-         * @param int        $key              ID of the object to display as the root of select options
-         * @param array|null $tags
+         * @param string $prefix           String to indent deeper levels
+         * @param int    $key              ID of the object to display as the root of select options
+         * @param null   $tags
          * @return array  HTML select box
          * @internal param string $name Name of the select box
          * @internal param string $fieldName Name of the member variable from the
@@ -87,7 +81,7 @@ if (!\class_exists('ObjectTree')) {
          * @internal param string $selected Value to display as selected
          * @internal param bool $addEmptyOption Set TRUE to add an empty option with value "0" at the top of the hierarchy
          */
-        public function &makeTree(string $prefix = '-', int $key = 0, array $tags = null): array
+        public function &makeTree($prefix = '-', $key = 0, $tags = null)
         {
             $ret = [];
             $this->makeTreeItems($key, $ret, $prefix, '', $tags);
@@ -107,7 +101,7 @@ if (!\class_exists('ObjectTree')) {
          * @param string $prefix_curr   String to indent the current item
          * @access    private
          */
-        public function _makeSelBoxOptions(string $fieldName, string $selected, int $key, string &$ret, string $prefix_orig, string $prefix_curr = ''): void
+        public function _makeSelBoxOptions($fieldName, $selected, $key, &$ret, $prefix_orig, $prefix_curr = ''): void
         {
             if ($key > 0) {
                 $value = $this->tree[$key]['obj']->getVar($this->myId);
@@ -148,9 +142,9 @@ if (!\class_exists('ObjectTree')) {
             $addEmptyOption = false,
             $key = 0,
             $extra = ''
-        ): string { //makeSelBox($name, $prefix = '-', $selected = '', $EmptyOption = false, $key = 0)
+        ) { //makeSelBox($name, $prefix = '-', $selected = '', $EmptyOption = false, $key = 0)
             $trace = \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-            \trigger_error("makeSelBox() is deprecated since 2.5.9, please use makeSelectElement(), accessed from {$trace[0]['file']} line {$trace[0]['line']},");
+            \trigger_error("makeSelBox() is deprecated since 2.5.9, please use makeSelectElement(), accessed from {$trace[0]['file']} line {$trace[0]['line']},", E_USER_DEPRECATED);
 
             $ret = '<select name=' . $name . '>';
             if (!empty($addEmptyOption)) {
@@ -170,7 +164,7 @@ if (!\class_exists('ObjectTree')) {
          * @param int    $depth level of subcategories
          * @internal param array $tags fields to be used
          */
-        public function getAllChildObject(string $key, array &$ret, int $depth = 0): void
+        public function getAllChildObject($key, &$ret, $depth = 0): void
         {
             if (0 == --$depth) {
                 return;
@@ -194,7 +188,7 @@ if (!\class_exists('ObjectTree')) {
          * @return array
          * @internal param array $tags fields to be used
          */
-        public function &makeObjectTree($key = 0, int $depth = 0): array
+        public function &makeObjectTree($key = 0, $depth = 0)
         {
             $ret = [];
             if ($depth > 0) {
@@ -213,7 +207,7 @@ if (!\class_exists('ObjectTree')) {
          * @param array  $tags  fields to be used
          * @param int    $depth level of subcategories
          */
-        public function getAllChildArray(string $key, array &$ret, array $tags = [], int $depth = 0): void
+        public function getAllChildArray($key, &$ret, array $tags = [], $depth = 0): void
         {
             if (0 == --$depth) {
                 return;
@@ -240,11 +234,11 @@ if (!\class_exists('ObjectTree')) {
          * Make a tree for the array
          *
          * @param int|string $key   top key of the tree
-         * @param array|null $tags  fields to be used
+         * @param array      $tags  fields to be used
          * @param int        $depth level of subcategories
          * @return array
          */
-        public function &makeArrayTree($key = 0, array $tags = null, int $depth = 0): array
+        public function &makeArrayTree($key = 0, $tags = null, $depth = 0)
         {
             $ret = [];
             if ($depth > 0) {
@@ -258,12 +252,12 @@ if (!\class_exists('ObjectTree')) {
         /**#@+
          * get all parent forums
          *
-         * @param int $key     ID of the child object
+         * @param string $key     ID of the child object
          * @param array  $ret     (empty when called from outside) Result from previous recursions
          * @param int    $uplevel (empty when called from outside) level of recursion
          * @return array  Array of parent nodes.
          */
-        public function &myGetParentForums(int $key, array $ret = [], int $uplevel = 0): array
+        public function &myGetParentForums($key, array $ret = [], $uplevel = 0)
         {
             if (isset($this->tree[$key]['parent'], $this->tree[$this->tree[$key]['parent']]['obj'])) {
                 $ret[$uplevel] = $this->tree[$this->tree[$key]['parent']]['obj'];
@@ -280,11 +274,11 @@ if (!\class_exists('ObjectTree')) {
         }
 
         /**
-         * @param int|string $key
+         * @param        $key
          * @param bool   $reverse
          * @return array
          */
-        public function &getParentForums($key, bool $reverse = true): array
+        public function &getParentForums($key, $reverse = true)
         {
             $ret  = [];
             $pids = [];

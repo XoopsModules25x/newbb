@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, https://xoops.org/, http://jp.xoops.org/
  * @author       XOOPS Development Team
@@ -43,7 +43,6 @@ $configurator = new Configurator();
 
 $myts = \MyTextSanitizer::getInstance();
 
-$xoopsTpl = null;
 if (!isset($GLOBALS['xoopsTpl']) || !($GLOBALS['xoopsTpl'] instanceof \XoopsTpl)) {
     require_once $GLOBALS['xoops']->path('class/template.php');
     $xoopsTpl = new \XoopsTpl();

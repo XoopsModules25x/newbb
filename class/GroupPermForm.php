@@ -10,23 +10,22 @@ use XoopsModules\Newbb;
 class GroupPermForm extends \XoopsGroupPermForm
 {
     /**
-     * @param string $title
-     * @param int    $modid
-     * @param string $permname
-     * @param string $permdesc
+     * @param        $title
+     * @param        $modid
+     * @param        $permname
+     * @param        $permdesc
      * @param string $url
-     * @param bool   $anonymous
      */
-    public function __construct($title, $modid, $permname, $permdesc, $url = '', $anonymous = false)
+    public function __construct($title, $modid, $permname, $permdesc, $url = '')
     {
-        parent::__construct($title, $modid, $permname, $permdesc, $url, $anonymous);
+        parent::__construct($title, $modid, $permname, $permdesc, $url);
     }
 
     /**
-     * @param string $title
-     * @param int    $modid
-     * @param string $permname
-     * @param string $permdesc
+     * @param        $title
+     * @param        $modid
+     * @param        $permname
+     * @param        $permdesc
      * @param string $url
      */
 
@@ -41,7 +40,8 @@ class GroupPermForm extends \XoopsGroupPermForm
     /**
      * @return string
      */
-    public function render(): string
+    #[\Override]
+    public function render()
     {
         // load all child ids for javascript codes
         foreach (\array_keys($this->_itemTree) as $item_id) {
@@ -49,9 +49,9 @@ class GroupPermForm extends \XoopsGroupPermForm
             $this->_loadAllChildItemIds($item_id, $this->_itemTree[$item_id]['allchild']);
         }
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $glist         = $memberHandler->getGroupList();
         foreach (\array_keys($glist) as $i) {
             // get selected item id(s) for each group
@@ -62,11 +62,11 @@ class GroupPermForm extends \XoopsGroupPermForm
             unset($ele);
         }
         $tray = new \XoopsFormElementTray('');
-        $tray->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
-        $tray->addElement(new \XoopsFormButton('', 'reset', _CANCEL, 'reset'));
+        $tray->addElement(new \XoopsFormButton('', 'submit', \_SUBMIT, 'submit'));
+        $tray->addElement(new \XoopsFormButton('', 'reset', \_CANCEL, 'reset'));
         $this->addElement($tray);
         $ret      = '<br><strong>' . $this->getTitle() . '</strong><br>' . $this->_permDesc . '<br>';
-        $ret      .= "<form name='" . $this->getName() . "' id='" . $this->getName() . "' action='" . $this->getAction() . "' method='" . $this->getMethod() . "'" . $this->getExtra() . ">\n<table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%; vertical-align: top;'>\n";
+        $ret      .= "<form name='" . $this->getName() . "' id='" . $this->getName() . "' action='" . $this->getAction() . "' method='" . $this->getMethod() . "'" . $this->getExtra() . ">\n<table width='100%' class='outer' cellspacing='1' valign='top'>\n";
         $elements = $this->getElements();
         $hidden   = '';
         foreach (\array_keys($elements) as $i) {
@@ -75,7 +75,7 @@ class GroupPermForm extends \XoopsGroupPermForm
             } elseif ($elements[$i]->isHidden()) {
                 $hidden .= $elements[$i]->render();
             } else {
-                $ret .= "<tr valign='top' style='text-align:left;'><td class='head'>" . $elements[$i]->getCaption();
+                $ret .= "<tr valign='top' align='left'><td class='head'>" . $elements[$i]->getCaption();
                 if ('' !== $elements[$i]->getDescription()) {
                     $ret .= '<br><br><span style="font-weight: normal;">' . $elements[$i]->getDescription() . '</span>';
                 }

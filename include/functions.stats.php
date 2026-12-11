@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -12,7 +12,8 @@
 use XoopsModules\Newbb\{Helper,
     PostHandler,
     StatsHandler,
-    TopicHandler
+    TopicHandler,
+    Utility
 };
 
 /** @var Helper $helper */
@@ -27,7 +28,7 @@ if (!defined('NEWBB_FUNCTIONS_STATS')) {
     /**
      * @return array
      */
-    function newbbGetStats(): array
+    function newbbGetStats()
     {
         /** @var StatsHandler $statsHandler */
         $statsHandler = Helper::getInstance()->getHandler('Stats');
@@ -37,12 +38,12 @@ if (!defined('NEWBB_FUNCTIONS_STATS')) {
     }
 
     /**
-     * @param int    $id
-     * @param string $type
+     * @param        $id
+     * @param        $type
      * @param int    $increment
      * @return bool
      */
-    function newbbUpdateStats(int $id, string $type, int $increment = 1): bool
+    function newbbUpdateStats($id, $type, $increment = 1)
     {
         /** @var StatsHandler $statsHandler */
         $statsHandler = Helper::getInstance()->getHandler('Stats');
@@ -57,10 +58,10 @@ if (!defined('NEWBB_FUNCTIONS_STATS')) {
      * @param string $forum_id
      * @return int
      */
-    function getTotalTopics(string $forum_id = ''): int
+    function getTotalTopics($forum_id = '')
     {
         $topicHandler = Helper::getInstance()->getHandler('Topic');
-        $criteria     = new \CriteriaCompo(new \Criteria('approved', '0', '>'));
+        $criteria     = new \CriteriaCompo(new \Criteria('approved', 0, '>'));
         if ($forum_id) {
             $criteria->add(new \Criteria('forum_id', (int)$forum_id));
         }
@@ -73,17 +74,14 @@ if (!defined('NEWBB_FUNCTIONS_STATS')) {
     * Also can return the number of users on the system.
     */
     /**
-     * @param int|null    $id
-     * @param string|null $type
+     * @param int    $id
+     * @param string $type
      * @return int
      */
-    function getTotalPosts(?int $id = 0, string $type = null): int
+    function getTotalPosts($id = 0, $type = 'all')
     {
-        $id          ??= 0;
-        $type        ??= 'all';
-        $postHandler = Helper::getInstance()
-                             ->getHandler('Post');
-        $criteria    = new \CriteriaCompo(new \Criteria('approved', '0', '>'));
+        $postHandler = Helper::getInstance()->getHandler('Post');
+        $criteria    = new \CriteriaCompo(new \Criteria('approved', 0, '>'));
         switch ($type) {
             case 'forum':
                 if ($id > 0) {
@@ -109,14 +107,11 @@ if (!defined('NEWBB_FUNCTIONS_STATS')) {
     function getTotalViews()
     {
         $sql = 'SELECT sum(topic_views) FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . ' ';
-        $result = $GLOBALS['xoopsDB']->query($sql);
-        if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-            //            \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
+        $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+        if (!$result) {
             return null;
         }
-        
-        [$total] = $GLOBALS['xoopsDB']->fetchRow($result);
-
+        [$total] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
         return $total;
     }
 }

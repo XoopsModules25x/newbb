@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.3
  * @author          irmtfan <irmtfan@yahoo.com>
@@ -32,12 +32,14 @@ $js_rel_path = $iconHandler->getPath('language/' . $GLOBALS['xoopsConfig']['lang
 xoops_load('XoopsLists');
 $allfiles = \XoopsLists::getFileListAsArray($GLOBALS['xoops']->path($js_rel_path));
 foreach ($allfiles as $jsfile) {
-    if ('js' === \mb_strtolower(pathinfo((string) $jsfile, PATHINFO_EXTENSION))) {
+    if ('js' === \mb_strtolower(pathinfo($jsfile, PATHINFO_EXTENSION))) {
         $xoTheme->addScript($js_rel_path . '/' . $jsfile);
     }
 }
 global $forumCookie;  // for $forumCookie["prefix"] revert last change - use global instead of include
 // add toggle script
 //$toggle_script = "var toggle_cookie=\"" . $forumCookie['prefix'] . 'G' . '\';';
-$toggle_script = 'let toggle_cookie="' . (isset($forumCookie['prefix'])?:'') . 'G";';
-$xoTheme->addScript('', ['type' => 'text/javascript'], $toggle_script);
+if (isset($forumCookie)) {
+    $toggle_script = 'var toggle_cookie="' . $forumCookie['prefix'] . 'G";';
+    $xoTheme->addScript(null, ['type' => 'text/javascript'], $toggle_script);
+}

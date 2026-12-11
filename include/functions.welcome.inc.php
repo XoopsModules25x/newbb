@@ -3,18 +3,16 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
 
 use Xmf\IPAddress;
-use XoopsModules\Newbb\{
-    Helper,
-    PermissionHandler
-};
+use XoopsModules\Newbb\Helper;
 
+/** @var Helper $helper */
 global $xoopsModule, $myts, $xoopsUser, $forumObject;
 
 if (!defined('XOOPS_ROOT_PATH') || !is_object($forumObject) || !is_object($GLOBALS['xoopsUser'])
@@ -45,8 +43,7 @@ $categories = [];
 /** @var \XoopsModuleHandler $moduleHandler */
 $moduleHandler = xoops_getHandler('module');
 
-$mod = @$moduleHandler->getByDirname('profile');
-$weights = null;
+$mod = @$moduleHandler->getByDirname('profile', true);
 if ($mod) {
     /** @var \XoopsGroupPermHandler $grouppermHandler */
     $grouppermHandler = xoops_getHandler('groupperm');
@@ -55,7 +52,7 @@ if ($mod) {
     if (!defined('_PROFILE_MA_ALLABOUT')) {
         $mod->loadLanguage();
     }
-    /** var PermissionHandler $permHandler */
+    /** var Newbb\PermissionHandler $permHandler */
     $permHandler = Helper::getInstance()->getHandler('Permission');
     $show_ids    = $permHandler->getItemIds('profile_show', $groups, $mod->getVar('mid'));
     $visible_ids = $permHandler->getItemIds('profile_visible', $groups, $mod->getVar('mid'));
@@ -77,7 +74,7 @@ if ($mod) {
 
     // Add core fields
     $categories[0]['cat_title'] = sprintf(_MD_NEWBB_AUTO_CREATE_ABOUT, $GLOBALS['xoopsUser']->getVar('uname'));
-    $avatar                     = trim((string) $GLOBALS['xoopsUser']->getVar('user_avatar'));
+    $avatar                     = trim($GLOBALS['xoopsUser']->getVar('user_avatar'));
     if (!empty($avatar) && 'blank.gif' !== $avatar) {
         $categories[0]['fields'][] = [
             'title' => _MD_NEWBB_AUTO_CREATE_AVATARS,

@@ -5,15 +5,13 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
 
-use XoopsModules\Newbb\{
-    Category
-};
+use XoopsModules\Newbb;
 
 //defined("NEWBB_HANDLER_PERMISSION") || require_once __DIR__  .'/permission.php';
 //define("NEWBB_HANDLER_PERMISSION_CATEGORY", 1);
@@ -21,23 +19,23 @@ use XoopsModules\Newbb\{
 /**
  * Class PermissionCategoryHandler
  */
-class PermissionCategoryHandler extends PermissionHandler
+class PermissionCategoryHandler extends Newbb\PermissionHandler
 {
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         //        $this->PermissionHandler($db);
         parent::__construct($db);
     }
 
     /**
-     * @param int $mid
-     * @param int $id
+     * @param        $mid
+     * @param int    $id
      * @return array
      */
-    public function getValidItems(int $mid, int $id = 0): array
+    public function getValidItems($mid, $id = 0)
     {
         $full_items = [];
         if (empty($mid)) {
@@ -50,17 +48,18 @@ class PermissionCategoryHandler extends PermissionHandler
     }
 
     /**
-     * @param int $cat_id
+     * @param $cat_id
      * @return bool
      */
-    public function deleteByCategory(int $cat_id): bool
+    #[\Override]
+    public function deleteByCategory($cat_id)
     {
         $cat_id = (int)$cat_id;
         if (empty($cat_id)) {
             return false;
         }
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         $criteria         = new \CriteriaCompo(new \Criteria('gperm_modid', $GLOBALS['xoopsModule']->getVar('mid')));
         $criteria->add(new \Criteria('gperm_name', 'category_access'));
         $criteria->add(new \Criteria('gperm_itemid', $cat_id));
@@ -69,23 +68,24 @@ class PermissionCategoryHandler extends PermissionHandler
     }
 
     /**
-     * @param int $category
+     * @param        $category
      * @param array  $groups
      * @return bool
      */
-    public function setCategoryPermission(int $category, array $groups = []): bool
+    #[\Override]
+    public function setCategoryPermission($category, array $groups = [])
     {
         if (\is_object($GLOBALS['xoopsModule']) && 'newbb' === $GLOBALS['xoopsModule']->getVar('dirname')) {
             $mid = $GLOBALS['xoopsModule']->getVar('mid');
         } else {
             /** @var \XoopsModuleHandler $moduleHandler */
-            $moduleHandler = \xoops_getHandler('module');
+            $moduleHandler = xoops_getHandler('module');
             $newbb         = $moduleHandler->getByDirname('newbb');
             $mid           = $newbb->getVar('mid');
         }
         if (empty($groups)) {
             /** @var \XoopsMemberHandler $memberHandler */
-            $memberHandler = \xoops_getHandler('member');
+            $memberHandler = xoops_getHandler('member');
             $glist         = $memberHandler->getGroupList();
             $groups        = \array_keys($glist);
         }

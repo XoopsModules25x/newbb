@@ -51,7 +51,7 @@ if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
 $myts = \MyTextSanitizer::getInstance();
 // Disable cache
 $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 require_once $GLOBALS['xoops']->path('class/xoopsformloader.php');
 
 if (Request::hasVar('submit', 'POST')) {
@@ -155,13 +155,13 @@ if ($postObject->getVar('uid')) {
     $r_name = newbbGetUnameFromId($postObject->getVar('uid'), $GLOBALS['xoopsModuleConfig']['show_realname']);
 } else {
     $poster_name = $postObject->getVar('poster_name');
-    $r_name      = empty($poster_name) ? $GLOBALS['xoopsConfig']['anonymous'] : htmlspecialchars((string)$poster_name, ENT_QUOTES | ENT_HTML5);
+    $r_name      = empty($poster_name) ? $GLOBALS['xoopsConfig']['anonymous'] : htmlspecialchars((string) $poster_name, ENT_QUOTES | ENT_HTML5);
 }
 $r_content = _MD_NEWBB_SUBJECTC . ' ' . $r_subject . '<br>';
 $r_content .= _MD_NEWBB_BY . ' ' . $r_name . ' ' . _MD_NEWBB_ON . ' ' . $r_date . '<br><br>';
 $r_content .= $r_message;
 
-echo "<br><table class='outer' style='padding: 4px; border-collapse: separate; border-spacing: 1px; width: 98%;'><tr><td class='head'>" . $r_subject . '</td></tr>';
+echo "<br><table cellpadding='4' cellspacing='1' width='98%' class='outer'><tr><td class='head'>" . $r_subject . '</td></tr>';
 echo '<tr><td><br>' . $r_content . '<br></td></tr></table>';
 
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

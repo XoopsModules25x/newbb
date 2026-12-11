@@ -10,7 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
@@ -18,7 +18,6 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
-    Forum,
     Helper,
     TopicHandler,
     ForumHandler
@@ -75,8 +74,7 @@ if (is_object($topicObject)) {
 }
 // forum access permission
 $forumHandler = Helper::getInstance()->getHandler('Forum');
-/** @var Forum $forumObject */
-$forumObject = $forumHandler->get($forum_id);
+$forumObject  = $forumHandler->get($forum_id);
 if (!$forumHandler->getPermission($forumObject)) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
 }
@@ -88,38 +86,45 @@ if (!$topicHandler->getPermission($forumObject, $topicObject->getVar('topic_stat
 /** @var \XoopsModuleHandler $moduleHandler */
 $moduleHandler     = xoops_getHandler('module');
 $pollModuleHandler = $moduleHandler->getByDirname($GLOBALS['xoopsModuleConfig']['poll_module']);
-$classPoll = null;
-$pollObject = null;
-$xpPollHandler = null;
 if (is_object($pollModuleHandler) && $pollModuleHandler->getVar('isactive')) {
     // new xoopspoll module
+    // \Xmf\Debug::dump($pollModuleHandler->getVar('version'));
     if ($pollModuleHandler->getVar('version') >= 201) {
-        /** @var \XoopsModules\Xoopspoll\PollHandler $xpPollHandler */
-        $xpPollHandler = $pollHelper->getHandler('Poll');
-        /** @var \XoopsModules\Xoopspoll\Poll $pollObject */
-        $pollObject = $xpPollHandler->get($poll_id); // will create poll if poll_id = 0 exist
+        /** @var \XoopsModules\Xoopspoll\PollHandler $pollHandler */
+        $pollHandler = $pollHelper->getHandler('Poll');
+        /** @var \XoopsModules\Xoopspoll $pollObject */
+        $pollObject = $pollHandler->get($poll_id); // will create new poll, if poll_id = 0
     } elseif ($pollModuleHandler->getVar('version') >= 140) {
         xoops_load('constants', $GLOBALS['xoopsModuleConfig']['poll_module']);
         xoops_load('pollUtility', $GLOBALS['xoopsModuleConfig']['poll_module']);
         xoops_load('request', $GLOBALS['xoopsModuleConfig']['poll_module']);
         xoops_loadLanguage('admin', $GLOBALS['xoopsModuleConfig']['poll_module']);
-        $xpPollHandler = xoops_getModuleHandler('poll', $GLOBALS['xoopsModuleConfig']['poll_module']);
-        $poll_obj      = $xpPollHandler->get($poll_id); // will create poll if poll_id = 0 exist
+//        $pollHandler = xoops_getModuleHandler('poll', $GLOBALS['xoopsModuleConfig']['poll_module']);
+        $pollHandler = $pollHelper->getHandler('Poll');
+        $pollObject      = $pollHandler->get($poll_id); // will create new poll if poll_id = 0
         // old xoopspoll or umfrage or any clone from them
-    } else {
-        require_once $GLOBALS['xoops']->path('modules/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '/include/constants.php');
-        $classPoll  = $topicObject->loadOldPoll();
-        $pollObject = new $classPoll($poll_id); // will create poll if poll_id = 0 exist
+//    } else {
+////        require_once $GLOBALS['xoops']->path('modules/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '/include/constants.php');
+//        $classPoll  = $topicObject->loadOldPoll();
+//        $pollObject = new $classPoll($poll_id); // will create poll, if poll_id = 0 exist
     }
 } else {
     // irmtfan - issue with javascript:history.go(-1)
     redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, _MD_NEWBB_POLLMODULE_ERROR);
 }
 // include header
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
+
+// Creating or editing a poll always requires a logged-in user. Previously a
+// non-object $xoopsUser skipped this whole block instead of being rejected, so a
+// guest fell straight through to the 'add' branch below and reached
+// XoopsPoll::renderForm(), which dereferences $GLOBALS['xoopsUser'] unconditionally.
+if (!is_object($GLOBALS['xoopsUser'])) {
+    redirect_header("viewtopic.php?topic_id={$topic_id}", 2, _NOPERM);
+}
 
 // no admin user permission
-if (is_object($GLOBALS['xoopsUser']) && !newbbIsAdmin($forumObject)) {
+if (!newbbIsAdmin($forumObject)) {
     $perm = false;
     if ($topicHandler->getPermission($forumObject, $topicObject->getVar('topic_status'), 'addpoll')) {
         if (in_array($op, ['add', 'save', 'update'], true) && !$topicObject->getVar('topic_haspoll')
@@ -240,7 +245,7 @@ switch ($op) {
             $poll_form->addElement($weight_text);
             $multi_yn = new \XoopsFormRadioYN(_MD_NEWBB_POLL_ALLOWMULTI, 'multiple', $pollObject->getVar('multiple'));
             $poll_form->addElement($multi_yn);
-            $options_arr  = &$classOption::getAllByPollId($poll_id);
+            $options_arr = $classOption::getAllByPollId($poll_id);
             $notify_value = 1;
             if (0 !== $pollObject->getVar('mail_status')) {
                 $notify_value = 0;
@@ -282,9 +287,9 @@ switch ($op) {
         }
         break; // op: edit
     case 'save':
-        // new xoopspoll module
+        // new Xoopspoll module
         if ($pollModuleHandler->getVar('version') >= 201) {
-            $xpPollHandler->insert($pollObject);
+            $pollHandler->insert($pollObject);
             // old xoopspoll or umfrage or any clone from them
         } elseif ($pollModuleHandler->getVar('version') >= 140) {
         } // old xoopspoll or umfrage or any clone from them
@@ -304,7 +309,7 @@ switch ($op) {
             }
             $option_text = Request::getArray('option_text', '', 'POST');
             foreach ($option_text as $optxt) {
-                if ('' !== trim((string) $optxt)) {
+                if ('' !== trim($optxt)) {
                     $option_empty = false;
                     break;
                 }
@@ -318,7 +323,7 @@ switch ($op) {
             $end_time = Request::getString('end_time', '', 'POST'); // (empty($_POST['end_time'])) ? "" : $_POST['end_time'];
             if ('' !== $end_time) {
                 $timezone = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('timezone') : null;
-                $pollObject->setVar('end_time', userTimeToServerTime(strtotime((string) $end_time), $timezone));
+                $pollObject->setVar('end_time', userTimeToServerTime(strtotime($end_time), $timezone));
             } else {
                 // if expiration date is not set, set it to 10 days from now
                 $pollObject->setVar('end_time', time() + (86400 * 10));
@@ -344,7 +349,7 @@ switch ($op) {
             $option_color = Request::getArray('option_color', null, 'POST');
             $classOption  = $classPoll . 'Option';
             foreach ($option_text as $optxt) {
-                $optxt = trim((string) $optxt);
+                $optxt = trim($optxt);
                 /** @var \XoopsModules\Xoopspoll\Option $optionObject */
                 $optionObject = new $classOption();
                 if ('' !== $optxt) {
@@ -381,7 +386,7 @@ switch ($op) {
 
         $option_text   = Request::getString('option_text', '', 'POST');
         $option_string = is_array($option_text) ? implode('', $option_text) : $option_text;
-        $option_string = trim((string) $option_string);
+        $option_string = trim($option_string);
         if ('' === $option_string) {
             redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, _MD_NEWBB_ERROROCCURED . ': ' . _MD_NEWBB_POLL_POLLOPTIONS . ' !');
         }
@@ -402,11 +407,11 @@ switch ($op) {
 
             //$xuEndTimestamp   = method_exists('XoopsLocal', 'strtotime') ? XoopsLocal::strtotime(Request::getString('xu_end_time', null, 'POST'))
             //                                                             : strtotime(Request::getString('xu_end_time', null, 'POST'));
-            $xuEndTimestamp = strtotime((string) Request::getString('xu_end_time', null, 'POST'));
+            $xuEndTimestamp = strtotime(Request::getString('xu_end_time', null, 'POST'));
             $endTimestamp   = (!Request::getString('xu_end_time', null, 'POST')) ? ($currentTimestamp + PollConstants::DEFAULT_POLL_DURATION) : userTimeToServerTime($xuEndTimestamp);
             //$xuStartTimestamp = method_exists('XoopsLocal', 'strtotime') ? XoopsLocal::strtotime(Request::getString('xu_start_time', null, 'POST'))
             //                                                             : strtotime(Request::getString('xu_start_time', null, 'POST'));
-            $xuStartTimestamp = strtotime((string) Request::getString('xu_start_time', null, 'POST'));
+            $xuStartTimestamp = strtotime(Request::getString('xu_start_time', null, 'POST'));
             $startTimestamp   = (!Request::getString('xu_start_time', null, 'POST')) ? ($endTimestamp - PollConstants::DEFAULT_POLL_DURATION) : userTimeToServerTime($xuStartTimestamp);
 
             //  don't allow changing start time if there are votes in the log
@@ -431,7 +436,7 @@ switch ($op) {
                 'anonymous'   => Request::getInt('anonymous', PollConstants::ANONYMOUS_VOTING_DISALLOWED, 'POST'),
             ];
             $pollObject->setVars($poll_vars);
-            $poll_id = $xpPollHandler->insert($pollObject);
+            $poll_id = $pollHandler->insert($pollObject);
             if (!$poll_id) {
                 $err = $pollObject->getHtmlErrors();
                 exit($err);
@@ -444,7 +449,7 @@ switch ($op) {
             $optionColorArray = Request::getArray('option_color', [], 'POST');
 
             foreach ($optionIdArray as $key => $oId) {
-                if ($oId !== 0 && ($optionObject = $xpOptHandler->get($oId))) {
+                if (!empty($oId) && ($optionObject = $xpOptHandler->get($oId))) {
                     // existing option object so need to update it
                     $optionTextArray[$key] = trim((string) $optionTextArray[$key]);
                     if ('' === $optionTextArray[$key]) {
@@ -453,7 +458,7 @@ switch ($op) {
                             // now remove it from the log
                             $xpLogHandler->deleteByOptionId($optionObject->getVar('option_id'));
                             //update vote count in poll
-                            $xpPollHandler->updateCount($pollObject);
+                            $pollHandler->updateCount($pollObject);
                         } else {
                             xoops_error($xpLogHandler->getHtmlErrors());
                             break;
@@ -479,21 +484,23 @@ switch ($op) {
             }
         } elseif ($pollModuleHandler->getVar('version') >= 140) {
             //        if ($pollModuleHandler->getVar('version') >= 140) {
-            $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
-            $xpLogHandler = xoops_getModuleHandler('log', $GLOBALS['xoopsModuleConfig']['poll_module']);
+//            $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
+//            $xpLogHandler = xoops_getModuleHandler('log', $GLOBALS['xoopsModuleConfig']['poll_module']);
+            $xpOptHandler = $pollHelper->getHandler('Option');
+            $xpLogHandler = $pollHelper->getHandler('Log');
             //            $classRequest = ucfirst($GLOBALS['xoopsModuleConfig']["poll_module"]) . "Request";
-            $classConstants   = ucfirst((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . 'Constants';
-            $notify           = XoopsRequest::getInt('notify', $classConstants::NOTIFICATION_ENABLED, 'POST');
+//            $classConstants   = ucfirst($GLOBALS['xoopsModuleConfig']['poll_module']) . 'Constants';
+            $notify           = Request::getInt('notify', PollConstants::NOTIFICATION_ENABLED, 'POST');
             $currentTimestamp = time();
 
             //$xuEndTimestamp   = method_exists('XoopsLocal', 'strtotime') ? XoopsLocal::strtotime(Request::getString('xu_end_time', null, 'POST'))
             //                                                             : strtotime(Request::getString('xu_end_time', null, 'POST'));
-            $xuEndTimestamp = strtotime((string) Request::getString('xu_end_time', null, 'POST'));
-            $endTimestamp   = (!Request::getString('xu_end_time', null, 'POST')) ? ($currentTimestamp + $classConstants::DEFAULT_POLL_DURATION) : userTimeToServerTime($xuEndTimestamp);
+            $xuEndTimestamp = strtotime(Request::getString('xu_end_time', null, 'POST'));
+            $endTimestamp   = (!Request::getString('xu_end_time', null, 'POST')) ? ($currentTimestamp + PollConstants::DEFAULT_POLL_DURATION) : userTimeToServerTime($xuEndTimestamp);
             //$xuStartTimestamp = method_exists('XoopsLocal', 'strtotime') ? XoopsLocal::strtotime(Request::getString('xu_start_time', null, 'POST'))
             //                                                             : strtotime(Request::getString('xu_start_time', null, 'POST'));
-            $xuStartTimestamp = strtotime((string) Request::getString('xu_start_time', null, 'POST'));
-            $startTimestamp   = (!Request::getString('xu_start_time', null, 'POST')) ? ($endTimestamp - $classConstants::DEFAULT_POLL_DURATION) : userTimeToServerTime($xuStartTimestamp);
+            $xuStartTimestamp = strtotime(Request::getString('xu_start_time', null, 'POST'));
+            $startTimestamp   = (!Request::getString('xu_start_time', null, 'POST')) ? ($endTimestamp - PollConstants::DEFAULT_POLL_DURATION) : userTimeToServerTime($xuStartTimestamp);
 
             //  don't allow changing start time if there are votes in the log
             if (($startTimestamp < $pollObject->getVar('start_time'))
@@ -505,19 +512,19 @@ switch ($op) {
                 'user_id'     => Request::getInt('user_id', $GLOBALS['xoopsUser']->uid(), 'POST'),
                 'question'    => Request::getString('question', null, 'POST'),
                 'description' => Request::getText('description', null, 'POST'),
-                'mail_status' => ($classConstants::NOTIFICATION_ENABLED == $notify) ? $classConstants::POLL_NOT_MAILED : $classConstants::POLL_MAILED,
-                'mail_voter'  => Request::getInt('mail_voter', $classConstants::NOT_MAIL_POLL_TO_VOTER, 'POST'),
+                'mail_status' => (PollConstants::NOTIFICATION_ENABLED == $notify) ? PollConstants::POLL_NOT_MAILED : PollConstants::POLL_MAILED,
+                'mail_voter'  => Request::getInt('mail_voter', PollConstants::NOT_MAIL_POLL_TO_VOTER, 'POST'),
                 'start_time'  => $startTimestamp,
                 'end_time'    => $endTimestamp,
-                'display'     => Request::getInt('display', $classConstants::DO_NOT_DISPLAY_POLL_IN_BLOCK, 'POST'),
-                'visibility'  => Request::getInt('visibility', $classConstants::HIDE_NEVER, 'POST'),
-                'weight'      => Request::getInt('weight', $classConstants::DEFAULT_WEIGHT, 'POST'),
-                'multiple'    => Request::getInt('multiple', $classConstants::NOT_MULTIPLE_SELECT_POLL, 'POST'),
-                'multilimit'  => Request::getInt('multilimit', $classConstants::MULTIPLE_SELECT_LIMITLESS, 'POST'),
-                'anonymous'   => Request::getInt('anonymous', $classConstants::ANONYMOUS_VOTING_DISALLOWED, 'POST'),
+                'display'     => Request::getInt('display', PollConstants::DO_NOT_DISPLAY_POLL_IN_BLOCK, 'POST'),
+                'visibility'  => Request::getInt('visibility', PollConstants::HIDE_NEVER, 'POST'),
+                'weight'      => Request::getInt('weight', PollConstants::DEFAULT_WEIGHT, 'POST'),
+                'multiple'    => Request::getInt('multiple', PollConstants::NOT_MULTIPLE_SELECT_POLL, 'POST'),
+                'multilimit'  => Request::getInt('multilimit', PollConstants::MULTIPLE_SELECT_LIMITLESS, 'POST'),
+                'anonymous'   => Request::getInt('anonymous', PollConstants::ANONYMOUS_VOTING_DISALLOWED, 'POST'),
             ];
             $pollObject->setVars($poll_vars);
-            $poll_id = $xpPollHandler->insert($pollObject);
+            $poll_id = $pollHandler->insert($pollObject);
             if (!$poll_id) {
                 $err = $pollObject->getHtmlErrors();
                 exit($err);
@@ -530,7 +537,7 @@ switch ($op) {
             $optionColorArray = Request::getArray('option_color', [], 'POST');
 
             foreach ($optionIdArray as $key => $oId) {
-                if ($oId !== 0 && ($optionObject = $xpOptHandler->get($oId))) {
+                if (!empty($oId) && ($optionObject = $xpOptHandler->get($oId))) {
                     // existing option object so need to update it
                     $optionTextArray[$key] = trim((string) $optionTextArray[$key]);
                     if ('' === $optionTextArray[$key]) {
@@ -539,7 +546,7 @@ switch ($op) {
                             // now remove it from the log
                             $xpLogHandler->deleteByOptionId($optionObject->getVar('option_id'));
                             //update vote count in poll
-                            $xpPollHandler->updateCount($pollObject);
+                            $pollHandler->updateCount($pollObject);
                         } else {
                             xoops_error($xpLogHandler->getHtmlErrors());
                             break;
@@ -572,7 +579,7 @@ switch ($op) {
             $end_time = Request::getString('end_time', '', 'POST');
             if ('' !== $end_time) {
                 $timezone = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('timezone') : null;
-                $pollObject->setVar('end_time', userTimeToServerTime(strtotime((string) $end_time), $timezone));
+                $pollObject->setVar('end_time', userTimeToServerTime(strtotime($end_time), $timezone));
             }
             $pollObject->setVar('display', 0);
             $pollObject->setVar('weight', Request::getInt('weight', 0, 'POST'));
@@ -580,10 +587,10 @@ switch ($op) {
             $pollObject->setVar('user_id', Request::getInt('user_id', 0, 'POST'));
             if (Request::getInt('notify', 0, 'POST') && $end_time > time()) {
                 // if notify, set mail status to "not mailed"
-                $pollObject->setVar('mail_status', $classConstants::POLL_NOT_MAILED);
+                $pollObject->setVar('mail_status', PollConstants::POLL_NOT_MAILED);
             } else {
                 // if not notify, set mail status to already "mailed"
-                $pollObject->setVar('mail_status', $classConstants::POLL_MAILED);
+                $pollObject->setVar('mail_status', PollConstants::POLL_MAILED);
             }
 
             if (!$pollObject->store()) {
@@ -634,7 +641,8 @@ switch ($op) {
             $xpOptHandler = $pollHelper->getHandler('Option');
             $option_tray  = $xpOptHandler->renderOptionFormTray($poll_id);
         } elseif ($pollModuleHandler->getVar('version') >= 140) {
-            $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
+//            $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
+            $xpOptHandler = $pollHelper->getHandler('Option');
             $option_tray  = $xpOptHandler->renderOptionFormTray($poll_id);
             // old xoopspoll or umfrage or any clone from them
         } else {
@@ -676,7 +684,7 @@ switch ($op) {
 
         $option_text   = Request::getString('option_text', '', 'POST');
         $option_string = is_array($option_text) ? implode('', $option_text) : $option_text;
-        $option_string = trim((string) $option_string);
+        $option_string = trim($option_string);
         if ('' === $option_string) {
             // irmtfan - issue with javascript:history.go(-1)
             redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, _MD_NEWBB_ERROROCCURED . ': ' . _MD_NEWBB_POLL_POLLOPTIONS . ' !');
@@ -684,7 +692,7 @@ switch ($op) {
         $i            = 0;
         $option_color = Request::getArray('option_color', null, 'POST');
         foreach ($option_text as $optxt) {
-            $optxt = trim((string) $optxt);
+            $optxt = trim($optxt);
             if ('' !== $optxt) {
                 // new xoopspoll module
                 if ($pollModuleHandler->getVar('version') >= 201) {
@@ -695,7 +703,8 @@ switch ($op) {
                     $optionObject->setVar('option_color', $option_color[$i]);
                     $xpOptHandler->insert($optionObject);
                 } elseif ($pollModuleHandler->getVar('version') >= 140) {
-                    $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
+//                    $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
+                    $xpOptHandler = $pollHelper->getHandler('Option');
                     $optionObject = $xpOptHandler->create();
                     $optionObject->setVar('option_text', $optxt);
                     $optionObject->setVar('poll_id', $poll_id);
@@ -731,24 +740,26 @@ switch ($op) {
         //try and delete the poll
         // new xoopspoll module
         if ($pollModuleHandler->getVar('version') >= 201) {
-            $status = $xpPollHandler->delete($pollObject);
+            $status = $pollHandler->delete($pollObject);
             if (false !== $status) {
                 $xpOptHandler = $pollHelper->getHandler('Option');
                 $xpLogHandler = $pollHelper->getHandler('Log');
                 $xpOptHandler->deleteByPollId($poll_id);
                 $xpLogHandler->deleteByPollId($poll_id);
             } else {
-                $msg = $xpPollHandler->getHtmlErrors();
+                $msg = $pollHandler->getHtmlErrors();
             }
         } elseif ($pollModuleHandler->getVar('version') >= 140) {
-            $status = $xpPollHandler->delete($poll_obj);
+            $status = $pollHandler->delete($pollObject);
             if (false !== $status) {
-                $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
-                $xpLogHandler = xoops_getModuleHandler('log', $GLOBALS['xoopsModuleConfig']['poll_module']);
+//                $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
+//                $xpLogHandler = xoops_getModuleHandler('log', $GLOBALS['xoopsModuleConfig']['poll_module']);
+                $xpOptHandler = $pollHelper->getHandler('Option');
+                $xpLogHandler = $pollHelper->getHandler('Log');
                 $xpOptHandler->deleteByPollId($poll_id);
                 $xpLogHandler->deleteByPollId($poll_id);
             } else {
-                $msg = $xpPollHandler->getHtmlErrors();
+                $msg = $pollHandler->getHtmlErrors();
             }
             // old xoopspoll or umfrage or any clone from them
         } else {
@@ -786,10 +797,10 @@ switch ($op) {
     case 'restart':
         // new xoopspoll module
         if ($pollModuleHandler->getVar('version') >= 201) {
-            $default_poll_duration = PollConstants::DEFAULT_POLL_DURATION;
+            $default_poll_duration = Constants::DEFAULT_POLL_DURATION;
         } elseif ($pollModuleHandler->getVar('version') >= 140) {
             $classConstants        = ucfirst((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . 'Constants';
-            $default_poll_duration = $classConstants::DEFAULT_POLL_DURATION;
+            $default_poll_duration = PollConstants::DEFAULT_POLL_DURATION;
             // old xoopspoll or umfrage or any clone from them
         } else {
             $default_poll_duration = (86400 * 10);
@@ -825,14 +836,14 @@ switch ($op) {
         // new xoopspoll module
         if ($pollModuleHandler->getVar('version') >= 201) {
             //            $classConstants        = new XoopsModules\Xoopspoll\Constants();
+            $default_poll_duration = Constants::DEFAULT_POLL_DURATION;
+            $poll_not_mailed       = Constants::POLL_NOT_MAILED;
+            $poll_mailed           = Constants::POLL_MAILED;
+        } elseif ($pollModuleHandler->getVar('version') >= 140) {
+            $classConstants        = ucfirst((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . 'Constants';
             $default_poll_duration = PollConstants::DEFAULT_POLL_DURATION;
             $poll_not_mailed       = PollConstants::POLL_NOT_MAILED;
             $poll_mailed           = PollConstants::POLL_MAILED;
-        } elseif ($pollModuleHandler->getVar('version') >= 140) {
-            $classConstants        = ucfirst((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . 'Constants';
-            $default_poll_duration = $classConstants::DEFAULT_POLL_DURATION;
-            $poll_not_mailed       = $classConstants::POLL_NOT_MAILED;
-            $poll_mailed           = $classConstants::POLL_MAILED;
             // old xoopspoll or umfrage or any clone from them
         } else {
             $default_poll_duration = (86400 * 10);
@@ -859,7 +870,7 @@ switch ($op) {
 
         // new xoopspoll module
         if ($pollModuleHandler->getVar('version') >= 201) {
-            if (!$xpPollHandler->insert($pollObject)) {  // update the poll
+            if (!$pollHandler->insert($pollObject)) {  // update the poll
                 xoops_error($pollObject->getHtmlErrors());
                 exit();
             }
@@ -870,19 +881,22 @@ switch ($op) {
                 $xpLogHandler = $pollHelper->getHandler('Log');
                 $xpLogHandler->deleteByPollId($poll_id);
                 $xpOptHandler->resetCountByPollId($poll_id);
-                $xpPollHandler->updateCount($pollObject);
+                $pollHandler->updateCount($pollObject);
             }
         } elseif ($pollModuleHandler->getVar('version') >= 140) {
-            if (!$xpPollHandler->insert($poll_obj)) {  // update the poll
-                xoops_error($poll_obj->getHtmlErrors());
+            if (!$pollHandler->insert($pollObject)) {  // update the poll
+                xoops_error($pollObject->getHtmlErrors());
                 exit();
             }
-            if (XoopsRequest::getInt('reset', 0, 'POST')) { // reset all vote/voter counters
-                $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
-                $xpLogHandler = xoops_getModuleHandler('log', $GLOBALS['xoopsModuleConfig']['poll_module']);
+            if (Request::getInt('reset', 0, 'POST')) { // reset all vote/voter counters
+//                $xpOptHandler = xoops_getModuleHandler('option', $GLOBALS['xoopsModuleConfig']['poll_module']);
+//                $xpLogHandler = xoops_getModuleHandler('log', $GLOBALS['xoopsModuleConfig']['poll_module']);
+                $xpOptHandler = $pollHelper->getHandler('Option');
+                $xpLogHandler = $pollHelper->getHandler('Log');
+
                 $xpLogHandler->deleteByPollId($poll_id);
                 $xpOptHandler->resetCountByPollId($poll_id);
-                $xpPollHandler->updateCount($poll_obj);
+                $pollHandler->updateCount($pollObject);
             }
             // old xoopspoll or umfrage or any clone from them
         } else {
@@ -918,4 +932,4 @@ switch ($op) {
 
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

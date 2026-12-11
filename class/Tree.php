@@ -13,7 +13,7 @@ namespace XoopsModules\Newbb;
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       phppp (D.J., infomax@gmail.com)
  * @author       XOOPS Development Team
@@ -29,11 +29,11 @@ require_once $GLOBALS['xoops']->path('class/xoopstree.php');
 class Tree extends XoopsTree
 {
     /** @var string */
-    private string $prefix = '&nbsp;&nbsp;';
+    private $prefix = '&nbsp;&nbsp;';
     /** @var string */
-    private string $increment = '&nbsp;&nbsp;';
+    private $increment = '&nbsp;&nbsp;';
     /** @var array */
-    private array $postArray = [];
+    private $postArray = [];
 
     /**
      * @param string $table_name
@@ -48,38 +48,36 @@ class Tree extends XoopsTree
     /**
      * @param string $val
      */
-    public function setPrefix(string $val = ''): void
+    public function setPrefix($val = ''): void
     {
         $this->prefix    = $val;
         $this->increment = $val;
     }
 
     /**
-     * @param int    $sel_id
+     * @param        $sel_id
      * @param string $order
      */
-    public function getAllPostArray(int $sel_id, string $order = ''): void
+    public function getAllPostArray($sel_id, $order = ''): void
     {
         $this->postArray = $this->getAllChild($sel_id, $order);
     }
 
     /**
-     * @param array $postArray
+     * @param $postArray
      */
-    public function setPostArray(array $postArray): void
+    public function setPostArray($postArray): void
     {
         $this->postArray = $postArray;
     }
 
     // returns an array of first child objects for a given id($sel_id)
-
     /**
-     * @param mixed  $postTree_array
      * @param int    $pid
      * @param string $prefix
      * @return bool
      */
-    public function getPostTree(&$postTree_array, int $pid = 0, string $prefix = '&nbsp;&nbsp;'): bool
+    public function getPostTree(mixed &$postTree_array, $pid = 0, $prefix = '&nbsp;&nbsp;')
     {
         if (!\is_array($postTree_array)) {
             $postTree_array = [];

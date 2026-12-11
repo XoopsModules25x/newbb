@@ -4,7 +4,7 @@
  * Topic type management for newbb
  *
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <php_pp@hotmail.com>
  * @since          4.00
@@ -12,10 +12,6 @@
 
 use Xmf\Module\Helper\Cache;
 use Xmf\Request;
-use XoopsModules\Newbb\{
-    TypeHandler,
-    Helper
-};
 
 require_once __DIR__ . '/admin_header.php';
 xoops_cp_header();
@@ -52,19 +48,17 @@ if (!in_array($op, $validOps, true)) {
     $op = '';
 }
 
-///** @var TypeHandler $typeHandler */
-//$typeHandler = Helper::getInstance()->getHandler('Type');
+///** @var Newbb\TypeHandler $typeHandler */
+//$typeHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Type');
 $cacheHelper = new Cache('newbb');
-$fm_options = [];
 
-$isColorpicker = null;
 switch ($op) {
     case 'save_type':
-//        $type_names0 = $_POST['type_name'];
-        $type_names  = Request::getArray('type_name', [], 'POST');
+        $type_names0 = $_POST['type_name'];
+        $type_names  = Request::getArray('type_name', null, 'POST');
         $type_del    = [];
         foreach (array_keys($type_names) as $key) {
-            if (Request::getBool('isnew', false, 'POST')) {
+            if (Request::getBool('isnew', '', 'POST')) {
                 $typeObject = $typeHandler->create();
             } elseif (!$typeObject = $typeHandler->get($key)) {
                 continue;
@@ -91,13 +85,17 @@ switch ($op) {
         }
         if (count($type_del) > 0) {
             $type_list = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', $type_del) . ')', 'IN'));
-            xoops_confirm(['op' => 'delete', 'type_del' => serialize($type_del)], xoops_getenv('SCRIPT_NAME'), sprintf(_AM_NEWBB_TODEL_TYPE, implode(', ', array_values($type_list))), '', false);
+            xoops_confirm(['op' => 'delete', 'type_del' => serialize($type_del)], xoops_getenv('SCRIPT_NAME'), sprintf(_AM_NEWBB_TODEL_TYPE, implode(', ', array_values($type_list))), '');
         } else {
             redirect_header(xoops_getenv('SCRIPT_NAME'), 2, _MD_NEWBB_DBUPDATED);
         }
         break;
     case 'delete':
-        $type_dels = @unserialize(Request::getString('type_del', '', 'POST'));
+        $rawTypeDels = Request::getString('type_del', '', 'POST');
+        $type_dels = $rawTypeDels !== ''
+            ? unserialize($rawTypeDels, ['allowed_classes' => false])
+            : [];
+        $type_dels = is_array($type_dels) ? $type_dels : [];
         foreach ($type_dels as $key) {
             if (!$typeObject = $typeHandler->get($key)) {
                 continue;
@@ -109,7 +107,7 @@ switch ($op) {
         break;
     case 'template':
         $typesObject = $typeHandler->getAll();
-        if (0 === (is_countable($typesObject) ? count($typesObject) : 0)) {
+        if (0 === count($typesObject)) {
             redirect_header(xoops_getenv('SCRIPT_NAME'), 2, _AM_NEWBB_TYPE_ADD_ERR);
         }
 
@@ -119,10 +117,10 @@ switch ($op) {
         $adminObject->addItemButton(_AM_NEWBB_TYPE_FORUM, 'admin_type_manager.php?op=forum', $icon = 'add');
         $adminObject->displayButton('left');
         echo '<legend style="font-weight: bold; color: #900;">' . _AM_NEWBB_TYPE_ORDER_DESC . '</legend>';
-        echo "<table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>" . "<tr><td class='odd'>";
+        echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo "<form name='template' method='post' action='" . xoops_getenv('SCRIPT_NAME') . "'>";
-        echo "<table class='outer' style='border: 0; padding: 4px; border-collapse: separate; border-spacing: 1px; width: 100%;'>";
-        echo "<tr style='text-align:center;'>";
+        echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
+        echo "<tr align='center'>";
         echo "<th class='bg3' width='20%'>" . _AM_NEWBB_TYPE_ORDER . '</th>';
         echo "<th class='bg3' width='20%'>" . _AM_NEWBB_TYPE_NAME . '</th>';
         echo "<th class='bg3'>" . _AM_NEWBB_TYPE_DESCRIPTION . '</th>';
@@ -136,7 +134,7 @@ switch ($op) {
                     continue;
                 }
                 $typeObject = $typesObject[$key];
-                echo "<tr class='even' style='text-align:left;'>";
+                echo "<tr class='even' align='left'>";
                 echo "<td><input type='text' name='type_order[{$key}]' value='" . $order . "' size='10' ></td>";
                 echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
                 echo '<td>' . $typeObject->getVar('type_description') . '</td>';
@@ -146,7 +144,7 @@ switch ($op) {
             echo "<tr><td colspan='3' height='5px'></td></tr>";
         }
         foreach ($typesObject as $key => $typeObject) {
-            echo "<tr class='odd' style='text-align:left;'>";
+            echo "<tr class='odd' align='left'>";
             echo "<td><input type='text' name='type_order[{$key}]' value='0' size='10' ></td>";
             echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
             echo '<td>' . $typeObject->getVar('type_description') . '</td>';
@@ -201,9 +199,9 @@ switch ($op) {
         $adminObject->addItemButton(_AM_NEWBB_TYPE_FORUM, 'admin_type_manager.php?op=forum', $icon = 'add');
         $adminObject->displayButton('left');
 
-        echo "<table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>" . "<tr><td class='odd'>";
-        echo "<table class='outer' style='border: 0; padding: 4px; border-collapse: separate; border-spacing: 1px; width: 100%;'>";
-        echo "<tr style='text-align:center;'>";
+        echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
+        echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
+        echo "<tr align='center'>";
         echo "<th class='bg3' width='20%'>" . _AM_NEWBB_TYPE_NAME . '</th>';
         echo "<th class='bg3' width='20%'>" . _AM_NEWBB_TYPE_ORDER . '</th>';
         echo "<th class='bg3'>" . _AM_NEWBB_TYPE_DESCRIPTION . '</th>';
@@ -216,7 +214,7 @@ switch ($op) {
                 continue;
             }
             $typeObject = $typesObject[$key];
-            echo "<tr class='even' style='text-align:left;'>";
+            echo "<tr class='even' align='left'>";
             echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
             echo '<td>' . $order . '</td>';
             echo '<td>' . $typeObject->getVar('type_description') . '</td>';
@@ -250,7 +248,7 @@ switch ($op) {
         }
         //        $forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
         $forums = $forumHandler->getTree(array_keys($categories));
-        if ($forums === []) {
+        if (empty($forums)) {
             redirect_header('admin_forum_manager.php', 2, _AM_NEWBB_CREATENEWFORUM);
         }
 
@@ -290,7 +288,7 @@ switch ($op) {
         }
 
         $typesObject = $typeHandler->getAll();
-        if (0 === (is_countable($typesObject) ? count($typesObject) : 0)) {
+        if (0 === count($typesObject)) {
             redirect_header(xoops_getenv('SCRIPT_NAME'), 2, _AM_NEWBB_TYPE_ADD_ERR);
         }
 
@@ -299,10 +297,10 @@ switch ($op) {
         $adminObject->addItemButton(_AM_NEWBB_TYPE_FORUM, 'admin_type_manager.php?op=forum', $icon = 'add');
         $adminObject->displayButton('left');
         echo '<legend style="font-weight: bold; color: #900;">' . _AM_NEWBB_TYPE_ORDER_DESC . '</legend>';
-        echo "<table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>" . "<tr><td class='odd'>";
+        echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo "<form name='template' method='post' action='" . xoops_getenv('SCRIPT_NAME') . "'>";
-        echo "<table class='outer' style='border: 0; padding: 4px; border-collapse: separate; border-spacing: 1px; width: 100%;'>";
-        echo "<tr style='text-align:center;'>";
+        echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
+        echo "<tr align='center'>";
         echo "<th class='bg3' width='20%'>" . _AM_NEWBB_TYPE_ORDER . '</th>';
         echo "<th class='bg3' width='20%'>" . _AM_NEWBB_TYPE_NAME . '</th>';
         echo "<th class='bg3'>" . _AM_NEWBB_TYPE_DESCRIPTION . '</th>';
@@ -319,7 +317,7 @@ switch ($op) {
                 continue;
             }
             $typeObject = $typesObject[$type['type_id']];
-            echo "<tr class='even' style='text-align:left;'>";
+            echo "<tr class='even' align='left'>";
             echo "<td><input type='text' name='type_order[" . $type['type_id'] . "]' value='" . $type['type_order'] . "' size='10' ></td>";
             echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
             echo '<td>' . $typeObject->getVar('type_description') . '</td>';
@@ -328,7 +326,7 @@ switch ($op) {
         }
         echo "<tr><td colspan='3' height='5px'></td></tr>";
         foreach ($typesObject as $key => $typeObject) {
-            echo "<tr class='odd' style='text-align:left;'>";
+            echo "<tr class='odd' align='left'>";
             echo "<td><input type='text' name='type_order[{$key}]' value='0' size='10' ></td>";
             echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
             echo '<td>' . $typeObject->getVar('type_description') . '</td>';
@@ -355,7 +353,7 @@ switch ($op) {
     case 'add':
     default:
         $typesObject = $typeHandler->getAll();
-        if (0 === (is_countable($typesObject) ? count($typesObject) : 0)) {
+        if (0 === count($typesObject)) {
             $op    = 'add';
             $title = _AM_NEWBB_TYPE_ADD;
         } else {
@@ -369,16 +367,16 @@ switch ($op) {
             $adminObject->displayButton('left');
         }
         echo _AM_NEWBB_TYPE_HELP;
-        echo "<table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>" . "<tr><td class='odd'>";
+        echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo "<form name='list' method='post' action='" . xoops_getenv('SCRIPT_NAME') . "'>";
-        echo "<table class='outer' style='border: 0; padding: 4px; border-collapse: separate; border-spacing: 1px; width: 100%;'>";
-        echo "<tr style='text-align:center;'>";
+        echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
+        echo "<tr align='center'>";
         if ('add' !== $op) {
             echo "<th class='bg3' width='5%'>" . _DELETE . '</th>';
         }
-        echo "<th style='text-align:left;' class='bg3' width='20%'>" . _AM_NEWBB_TYPE_NAME . '</th>';
+        echo "<th align='left' class='bg3' width='20%'>" . _AM_NEWBB_TYPE_NAME . '</th>';
         echo "<th class='bg3' width='15%'>" . _AM_NEWBB_TYPE_COLOR . '</th>';
-        echo "<th style='text-align:left;' class='bg3'>" . _AM_NEWBB_TYPE_DESCRIPTION . '</th>';
+        echo "<th align='left' class='bg3'>" . _AM_NEWBB_TYPE_DESCRIPTION . '</th>';
         echo '</tr>';
 
         if (class_exists('XoopsFormColorPicker')) {
@@ -387,7 +385,7 @@ switch ($op) {
 
         if ('add' !== $op) {
             foreach ($typesObject as $key => $typeObject) {
-                echo "<tr class='odd' style='text-align:left;'>";
+                echo "<tr class='odd' align='left'>";
                 echo "<td><input type='checkbox' name='type_del[{$key}]' ></td>";
                 echo "<td><input type='text' name='type_name[{$key}]' value='" . $typeObject->getVar('type_name') . "' size='10' ></td>";
                 if ($isColorpicker) {
@@ -405,7 +403,7 @@ switch ($op) {
             $adminObject->addItemButton(_AM_NEWBB_TYPE_FORUM, 'admin_type_manager.php?op=forum', $icon = 'add');
             $adminObject->displayButton('left');
             for ($i = 0; $i < 10; ++$i) {
-                echo "<tr class='odd' style='text-align:left;'>";
+                echo "<tr class='odd' align='left'>";
                 echo "<td><input type='text' name='type_name[{$i}]' value='' size='10' ></td>";
                 if ($isColorpicker) {
                     $form_colorpicker = new \XoopsFormColorPicker('', "type_color[{$i}]", '');

@@ -13,15 +13,9 @@ namespace XoopsModules\Newbb\Common;
  */
 
 /**
- * @copyright   XOOPS Project (https://xoops.org)
+ * @copyright   2000-2026 XOOPS Project (https://xoops.org)
  * @license     GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author      mamba <mambax7@gmail.com>
- */
-
-use Xmf\Module\Helper;
-
-/**
- * Trait to check on PHP and XOOPS version
  */
 trait VersionChecks
 {
@@ -30,10 +24,10 @@ trait VersionChecks
      * @static
      * @param \XoopsModule|null $module
      *
-     * @param string|null       $requiredVer
+     * @param null|string $requiredVer
      * @return bool true if meets requirements, false if not
      */
-    public static function checkVerXoops(\XoopsModule $module = null, string $requiredVer = null): bool
+     public static function checkVerXoops(?\XoopsModule $module = null, ?string $requiredVer = null): bool
     {
         $moduleDirName      = \basename(\dirname(__DIR__, 2));
         $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
@@ -44,13 +38,13 @@ trait VersionChecks
         \xoops_loadLanguage('common', $moduleDirName);
 
         //check for minimum XOOPS version
-        $currentVer = mb_substr((string) \XOOPS_VERSION, 6); // get the numeric part of string
+        $currentVer = mb_substr(\XOOPS_VERSION, 6); // get the numeric part of string
         if (null === $requiredVer) {
             $requiredVer = '' . $module->getInfo('min_xoops'); //making sure it's a string
         }
         $success = true;
 
-        if (\version_compare($currentVer, $requiredVer, '<')) {
+        if ($module->versionCompare($currentVer, $requiredVer, '<')) {
             $success = false;
             $module->setErrors(\sprintf(\constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR_BAD_XOOPS'), $requiredVer, $currentVer));
         }
@@ -59,15 +53,13 @@ trait VersionChecks
     }
 
     /**
-     *  Verifies PHP version meets minimum requirements for this module
-     *
+     * Verifies PHP version meets minimum requirements for this module
      * @static
-     *
      * @param \XoopsModule|null $module
      *
      * @return bool true if meets requirements, false if not
      */
-    public static function checkVerPhp(\XoopsModule $module = null): bool
+    public static function checkVerPhp(?\XoopsModule $module = null): bool
     {
         $moduleDirName      = \basename(\dirname(__DIR__, 2));
         $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
@@ -81,10 +73,10 @@ trait VersionChecks
         $success = true;
 
         $verNum = \PHP_VERSION;
-        $reqVer = &$module->getInfo('min_php');
+        $reqVer = $module->getInfo('min_php');
 
         if (false !== $reqVer && '' !== $reqVer) {
-            if (\version_compare($verNum, $reqVer, '<')) {
+            if ($module->versionCompare($verNum, $reqVer, '<')) {
                 $module->setErrors(\sprintf(\constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR_BAD_PHP'), $reqVer, $verNum));
                 $success = false;
             }
@@ -94,22 +86,19 @@ trait VersionChecks
     }
 
     /**
-     *  compares current module version with the latest GitHub release
-     *
+     * compares current module version with the latest GitHub release
      * @static
-     *
      * @param \Xmf\Module\Helper $helper
      * @param string|null        $source
      * @param string|null        $default
      *
-     * @return null|string[] info about the latest module version, if newer
-     *
-     * @psalm-return non-empty-list<string>|null
+     * @return string|array info about the latest module version, if newer
      */
-    public static function checkVerModule(Helper $helper, ?string $source = 'github', ?string $default = 'master'): ?array
+    public static function checkVerModule(\Xmf\Module\Helper $helper, ?string $source = 'github', ?string $default = 'master'): ?array
     {
         $moduleDirName      = \basename(\dirname(__DIR__, 2));
         $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
+        $module             = $helper->getModule();
         $update             = '';
         $repository         = 'XoopsModules25x/' . $moduleDirName;
         //        $repository         = 'XoopsModules25x/publisher'; //for testing only
@@ -127,7 +116,7 @@ trait VersionChecks
                 } elseif (false !== \mb_strpos($curlReturn, 'Not Found')) {
                     \trigger_error('Repository Not Found: ' . $infoReleasesUrl);
                 } else {
-                    $file              = json_decode($curlReturn, false, 512, JSON_THROW_ON_ERROR);
+                    $file              = json_decode($curlReturn, false);
                     $latestVersionLink = \sprintf("https://github.com/$repository/archive/%s.zip", $file ? \reset($file)->tag_name : $default);
                     $latestVersion     = $file[0]->tag_name;
                     $prerelease        = $file[0]->prerelease;
@@ -135,7 +124,7 @@ trait VersionChecks
                         $update = \constant('CO_' . $moduleDirNameUpper . '_' . 'NEW_VERSION') . $latestVersion;
                     }
                     //"PHP-standardized" version
-                    $latestVersion = \mb_strtolower((string) $latestVersion);
+                    $latestVersion = \mb_strtolower($latestVersion);
                     if (false !== mb_strpos($latestVersion, 'final')) {
                         $latestVersion = \str_replace('_', '', \mb_strtolower($latestVersion));
                         $latestVersion = \str_replace('final', '', \mb_strtolower($latestVersion));
@@ -145,7 +134,7 @@ trait VersionChecks
                     $moduleVersion = \str_replace(' ', '', \mb_strtolower($moduleVersion));
                     //                    $moduleVersion = '1.0'; //for testing only
                     //                    $moduleDirName = 'publisher'; //for testing only
-                    if (!$prerelease && \version_compare($moduleVersion, $latestVersion, '<')) {
+                    if (!$prerelease && $module->versionCompare($moduleVersion, $latestVersion, '<')) {
                         $ret   = [];
                         $ret[] = $update;
                         $ret[] = $latestVersionLink;

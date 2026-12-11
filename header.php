@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -39,7 +39,7 @@ $xoopsLogger->startTime('newBB_Header');
 // irmtfan assign newbb dirname then replace all. include xoops header.php (now commented and removed)
 //$dirname = $xoopsModule->getVar('dirname');
 $moduleDirName = basename(__DIR__);
-//require_once $GLOBALS['xoops']->path('header.php');
+//require_once XOOPS_ROOT_PATH . '/header.php';
 
 if (!empty($GLOBALS['xoopsModuleConfig']['do_rewrite'])) {
     require_once __DIR__ . '/seo_url.php';
@@ -49,7 +49,7 @@ if (!empty($GLOBALS['xoopsModuleConfig']['do_rewrite'])) {
     if (!empty($GLOBALS['xoopsModuleConfig']['do_rewrite']) && (!isset($_POST) || count($_POST) <= 0)
         && (false === mb_strpos(getenv('REQUEST_URI'), '.html'))) {
         $redir = false;
-        if (is_int(mb_strpos(getenv('REQUEST_URI'), 'mark_read=')) || is_int(mb_strpos(getenv('REQUEST_URI'), 'mark='))) {
+        if (true === mb_strpos(getenv('REQUEST_URI'), 'mark_read=') || true === mb_strpos(getenv('REQUEST_URI'), 'mark=')) {
             // Mark Forums
         } elseif (in_array(basename(getenv('SCRIPT_NAME')), $toseo_url, true)) {
             //rewrite only for files
@@ -89,7 +89,7 @@ $myts = \MyTextSanitizer::getInstance();
 
 $menumode       = 0;
 $menumode_other = [];
-$menu_url       = htmlspecialchars(preg_replace('/&menumode=[^&]/', '', (string) Request::getString('REQUEST_URI', '', 'SERVER')), ENT_QUOTES | ENT_HTML5);
+$menu_url       = htmlspecialchars(preg_replace('/&menumode=[^&]/', '', Request::getString('REQUEST_URI', '', 'SERVER')), ENT_QUOTES | ENT_HTML5);
 $menu_url       .= (false === mb_strpos($menu_url, '?')) ? '?menumode=' : '&amp;menumode=';
 //foreach ($GLOBALS['xoopsModuleConfig']['valid_menumodes'] as $key => $val) {
 //    if ($key !== $menumode) {

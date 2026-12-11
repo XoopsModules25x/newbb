@@ -1,4 +1,4 @@
-<{foreach item=topic from=$block.topics}>
+<{foreach item=topic from=$block.topics|default:null}>
 <div><strong><a href="<{$xoops_url}>/modules/newbb/viewtopic.php?forum=<{$topic.forum_id}>&amp;post_id=<{$topic.post_id}>#forumpost<{$topic.post_id}>"><{$topic.title}></a></strong></div>
 <div>
 <a href="<{$xoops_url}>/modules/newbb/viewforum.php?forum=<{$topic.forum_id}>"><{$topic.forum_name}></a>

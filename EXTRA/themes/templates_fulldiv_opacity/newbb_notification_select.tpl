@@ -7,7 +7,7 @@
         <div class="outer forum_table">
             <div class="forum_row">
                 <div class="head"><{$lang_category}></div>
-                <div class="head"><label for="allbox"></label><input name="allbox" id="allbox" onclick="xoopsCheckAll('notification_select','allbox');" type="checkbox" value="<{$lang_checkall}>" ></div>
+                <div class="head"><input name="allbox" id="allbox" onclick="xoopsCheckAll('notification_select','allbox');" type="checkbox" value="<{$lang_checkall}>" ></div>
                 <div class="head"><{$lang_events}></div>
             </div>
             <{foreach name=outer item=category from=$xoops_notification.categories}>
@@ -21,7 +21,7 @@
                         <div class="odd">
                             <{counter assign=index}>
                                 <input type="hidden" name="not_list[<{$index}>][params]" value="<{$category.name}>,<{$category.itemid}>,<{$event.name}>" >
-                            <label for="not_list[]"></label><input type="checkbox" id="not_list[]" name="not_list[<{$index}>][status]" value="1" <{if $event.subscribed}>checked<{/if}> >
+                                <input type="checkbox" id="not_list[]" name="not_list[<{$index}>][status]" value="1" <{if $event.subscribed}>checked<{/if}> >
                         </div>
                         <div class="odd"><{$event.caption}></div>
                     </div>

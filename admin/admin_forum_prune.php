@@ -29,7 +29,7 @@ use Xmf\Module\Admin;
 use Xmf\Request;
 use XoopsModules\Newbb\{
     Helper,
-    ForumHandler
+    Utility
 };
 
 /** @var Admin $adminObject */
@@ -42,7 +42,7 @@ $adminObject->displayNavigation(basename(__FILE__));
 //if (!$newXoopsModuleGui) loadModuleAdminMenu(5, _AM_NEWBB_PRUNE_TITLE);
 //    else $adminObject->displayNavigation(basename(__FILE__));
 
-echo "<table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>" . "<tr><td class='odd'>";
+echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
 
 if (Request::hasVar('submit', 'POST')) {
     $post_list       = null;
@@ -89,13 +89,11 @@ if (Request::hasVar('submit', 'POST')) {
     $sql .= ' AND p.post_time<= ' . $prune_ddays . ' ';
     // Ok now we have the sql query completed, go for topic_id's and posts_id's
     $topics = [];
-    $result = $GLOBALS['xoopsDB']->query($sql);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        //        return _MD_NEWBB_ERROR;
-        \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
+    if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+        return _MD_NEWBB_ERROR;
     }
     // Dave_L code
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $topics[] = $row['topic_id'];
     }
     $topics_number = count($topics);
@@ -104,15 +102,13 @@ if (Request::hasVar('submit', 'POST')) {
 
     if ('' !== $topic_list) {
         $sql = 'SELECT post_id FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . ' WHERE topic_id IN (' . $topic_list . ')';
-        $posts = [];
-        $result = $GLOBALS['xoopsDB']->query($sql);
-        if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-            //        return _MD_NEWBB_ERROR;
-            \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-        }
 
+        $posts = [];
+        if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+            return _MD_NEWBB_ERROR;
+        }
         // Dave_L code
-        while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+        while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
             $posts[] = $row['post_id'];
         }
         $posts_number = count($posts);
@@ -121,48 +117,43 @@ if (Request::hasVar('submit', 'POST')) {
     // OKZ Now we have al posts id and topics id
     if ('' !== $post_list) {
         // COPY POSTS TO OTHER FORUM
-        if (0 < $store) {
+        if (null !== $store) {
             $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . " SET forum_id=$store WHERE topic_id IN ($topic_list)";
-            if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
 
             $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . " SET forum_id=$store WHERE topic_id IN ($topic_list)";
-            if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
         } else {
             // ARCHIVING POSTS
             if (1 == $archive) {
                 $sql = 'SELECT p.topic_id, p.post_id, t.post_text FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . ' p, ' . $GLOBALS['xoopsDB']->prefix('newbb_posts_text') . " t WHERE p.post_id IN ($post_list) AND p.post_id=t.post_id";
-                $result = $GLOBALS['xoopsDB']->query($sql);
-                if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-                    while ([$topic_id, $post_id, $post_text] = $GLOBALS['xoopsDB']->fetchRow($result)) {
-                        $sql = $GLOBALS['xoopsDB']->query('INSERT INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_archive') . " (topic_id, post_id, post_text) VALUES ($topic_id, $post_id, $post_text)");
-                    }
+                $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+                while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) && ([$topic_id, $post_id, $post_text] = $_xfRow)) {
+                    $sql = $GLOBALS['xoopsDB']->exec('INSERT INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_archive') . " (topic_id, post_id, post_text) VALUES ($topic_id, $post_id, $post_text)");
                 }
             }
             // DELETE POSTS
             $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . " WHERE topic_id IN ($topic_list)";
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$result) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
             // DELETE TOPICS
             $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . " WHERE topic_id IN ($topic_list)";
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$result) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
             // DELETE POSTS_TEXT
             $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts_text') . " WHERE post_id IN ($post_list)";
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$result) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
             // SYNC FORUMS AFTER DELETE
-            // /** @var ForumHandler $forumHandler */
-            //  $forumHandler = Helper::getInstance()->getHandler('Forum');
+            // /** @var Newbb\ForumHandler $forumHandler */
+            //            $forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
             $forumHandler->synchronization();
             // I THINK POSTS AND TOPICS HAVE BEEN DESTROYED :LOL:
         }
@@ -170,8 +161,8 @@ if (Request::hasVar('submit', 'POST')) {
 
     $tform = new \XoopsThemeForm(_AM_NEWBB_PRUNE_RESULTS_TITLE, 'prune_results', xoops_getenv('SCRIPT_NAME'));
     $tform->addElement(new \XoopsFormLabel(_AM_NEWBB_PRUNE_RESULTS_FORUMS, $selected_forums));
-    $tform->addElement(new \XoopsFormLabel(_AM_NEWBB_PRUNE_RESULTS_TOPICS, (string)$topics_number));
-    $tform->addElement(new \XoopsFormLabel(_AM_NEWBB_PRUNE_RESULTS_POSTS, (string)$posts_number));
+    $tform->addElement(new \XoopsFormLabel(_AM_NEWBB_PRUNE_RESULTS_TOPICS, $topics_number));
+    $tform->addElement(new \XoopsFormLabel(_AM_NEWBB_PRUNE_RESULTS_POSTS, $posts_number));
     $tform->display();
 } else {
     $sform = new \XoopsThemeForm(_AM_NEWBB_PRUNE_TITLE, 'prune', xoops_getenv('SCRIPT_NAME'));
@@ -187,12 +178,12 @@ if (Request::hasVar('submit', 'POST')) {
     $days->addOptionArray(
         [
             604800   => _AM_NEWBB_PRUNE_WEEK,
-            1_209_600  => _AM_NEWBB_PRUNE_2WEEKS,
-            2_592_000  => _AM_NEWBB_PRUNE_MONTH,
-            5_184_000  => _AM_NEWBB_PRUNE_2MONTH,
-            10_368_000 => _AM_NEWBB_PRUNE_4MONTH,
-            31_536_000 => _AM_NEWBB_PRUNE_YEAR,
-            63_072_000 => _AM_NEWBB_PRUNE_2YEARS,
+            1209600  => _AM_NEWBB_PRUNE_2WEEKS,
+            2592000  => _AM_NEWBB_PRUNE_MONTH,
+            5184000  => _AM_NEWBB_PRUNE_2MONTH,
+            10368000 => _AM_NEWBB_PRUNE_4MONTH,
+            31536000 => _AM_NEWBB_PRUNE_YEAR,
+            63072000 => _AM_NEWBB_PRUNE_2YEARS,
         ]
     );
     $sform->addElement($days);
@@ -212,11 +203,11 @@ if (Request::hasVar('submit', 'POST')) {
     // PUAJJ I HATE IT, please tidy up
     $sql = "SELECT forum_name, forum_id FROM " . $GLOBALS['xoopsDB']->prefix("newbb_forums") . " ORDER BY forum_id";
     if ($result = $GLOBALS['xoopsDB']->query($sql)) {
-        if ($myrow = $GLOBALS['xoopsDB']->fetchArray($result)) {
+        if ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false)) {
             do {
                 $checkbox->addOption($myrow['forum_id'], $myrow['forum_name']);
                 $radiobox->addOption($myrow['forum_id'], $myrow['forum_name']);
-            } while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result)));
+            } while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false)));
         } else {
             echo "NO FORUMS";
         }
@@ -228,19 +219,19 @@ if (Request::hasVar('submit', 'POST')) {
 
     $sform->addElement(/*$checkbox*/ $forumEle); // irmtfan
 
-    $sticky_confirmation = new \XoopsFormRadio(_AM_NEWBB_PRUNE_STICKY, 'sticky', '1');
-    $sticky_confirmation->addOption('1', _AM_NEWBB_PRUNE_YES);
-    $sticky_confirmation->addOption('0', _AM_NEWBB_PRUNE_NO);
+    $sticky_confirmation = new \XoopsFormRadio(_AM_NEWBB_PRUNE_STICKY, 'sticky', 1);
+    $sticky_confirmation->addOption(1, _AM_NEWBB_PRUNE_YES);
+    $sticky_confirmation->addOption(0, _AM_NEWBB_PRUNE_NO);
     $sform->addElement($sticky_confirmation);
 
-    $digest_confirmation = new \XoopsFormRadio(_AM_NEWBB_PRUNE_DIGEST, 'digest', '1');
-    $digest_confirmation->addOption('1', _AM_NEWBB_PRUNE_YES);
-    $digest_confirmation->addOption('0', _AM_NEWBB_PRUNE_NO);
+    $digest_confirmation = new \XoopsFormRadio(_AM_NEWBB_PRUNE_DIGEST, 'digest', 1);
+    $digest_confirmation->addOption(1, _AM_NEWBB_PRUNE_YES);
+    $digest_confirmation->addOption(0, _AM_NEWBB_PRUNE_NO);
     $sform->addElement($digest_confirmation);
 
-    $lock_confirmation = new \XoopsFormRadio(_AM_NEWBB_PRUNE_LOCK, 'lock', '0');
-    $lock_confirmation->addOption('1', _AM_NEWBB_PRUNE_YES);
-    $lock_confirmation->addOption('0', _AM_NEWBB_PRUNE_NO);
+    $lock_confirmation = new \XoopsFormRadio(_AM_NEWBB_PRUNE_LOCK, 'lock', 0);
+    $lock_confirmation->addOption(1, _AM_NEWBB_PRUNE_YES);
+    $lock_confirmation->addOption(0, _AM_NEWBB_PRUNE_NO);
     $sform->addElement($lock_confirmation);
 
     $hot_confirmation = new \XoopsFormSelect(_AM_NEWBB_PRUNE_HOT, 'hot', null, 1, false);
@@ -259,9 +250,9 @@ if (Request::hasVar('submit', 'POST')) {
 
     $sform->addElement(/*$radiobox*/ $storeEle); // irmtfan
 
-    $archive_confirmation = new \XoopsFormRadio(_AM_NEWBB_PRUNE_ARCHIVE, 'archive', '1');
-    $archive_confirmation->addOption('1', _AM_NEWBB_PRUNE_YES);
-    $archive_confirmation->addOption('0', _AM_NEWBB_PRUNE_NO);
+    $archive_confirmation = new \XoopsFormRadio(_AM_NEWBB_PRUNE_ARCHIVE, 'archive', 1);
+    $archive_confirmation->addOption(1, _AM_NEWBB_PRUNE_YES);
+    $archive_confirmation->addOption(0, _AM_NEWBB_PRUNE_NO);
     $sform->addElement($archive_confirmation);
 
     $buttonTray = new \XoopsFormElementTray('', '');

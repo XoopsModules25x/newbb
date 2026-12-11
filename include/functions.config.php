@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -23,7 +23,7 @@ if (!defined('NEWBB_FUNCTIONS_CONFIG')) {
      * @internal param string $category
      * @internal param string $dirname
      */
-    function newbbLoadConfig(): array
+    function newbbLoadConfig()
     {
         require_once \dirname(__DIR__) . '/preloads/autoloader.php';
         //        require_once \dirname(__DIR__) . '/class/Helper.php';
@@ -38,7 +38,7 @@ if (!defined('NEWBB_FUNCTIONS_CONFIG')) {
 
         $configs = is_object($helper) ? $helper->getConfig() : [];
         $plugins = require __DIR__ . '/plugin.php';
-        if (is_array($configs) && is_array($plugins)) {
+        if (is_array($configs) && \is_array($plugins)) {
             $configs = array_merge($configs, $plugins);
         }
         if (!isset($GLOBALS['xoopsModuleConfig'])) {

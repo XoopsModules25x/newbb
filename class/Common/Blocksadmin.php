@@ -1,6 +1,4 @@
-<?php
-
-declare(strict_types=1);
+<?php declare(strict_types=1);
 
 namespace XoopsModules\Newbb\Common;
 
@@ -17,17 +15,19 @@ namespace XoopsModules\Newbb\Common;
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  */
 
+use Xmf\Module\Admin;
 use Xmf\Request;
 use XoopsModules\Newbb\{
     Helper
 };
 
-//require_once __DIR__ . '/admin_header.php';
+//require __DIR__ . '/admin_header.php';
+require_once XOOPS_ROOT_PATH . '/kernel/block.php';
 
 /**
  * class Blocksadmin
  */
-final class Blocksadmin
+class Blocksadmin
 {
     /**
      * @var \XoopsMySQLDatabase|null
@@ -40,32 +40,29 @@ final class Blocksadmin
     /**
      * @var string
      */
-    public string $moduleDirNameUpper;
-    /**
-     * @var Helper
-     */
-    public Helper $helper;
+    public $moduleDirNameUpper;
 
     /**
      * Blocksadmin constructor.
      * @param \XoopsMySQLDatabase|null $db
-     * @param Helper              $helper
+     * @param Helper|null         $helper
+     * @param \XoopsModule        $xoopsModule
+     * @param \XoopsSecurity      $xoopsSecurity
+     *
      */
-    public function __construct(?\XoopsMySQLDatabase $db, Helper $helper)
+    public function __construct(?\XoopsMySQLDatabase $db, public Helper $helper, private readonly \XoopsModule $xoopsModule, private readonly \XoopsSecurity $xoopsSecurity)
     {
-        $this->helper = $helper;
-        if (null == $db) {
+        if (null === $db) {
             $db = \XoopsDatabaseFactory::getDatabaseConnection();
         }
         $this->db                 = $db;
-        assert($this->db instanceof \XoopsMySQLDatabase);
         $this->moduleDirName      = \basename(\dirname(__DIR__, 2));
         $this->moduleDirNameUpper = \mb_strtoupper($this->moduleDirName);
         \xoops_loadLanguage('admin', 'system');
         \xoops_loadLanguage('admin/blocksadmin', 'system');
         \xoops_loadLanguage('admin/groups', 'system');
-        \xoops_loadLanguage('common', $this->moduleDirName);
-        \xoops_loadLanguage('blocksadmin', $this->moduleDirName);
+        $this->helper->loadLanguage('common');
+        $this->helper->loadLanguage('blocksadmin');
     }
 
     /**
@@ -73,20 +70,16 @@ final class Blocksadmin
      */
     public function listBlocks(): void
     {
-        global $xoopsModule, $pathIcon16;
+        $pathIcon16 = Admin::iconUrl('', '16');
+
         require_once XOOPS_ROOT_PATH . '/class/xoopslists.php';
-        //        xoops_loadLanguage('admin', 'system');
-        //        xoops_loadLanguage('admin/blocksadmin', 'system');
-        //        xoops_loadLanguage('admin/groups', 'system');
-        //        xoops_loadLanguage('common', $moduleDirName);
-        //        xoops_loadLanguage('blocks', $moduleDirName);
 
         /** @var \XoopsModuleHandler $moduleHandler */
-        $moduleHandler = \xoops_getHandler('module');
+        $moduleHandler = xoops_getHandler('module');
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         $groups           = $memberHandler->getGroups();
         $criteria         = new \CriteriaCompo(new \Criteria('hasmain', '1'));
         $criteria->add(new \Criteria('isactive', '1'));
@@ -96,17 +89,17 @@ final class Blocksadmin
         \ksort($moduleList);
         echo "<h4 style='text-align:left;'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'BADMIN') . '</h4>';
         echo "<form action='" . $_SERVER['SCRIPT_NAME'] . "' name='blockadmin' method='post'>";
-        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
-        echo "<table class='outer' style='padding: 4px; border-collapse: separate; border-spacing: 1px; width: 100%;'>
-        <tr valign='middle'><th style='text-align:center;'>" . \_AM_SYSTEM_BLOCKS_TITLE . "</th><th style='text-align:center;' nowrap='nowrap'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'SIDE') . '<br>' . \_LEFT . '-' . \_CENTER . '-' . \_RIGHT . "</th>
-        <th style='text-align:center;'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'WEIGHT') . "</th>
-        <th style='text-align:center;'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'VISIBLE') . "</th><th style='text-align:center;'>" . \_AM_SYSTEM_BLOCKS_VISIBLEIN . "</th>
-        <th style='text-align:center;'>" . \_AM_SYSTEM_ADGS . "</th>
-        <th style='text-align:center;'>" . \_AM_SYSTEM_BLOCKS_BCACHETIME . "</th>
-        <th style='text-align:center;'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'ACTION') . '</th>
+        echo $this->xoopsSecurity->getTokenHTML();
+        echo "<table width='100%' class='outer' cellpadding='4' cellspacing='1'>
+        <tr valign='middle'><th align='center'>" . \_AM_SYSTEM_BLOCKS_TITLE . "</th><th align='center' nowrap='nowrap'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'SIDE') . '<br>' . \_LEFT . '-' . \_CENTER . '-' . \_RIGHT . "</th>
+        <th align='center'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'WEIGHT') . "</th>
+        <th align='center'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'VISIBLE') . "</th><th align='center'>" . \_AM_SYSTEM_BLOCKS_VISIBLEIN . "</th>
+        <th align='center'>" . \_AM_SYSTEM_ADGS . "</th>
+        <th align='center'>" . \_AM_SYSTEM_BLOCKS_BCACHETIME . "</th>
+        <th align='center'>" . \constant('CO_' . $this->moduleDirNameUpper . '_' . 'ACTION') . '</th>
         </tr>';
-        $blockArray = \XoopsBlock::getByModule($xoopsModule->mid());
-        $blockCount = is_countable($blockArray) ? \count($blockArray) : 0;
+        $blockArray = \XoopsBlock::getByModule($this->xoopsModule->mid());
+        $blockCount = \count($blockArray);
         $class      = 'even';
         $cachetimes = [
             0       => \_NOCACHE,
@@ -119,20 +112,20 @@ final class Blocksadmin
             86400   => \_DAY,
             259200  => \sprintf(\_DAYS, 3),
             604800  => \_WEEK,
-            2_592_000 => \_MONTH,
+            2592000 => \_MONTH,
         ];
         foreach ($blockArray as $i) {
-            $modules = [];
             $groupsPermissions = $grouppermHandler->getGroupIds('block_read', $i->getVar('bid'));
             $sql               = 'SELECT module_id FROM ' . $this->db->prefix('block_module_link') . ' WHERE block_id=' . $i->getVar('bid');
             $result            = $this->db->query($sql);
-            if ($this->db->isResultSet($result)) {
-                  while (false !== ($row = $this->db->fetchArray($result))) {
-                    $modules[] = (int)$row['module_id'];
-                }
-            } else {
+            if (!$this->db->isResultSet($result) || !($result instanceof \mysqli_result)) {
                 \trigger_error("Query Failed! SQL: $sql Error: " . $this->db->error(), \E_USER_ERROR);
             }
+            $modules           = [];
+            while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
+                $modules[] = (int)$row['module_id'];
+            }
+
             $cachetimeOptions = '';
             foreach ($cachetimes as $cachetime => $cachetimeName) {
                 if ($i->getVar('bcachetime') == $cachetime) {
@@ -174,46 +167,50 @@ final class Blocksadmin
             } elseif (\XOOPS_CENTERBLOCK_BOTTOM === $i->getVar('side')) {
                 $ssel7 = ' checked';
             }
-            $title = '' === $i->getVar('title') ? '&nbsp;' : $i->getVar('title');
+            if ('' === $i->getVar('title')) {
+                $title = '&nbsp;';
+            } else {
+                $title = $i->getVar('title');
+            }
             $name = $i->getVar('name');
-            echo "<tr valign='top'><td class='$class' style='text-align:center;'><input type='text' name='title[" . $i->getVar('bid') . "]' value='" . $title . "'></td>
-            <td class='$class' style='text-align:center;' nowrap='nowrap'><div style='text-align:center;' >
+            echo "<tr valign='top'><td class='$class' align='center'><input type='text' name='title[" . $i->getVar('bid') . "]' value='" . $title . "'></td>
+            <td class='$class' align='center' nowrap='nowrap'><div align='center' >
                     <input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_CENTERBLOCK_LEFT . "'$ssel2>
                     <input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_CENTERBLOCK_CENTER . "'$ssel3>
                     <input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_CENTERBLOCK_RIGHT . "'$ssel4>
                     </div>
                     <div>
                         <span style='float:right;'><input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_SIDEBLOCK_RIGHT . "'$ssel1></span>
-                    <div style='text-align:left;'><input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_SIDEBLOCK_LEFT . "'$ssel0></div>
+                    <div align='left'><input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_SIDEBLOCK_LEFT . "'$ssel0></div>
                     </div>
-                    <div style='text-align:center;'>
+                    <div align='center'>
                     <input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_CENTERBLOCK_BOTTOMLEFT . "'$ssel5>
                         <input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_CENTERBLOCK_BOTTOM . "'$ssel7>
                     <input type='radio' name='side[" . $i->getVar('bid') . "]' value='" . \XOOPS_CENTERBLOCK_BOTTOMRIGHT . "'$ssel6>
                     </div>
                 </td>
-                <td class='$class' style='text-align:center;'><input type='text' name='weight[" . $i->getVar('bid') . "]' value='" . $i->getVar('weight') . "' size='5' maxlength='5'></td>
-                <td class='$class' style='text-align:center;' nowrap><input type='radio' name='visible[" . $i->getVar('bid') . "]' value='1'$sel1>" . \_YES . "&nbsp;<input type='radio' name='visible[" . $i->getVar('bid') . "]' value='0'$sel0>" . \_NO . '</td>';
+                <td class='$class' align='center'><input type='text' name='weight[" . $i->getVar('bid') . "]' value='" . $i->getVar('weight') . "' size='5' maxlength='5'></td>
+                <td class='$class' align='center' nowrap><input type='radio' name='visible[" . $i->getVar('bid') . "]' value='1'$sel1>" . \_YES . "&nbsp;<input type='radio' name='visible[" . $i->getVar('bid') . "]' value='0'$sel0>" . \_NO . '</td>';
 
-            echo "<td class='$class' style='text-align:center;'><select size='5' name='bmodule[" . $i->getVar('bid') . "][]' id='bmodule[" . $i->getVar('bid') . "][]' multiple='multiple'>";
+            echo "<td class='$class' align='center'><select size='5' name='bmodule[" . $i->getVar('bid') . "][]' id='bmodule[" . $i->getVar('bid') . "][]' multiple='multiple'>";
             foreach ($moduleList as $k => $v) {
                 echo "<option value='$k'" . (\in_array($k, $modules) ? " selected='selected'" : '') . ">$v</option>";
             }
             echo '</select></td>';
 
-            echo "<td class='$class' style='text-align:center;'><select size='5' name='groups[" . $i->getVar('bid') . "][]' id='groups[" . $i->getVar('bid') . "][]' multiple='multiple'>";
+            echo "<td class='$class' align='center'><select size='5' name='groups[" . $i->getVar('bid') . "][]' id='groups[" . $i->getVar('bid') . "][]' multiple='multiple'>";
             foreach ($groups as $grp) {
                 echo "<option value='" . $grp->getVar('groupid') . "' " . (\in_array($grp->getVar('groupid'), $groupsPermissions) ? " selected='selected'" : '') . '>' . $grp->getVar('name') . '</option>';
             }
             echo '</select></td>';
 
             // Cache lifetime
-            echo '<td class="' . $class . '" style="text-align:center;"> <select name="bcachetime[' . $i->getVar('bid') . ']  height:1px;">' . $cachetimeOptions . '</select>
+            echo '<td class="' . $class . '" align="center"> <select name="bcachetime[' . $i->getVar('bid') . ']" size="1">' . $cachetimeOptions . '</select>
                                     </td>';
 
             // Actions
 
-            echo "<td class='$class' style='text-align:center;'>
+            echo "<td class='$class' align='center'>
                 <a href='blocksadmin.php?op=edit&amp;bid=" . $i->getVar('bid') . "'><img src=" . $pathIcon16 . '/edit.png' . " alt='" . \_EDIT . "' title='" . \_EDIT . "'></a> 
                 <a href='blocksadmin.php?op=clone&amp;bid=" . $i->getVar('bid') . "'><img src=" . $pathIcon16 . '/editcopy.png' . " alt='" . \_CLONE . "' title='" . \_CLONE . "'></a>";
             //            if ('S' !== $i->getVar('block_type') && 'M' !== $i->getVar('block_type')) {
@@ -239,7 +236,13 @@ final class Blocksadmin
             ";
             $class = ('even' === $class) ? 'odd' : 'even';
         }
-        echo "<tr><td class='foot' style='text-align:center;' colspan='8'> <input type='hidden' name='op' value='order'>" . $GLOBALS['xoopsSecurity']->getTokenHTML() . "<input type='submit' name='submit' value='" . \_SUBMIT . "'></td></tr></table></form><br><br>";
+        echo "<tr><td class='foot' align='center' colspan='8'> 
+        <input type='hidden' name='op' value='order'>" . $this->xoopsSecurity->getTokenHTML() . "
+        <input type='submit' name='submit' value='" . \_SUBMIT . "'>
+        </td></tr>
+        </table>
+        </form>
+        <br><br>";
     }
 
     /**
@@ -253,12 +256,18 @@ final class Blocksadmin
         \xoops_loadLanguage('admin/blocksadmin', 'system');
         \xoops_loadLanguage('admin/groups', 'system');
 
-        $myblock = new \XoopsBlock($bid);
+        $myblock = new \XoopsBlock();
 
-        $sql = \sprintf('DELETE FROM %s WHERE bid = %u', $this->db->prefix('newblocks'), $bid);
-        $this->db->queryF($sql) || \trigger_error($GLOBALS['xoopsDB']->error());
+        $sql    = \sprintf('DELETE FROM %s WHERE bid = %u', $this->db->prefix('newblocks'), $bid);
+        $result = $this->db->exec($sql);
+        if (!$result) {
+            \trigger_error("Query Failed! SQL: $sql Error: " . $this->db->error(), \E_USER_ERROR);
+        }
         $sql = \sprintf('DELETE FROM %s WHERE block_id = %u', $this->db->prefix('block_module_link'), $bid);
-        $this->db->queryF($sql) || \trigger_error($GLOBALS['xoopsDB']->error());
+        $result = $this->db->exec($sql);
+        if (!$result) {
+            \trigger_error("Query Failed! SQL: $sql Error: " . $this->db->error(), \E_USER_ERROR);
+        }
 
         $this->helper->redirect('admin/blocksadmin.php?op=list', 1, _AM_DBUPDATED);
     }
@@ -266,26 +275,25 @@ final class Blocksadmin
     /**
      * @param int $bid
      */
-    public function cloneBlock(int $bid): void
+    public function cloneBlock(int $bid)
     {
-        //require_once __DIR__ . '/admin_header.php';
+        //require __DIR__ . '/admin_header.php';
         //        \xoops_cp_header();
 
         \xoops_loadLanguage('admin', 'system');
         \xoops_loadLanguage('admin/blocksadmin', 'system');
         \xoops_loadLanguage('admin/groups', 'system');
 
-        $modules = [];
         $myblock = new \XoopsBlock($bid);
         $sql     = 'SELECT module_id FROM ' . $this->db->prefix('block_module_link') . ' WHERE block_id=' . $bid;
         $result  = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($row = $this->db->fetchArray($result))) {
-                $modules[] = (int)$row['module_id'];
-            }
-        } else {
+        if (!$this->db->isResultSet($result) || !($result instanceof \mysqli_result)) {
             \trigger_error("Query Failed! SQL: $sql Error: " . $this->db->error(), \E_USER_ERROR);
         }
+        $modules = [];
+            while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
+                $modules[] = (int)$row['module_id'];
+            }
 
         $isCustom = \in_array($myblock->getVar('block_type'), ['C', 'E']);
         $block    = [
@@ -326,23 +334,24 @@ final class Blocksadmin
      * @param array|null $options
      * @param array|null $groups
      */
-    public function isBlockCloned(int $bid, string $bside, string $bweight, string $bvisible, string $bcachetime, ?array $bmodule, ?array $options, ?array $groups): void
+    public function isBlockCloned(int $bid, string $bside, string $bweight, string $bvisible, string $bcachetime, ?array $bmodule, ?array $options, ?array $groups)
     {
-        $newid = null;
         \xoops_loadLanguage('admin', 'system');
         \xoops_loadLanguage('admin/blocksadmin', 'system');
         \xoops_loadLanguage('admin/groups', 'system');
 
-
-
         $block = new \XoopsBlock($bid);
+        /** @var \XoopsBlock $clone */
         $clone = $block->xoopsClone();
-        assert($clone instanceof \XoopsObject);
-        if (($bmodule === null || $bmodule === [])) {
-            //            \xoops_cp_header();
-            \xoops_error(\sprintf(_AM_NOTSELNG, _AM_VISIBLEIN));
-            \xoops_cp_footer();
-            exit();
+//        if (empty($bmodule)) {
+//            //            \xoops_cp_header();
+//            \xoops_error(\sprintf(_AM_NOTSELNG, _AM_VISIBLEIN));
+//            \xoops_cp_footer();
+//            exit();
+//        }
+
+        if (empty($bmodule)) {
+            throw new \InvalidArgumentException(\sprintf(_AM_NOTSELNG, _AM_VISIBLEIN));
         }
         $clone->setVar('side', $bside);
         $clone->setVar('weight', $bweight);
@@ -350,9 +359,9 @@ final class Blocksadmin
         //$clone->setVar('content', $_POST['bcontent']);
         $clone->setVar('title', Request::getString('btitle', '', 'POST'));
         $clone->setVar('bcachetime', $bcachetime);
-        if (\is_array($options) && ($options !== [])) {
-            $optionsImploded = \implode('|', $options);
-            $clone->setVar('options', $optionsImploded);
+        if ($options && \is_array($options)) {
+            $options = \implode('|', $options);
+            $clone->setVar('options', $options);
         }
         $clone->setVar('bid', 0);
         if (\in_array($block->getVar('block_type'), ['C', 'E'])) {
@@ -364,17 +373,24 @@ final class Blocksadmin
         if ($clone->store()) {
             $newid = $clone->id();  //get the id of the cloned block
         }
+//        if (!$newid) {
+//            //            \xoops_cp_header();
+//            $clone->getHtmlErrors();
+//            \xoops_cp_footer();
+//            exit();
+//        }
+
         if (!$newid) {
-            //            \xoops_cp_header();
-            $clone->getHtmlErrors();
-            \xoops_cp_footer();
-            exit();
+            throw new \RuntimeException($clone->getHtmlErrors());
         }
+
         if ('' !== $clone->getVar('template')) {
             /** @var \XoopsTplfileHandler $tplfileHandler */
-            $tplfileHandler = \xoops_getHandler('tplfile');
-            $btemplate      = $tplfileHandler->find($GLOBALS['xoopsConfig']['template_set'], 'block', (string)$bid);
-            if ((is_countable($btemplate) ? \count($btemplate) : 0) > 0) {
+            $tplfileHandler = xoops_getHandler('tplfile');
+            $configHandler = xoops_getHandler('config');
+            $xoopsConfig = $configHandler->getConfigsByCat(\XOOPS_CONF);
+            $btemplate      = $tplfileHandler->find($xoopsConfig['template_set'], 'block', (string)$bid);
+            if (\count($btemplate) > 0) {
                 $tplclone = $btemplate[0]->xoopsClone();
                 $tplclone->setVar('tpl_id', 0);
                 $tplclone->setVar('tpl_refid', $newid);
@@ -384,12 +400,12 @@ final class Blocksadmin
 
         foreach ($bmodule as $bmid) {
             $sql = 'INSERT INTO ' . $this->db->prefix('block_module_link') . ' (block_id, module_id) VALUES (' . $newid . ', ' . $bmid . ')';
-            $this->db->query($sql);
+            $this->db->exec($sql);
         }
         //$groups = &$GLOBALS['xoopsUser']->getGroups();
         foreach ($groups as $iValue) {
             $sql = 'INSERT INTO ' . $this->db->prefix('group_permission') . ' (gperm_groupid, gperm_itemid, gperm_modid, gperm_name) VALUES (' . $iValue . ', ' . $newid . ", 1, 'block_read')";
-            $this->db->query($sql);
+            $this->db->exec($sql);
         }
         $this->helper->redirect('admin/blocksadmin.php?op=list', 1, _AM_DBUPDATED);
     }
@@ -405,7 +421,7 @@ final class Blocksadmin
      */
     public function setOrder(string $bid, string $title, string $weight, string $visible, string $side, string $bcachetime, ?array $bmodule = null): void
     {
-        $myblock = new \XoopsBlock($bid);
+        $myblock = new \XoopsBlock();
         $myblock->setVar('title', $title);
         $myblock->setVar('weight', $weight);
         $myblock->setVar('visible', $visible);
@@ -429,17 +445,16 @@ final class Blocksadmin
         \xoops_loadLanguage('admin/blocksadmin', 'system');
         \xoops_loadLanguage('admin/groups', 'system');
         //        mpu_adm_menu();
-        $myblock = new \XoopsBlock($bid);
-        $modules = [];
+        $myblock = new \XoopsBlock();
         $sql     = 'SELECT module_id FROM ' . $this->db->prefix('block_module_link') . ' WHERE block_id=' . $bid;
         $result  = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($row = $this->db->fetchArray($result))) {
-                $modules[] = (int)$row['module_id'];
-            }
-        } else {
+        if (!$this->db->isResultSet($result) || !($result instanceof \mysqli_result)) {
             \trigger_error("Query Failed! SQL: $sql Error: " . $this->db->error(), \E_USER_ERROR);
         }
+        $modules = [];
+            while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
+                $modules[] = (int)$row['module_id'];
+            }
 
         $isCustom = \in_array($myblock->getVar('block_type'), ['C', 'E']);
         $block    = [
@@ -476,9 +491,9 @@ final class Blocksadmin
      * @param array|null $options
      * @param array|null $groups
      */
-    public function updateBlock(int $bid, string $btitle, string $bside, string $bweight, string $bvisible, string $bcachetime, ?array $bmodule, ?array $options, ?array $groups): void
+    public function updateBlock(int $bid, string $btitle, string $bside, string $bweight, string $bvisible, string $bcachetime, ?array $bmodule, ?array $options, ?array $groups)
     {
-        $myblock = new \XoopsBlock($bid);
+        $myblock = new \XoopsBlock();
         $myblock->setVar('title', $btitle);
         $myblock->setVar('weight', $bweight);
         $myblock->setVar('visible', $bvisible);
@@ -494,8 +509,8 @@ final class Blocksadmin
                         $options[$i] = \implode(',', $iValue);
                     }
                 }
-                $optionsImploded = \implode('|', $options);
-                $myblock->setVar('options', $optionsImploded);
+                $options = \implode('|', $options);
+                $myblock->setVar('options', $options);
             }
         }
         $myblock->store();
@@ -503,25 +518,25 @@ final class Blocksadmin
         //        $blockHandler = \xoops_getHandler('block');
         //        $blockHandler->insert($myblock);
 
-        if (($bmodule !== null && $bmodule !== []) && $bmodule !== []) {
-            $sql = \sprintf('DELETE FROM `%s` WHERE block_id = %u', $this->db->prefix('block_module_link'), $bid);
-            $this->db->query($sql);
+        if (!empty($bmodule) && \count($bmodule) > 0) {
+            $sql = \sprintf('DELETE FROM %s WHERE block_id = %u', $this->db->prefix('block_module_link'), $bid);
+            $this->db->exec($sql);
             if (\in_array(0, $bmodule)) {
-                $sql = \sprintf('INSERT INTO `%s` (block_id, module_id) VALUES (%u, %d)', $this->db->prefix('block_module_link'), $bid, 0);
-                $this->db->query($sql);
+                $sql = \sprintf('INSERT INTO %s (block_id, module_id) VALUES (%u, %d)', $this->db->prefix('block_module_link'), $bid, 0);
+                $this->db->exec($sql);
             } else {
                 foreach ($bmodule as $bmid) {
-                    $sql = \sprintf('INSERT INTO `%s` (block_id, module_id) VALUES (%u, %d)', $this->db->prefix('block_module_link'), $bid, (int)$bmid);
-                    $this->db->query($sql);
+                    $sql = \sprintf('INSERT INTO %s (block_id, module_id) VALUES (%u, %d)', $this->db->prefix('block_module_link'), $bid, (int)$bmid);
+                    $this->db->exec($sql);
                 }
             }
         }
-        $sql = \sprintf('DELETE FROM `%s` WHERE gperm_itemid = %u', $this->db->prefix('group_permission'), $bid);
-        $this->db->query($sql);
-        if (($groups !== null && $groups !== [])) {
+        $sql = \sprintf('DELETE FROM %s WHERE gperm_itemid = %u', $this->db->prefix('group_permission'), $bid);
+        $this->db->exec($sql);
+        if (!empty($groups)) {
             foreach ($groups as $grp) {
-                $sql = \sprintf("INSERT INTO `%s` (gperm_groupid, gperm_itemid, gperm_modid, gperm_name) VALUES (%u, %u, 1, 'block_read')", $this->db->prefix('group_permission'), $grp, $bid);
-                $this->db->query($sql);
+                $sql = \sprintf("INSERT INTO %s (gperm_groupid, gperm_itemid, gperm_modid, gperm_name) VALUES (%u, %u, 1, 'block_read')", $this->db->prefix('group_permission'), $grp, $bid);
+                $this->db->exec($sql);
             }
         }
         $this->helper->redirect('admin/blocksadmin.php', 1, \constant('CO_' . $this->moduleDirNameUpper . '_' . 'UPDATE_SUCCESS'));
@@ -545,10 +560,24 @@ final class Blocksadmin
      * @param array $bmodule
      */
     public function orderBlock(
-        array $bid, array $oldtitle, array $oldside, array $oldweight, array $oldvisible, array $oldgroups, array $oldbcachetime, array $oldbmodule, array $title, array $weight, array $visible, array $side, array $bcachetime, array $groups, array $bmodule
+                array $bid,
+        array $oldtitle,
+        array $oldside,
+        array $oldweight,
+        array $oldvisible,
+        array $oldgroups,
+        array $oldbcachetime,
+        array $oldbmodule,
+        array $title,
+        array $weight,
+        array $visible,
+        array $side,
+        array $bcachetime,
+        array $groups,
+        array $bmodule
     ): void {
-        if (!$GLOBALS['xoopsSecurity']->check()) {
-            \redirect_header($_SERVER['SCRIPT_NAME'], 3, \implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        if (!$this->xoopsSecurity->check()) {
+            \redirect_header($_SERVER['SCRIPT_NAME'], 3, \implode('<br>', $this->xoopsSecurity->getErrors()));
         }
         foreach (\array_keys($bid) as $i) {
             if ($oldtitle[$i] !== $title[$i]
@@ -559,25 +588,25 @@ final class Blocksadmin
                 || $oldbmodule[$i] !== $bmodule[$i]) {
                 $this->setOrder($bid[$i], $title[$i], $weight[$i], $visible[$i], $side[$i], $bcachetime[$i], $bmodule[$i]);
             }
-            if (!empty($bmodule[$i]) && (is_countable($bmodule[$i]) ? \count($bmodule[$i]) : 0) > 0) {
+            if (!empty($bmodule[$i]) && \count($bmodule[$i]) > 0) {
                 $sql = \sprintf('DELETE FROM `%s` WHERE block_id = %u', $this->db->prefix('block_module_link'), $bid[$i]);
-                $this->db->query($sql);
+                $this->db->exec($sql);
                 if (\in_array(0, $bmodule[$i], true)) {
                     $sql = \sprintf('INSERT INTO `%s` (block_id, module_id) VALUES (%u, %d)', $this->db->prefix('block_module_link'), $bid[$i], 0);
-                    $this->db->query($sql);
+                    $this->db->exec($sql);
                 } else {
                     foreach ($bmodule[$i] as $bmid) {
                         $sql = \sprintf('INSERT INTO `%s` (block_id, module_id) VALUES (%u, %d)', $this->db->prefix('block_module_link'), $bid[$i], (int)$bmid);
-                        $this->db->query($sql);
+                        $this->db->exec($sql);
                     }
                 }
             }
             $sql = \sprintf('DELETE FROM `%s` WHERE gperm_itemid = %u', $this->db->prefix('group_permission'), $bid[$i]);
-            $this->db->query($sql);
+            $this->db->exec($sql);
             if (!empty($groups[$i])) {
                 foreach ($groups[$i] as $grp) {
                     $sql = \sprintf("INSERT INTO `%s` (gperm_groupid, gperm_itemid, gperm_modid, gperm_name) VALUES (%u, %u, 1, 'block_read')", $this->db->prefix('group_permission'), $grp, $bid[$i]);
-                    $this->db->query($sql);
+                    $this->db->exec($sql);
                 }
             }
         }
@@ -614,7 +643,7 @@ final class Blocksadmin
         $form->addElement(new \XoopsFormRadioYN(\constant('CO_' . $this->moduleDirNameUpper . '_' . 'VISIBLE'), 'bvisible', $block['visible']));
         $modSelect = new \XoopsFormSelect(\constant('CO_' . $this->moduleDirNameUpper . '_' . 'VISIBLEIN'), 'bmodule', $block['modules'], 5, true);
         /** @var \XoopsModuleHandler $moduleHandler */
-        $moduleHandler = \xoops_getHandler('module');
+        $moduleHandler = xoops_getHandler('module');
         $criteria      = new \CriteriaCompo(new \Criteria('hasmain', '1'));
         $criteria->add(new \Criteria('isactive', '1'));
         $moduleList     = $moduleHandler->getList($criteria);
@@ -636,23 +665,25 @@ final class Blocksadmin
                                              'T' => \_AM_SYSTEM_BLOCKS_AFNOSMILE,
                                          ]);
             $form->addElement($ctypeSelect);
-        } else {
-            if ('' !== $block['template']) {
+        } elseif ('' !== $block['template']) {
                 /** @var \XoopsTplfileHandler $tplfileHandler */
-                $tplfileHandler = \xoops_getHandler('tplfile');
-                $btemplate      = $tplfileHandler->find($GLOBALS['xoopsConfig']['template_set'], 'block', $block['bid']);
-                if ((is_countable($btemplate) ? \count($btemplate) : 0) > 0) {
+                $tplfileHandler = xoops_getHandler('tplfile');
+            /** @var \XoopsConfigHandler $configHandler */
+            $configHandler = xoops_getHandler('config');
+            /** @var \XoopsConfigItem $xoopsConfig */
+            $xoopsConfig = $configHandler->getConfigsByCat(\XOOPS_CONF);
+            $btemplate   = $tplfileHandler->find($xoopsConfig['template_set'], 'block', $block['bid']);
+                if (\count($btemplate) > 0) {
                     $form->addElement(new \XoopsFormLabel(\_AM_SYSTEM_BLOCKS_CONTENT, '<a href="' . XOOPS_URL . '/modules/system/admin.php?fct=tplsets&amp;op=edittpl&amp;id=' . $btemplate[0]->getVar('tpl_id') . '">' . \_AM_SYSTEM_BLOCKS_EDITTPL . '</a>'));
                 } else {
                     $btemplate2 = $tplfileHandler->find('default', 'block', $block['bid']);
-                    if ((is_countable($btemplate2) ? \count($btemplate2) : 0) > 0) {
+                    if (\count($btemplate2) > 0) {
                         $form->addElement(new \XoopsFormLabel(\_AM_SYSTEM_BLOCKS_CONTENT, '<a href="' . XOOPS_URL . '/modules/system/admin.php?fct=tplsets&amp;op=edittpl&amp;id=' . $btemplate2[0]->getVar('tpl_id') . '" target="_blank">' . \_AM_SYSTEM_BLOCKS_EDITTPL . '</a>'));
                     }
                 }
             }
             if (false !== $block['edit_form']) {
                 $form->addElement(new \XoopsFormLabel(\_AM_SYSTEM_BLOCKS_OPTIONS, $block['edit_form']));
-            }
         }
         $cache_select = new \XoopsFormSelect(\_AM_SYSTEM_BLOCKS_BCACHETIME, 'bcachetime', $block['bcachetime']);
         $cache_select->addOptionArray([
@@ -666,12 +697,12 @@ final class Blocksadmin
                                           86400   => \_DAY,
                                           259200  => \sprintf(\_DAYS, 3),
                                           604800  => \_WEEK,
-                                          2_592_000 => \_MONTH,
+                                          2592000 => \_MONTH,
                                       ]);
         $form->addElement($cache_select);
 
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         $groups           = $grouppermHandler->getGroupIds('block_read', $block['bid']);
 
         $form->addElement(new \XoopsFormSelectGroup(\_AM_SYSTEM_BLOCKS_GROUP, 'groups', true, $groups, 5, true));

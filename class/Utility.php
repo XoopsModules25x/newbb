@@ -4,6 +4,8 @@ namespace XoopsModules\Newbb;
 
 use Xmf\Module\Helper\Cache;
 
+/** @var Helper $helper */
+
 /**
  * Class Utility
  */
@@ -34,7 +36,7 @@ class Utility extends Common\SysUtility
      *
      * @return bool
      */
-    public static function userIsAdmin(): bool
+    public static function userIsAdmin()
     {
         $helper = Helper::getInstance();
 
@@ -45,8 +47,7 @@ class Utility extends Common\SysUtility
         }
 
         if ($GLOBALS['xoopsUser']) {
-//            $newbbIsAdmin = $GLOBALS['xoopsUser']->isAdmin($helper->getModule()->getVar('mid'));
-            $newbbIsAdmin = $helper->isUserAdmin();
+            $newbbIsAdmin = $GLOBALS['xoopsUser']->isAdmin($helper->getModule()->getVar('mid'));
         } else {
             $newbbIsAdmin = false;
         }

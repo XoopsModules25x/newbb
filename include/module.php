@@ -35,12 +35,11 @@ define('XOOPS_MODULE_NEWBB_FUCTIONS', 1);
 require_once $GLOBALS['xoops']->path('modules/newbb/include/functions.ini.php');
 
 /**
- * @param XoopsModule     $module
- * @param string|int|null $oldversion
- *
- * @return true
+ * @param XoopsModule $module
+ * @param null        $oldversion
+ * @return bool
  */
-function xoops_module_update_newbb(\XoopsModule $module, $oldversion = null): bool
+function xoops_module_update_newbb(\XoopsModule $module, $oldversion = null)
 {
     $cacheHelper = new Cache('newbb');
     $cacheHelper->delete('config');
@@ -50,20 +49,20 @@ function xoops_module_update_newbb(\XoopsModule $module, $oldversion = null): bo
     // remove old html template files
     // create an array with all folders, and then run this once
 
-    $templateDirectory = $GLOBALS['xoops']->path('modules/' . $module->getVar('dirname', 'n') . '/templates/');
-    $template_list     = array_diff(scandir($templateDirectory, SCANDIR_SORT_NONE), ['..', '.']);
+    $templateFolder = $GLOBALS['xoops']->path('modules/' . $module->getVar('dirname', 'n') . '/templates/');
+    $template_list     = array_diff(scandir($templateFolder, SCANDIR_SORT_NONE), ['..', '.']);
     foreach ($template_list as $k => $v) {
-        $fileinfo = new \SplFileInfo($templateDirectory . $v);
+        $fileinfo = new \SplFileInfo($templateFolder . $v);
         if ('html' === $fileinfo->getExtension() && 'index.html' !== $fileinfo->getFilename()) {
-            @unlink($templateDirectory . $v);
+            @unlink($templateFolder . $v);
         }
     }
-    $templateDirectory = $GLOBALS['xoops']->path('modules/' . $module->getVar('dirname', 'n') . '/templates/blocks');
-    $template_list     = array_diff(scandir($templateDirectory, SCANDIR_SORT_NONE), ['..', '.']);
+    $templateFolder = $GLOBALS['xoops']->path('modules/' . $module->getVar('dirname', 'n') . '/templates/blocks');
+    $template_list     = array_diff(scandir($templateFolder, SCANDIR_SORT_NONE), ['..', '.']);
     foreach ($template_list as $k => $v) {
-        $fileinfo = new \SplFileInfo($templateDirectory . $v);
+        $fileinfo = new \SplFileInfo($templateFolder . $v);
         if ('html' === $fileinfo->getExtension() && 'index.html' !== $fileinfo->getFilename()) {
-            @unlink($templateDirectory . $v);
+            @unlink($templateFolder . $v);
         }
     }
     // Load class XoopsFile
@@ -86,10 +85,9 @@ function xoops_module_update_newbb(\XoopsModule $module, $oldversion = null): bo
 
 /**
  * @param XoopsModule $module
- *
- * @return true
+ * @return bool
  */
-function xoops_module_pre_update_newbb(\XoopsModule $module): bool
+function xoops_module_pre_update_newbb(\XoopsModule $module)
 {
     //    XoopsLoad::load('migrate', 'newbb');
     $configurator = new Configurator();
@@ -102,14 +100,13 @@ function xoops_module_pre_update_newbb(\XoopsModule $module): bool
 
 /**
  * @param XoopsModule $module
- *
- * @return true
+ * @return bool
  */
-function xoops_module_pre_install_newbb(\XoopsModule $module): bool
+function xoops_module_pre_install_newbb(\XoopsModule $module)
 {
-    $mod_tables = &$module->getInfo('tables');
+    $mod_tables = $module->getInfo('tables');
     foreach ($mod_tables as $table) {
-        $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
+        $GLOBALS['xoopsDB']->exec('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
     }
 
     return true;
@@ -117,10 +114,9 @@ function xoops_module_pre_install_newbb(\XoopsModule $module): bool
 
 /**
  * @param XoopsModule $module
- *
- * @return true
+ * @return bool
  */
-function xoops_module_install_newbb(\XoopsModule $module): bool
+function xoops_module_install_newbb(\XoopsModule $module)
 {
     /* Create a test category */
     $categoryHandler = Helper::getInstance()->getHandler('Category');

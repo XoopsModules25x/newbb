@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -21,7 +21,7 @@ class ModerateHandler extends \XoopsPersistableObjectHandler
     /**
      * @param null|\XoopsDatabase $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'newbb_moderates', Moderate::class, 'mod_id', 'uid');
     }
@@ -33,11 +33,11 @@ class ModerateHandler extends \XoopsPersistableObjectHandler
      *
      * @param int $expire Expiration time in UNIX, 0 for time()
      */
-    public function clearGarbage(int $expire = 0): void
+    public function clearGarbage($expire = 0): void
     {
         $expire = \time() - (int)$expire;
         $sql    = \sprintf('DELETE FROM `%s` WHERE mod_end < %u', $this->db->prefix('newbb_moderates'), $expire);
-        $this->db->queryF($sql);
+        $this->db->exec($sql);
     }
 
     /**
@@ -49,7 +49,7 @@ class ModerateHandler extends \XoopsPersistableObjectHandler
      * @param int         $forum
      * @return bool true if IP is banned
      */
-    public function verifyUser(int $uid = -1, $ip = '', int $forum = 0): bool
+    public function verifyUser($uid = -1, $ip = '', $forum = 0)
     {
         \error_reporting(\E_ALL);
         // if user is admin do not suspend
@@ -62,18 +62,18 @@ class ModerateHandler extends \XoopsPersistableObjectHandler
         $criteria      = new \CriteriaCompo(new \Criteria('uid', (int)$uid));
         $forumCriteria = new \CriteriaCompo(new \Criteria('forum_id', 0), 'OR');
         if (!empty($forum)) {
-            $forumCriteria->add(new \Criteria('forum_id', (int)$forum), 'OR');
+            $forumCriteria->add(new \Criteria('forum_id', (int)$forum));
         }
         $criteria->add($forumCriteria);
         $criteria->add(new \Criteria('mod_end', \time(), '>'));
 
         $matches = $this->getAll($criteria);
 
-        if (0 === (is_countable($matches) ? \count($matches) : 0)) {
+        if (0 === \count($matches)) {
             return true; // no matches
         }
 
-        if ($uid > 0 && (is_countable($matches) ? \count($matches) : 0) > 0) {
+        if ($uid > 0 && \count($matches) > 0) {
             return false; // user is banned
         }
         // verify possible matches against IP address
@@ -107,7 +107,7 @@ class ModerateHandler extends \XoopsPersistableObjectHandler
      * @param bool  $isUid
      * @return int
      */
-    public function getLatest($item, bool $isUid = true): int
+    public function getLatest(mixed $item, $isUid = true)
     {
         $ips = [];
         if ($isUid) {
@@ -116,16 +116,15 @@ class ModerateHandler extends \XoopsPersistableObjectHandler
             $ip_segs = \explode('.', (string) $item);
             $segs    = \min(\count($ip_segs), 4);
             for ($i = 1; $i <= $segs; ++$i) {
-                $ips[] = $this->db->quoteString(\implode('.', \array_slice($ip_segs, 0, $i)));
+                $ips[] = $this->db->quote(\implode('.', \array_slice($ip_segs, 0, $i)));
             }
             $criteria = 'ip IN(' . \implode(',', $ips) . ')';
         }
         $sql = 'SELECT MAX(mod_end) AS expire FROM ' . $this->db->prefix('newbb_moderates') . ' WHERE ' . $criteria;
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
+        if (!$result = $this->db->query($sql)) {
             return -1;
         }
-        $row = $this->db->fetchArray($result);
+        $row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
 
         return $row['expire'];
     }
@@ -138,10 +137,10 @@ class ModerateHandler extends \XoopsPersistableObjectHandler
      * @param string $field_object
      * @return bool   true on success
      */
-    public function cleanOrphan($table_link = '', $field_link = '', $field_object = ''): bool //cleanOrphan()
+    public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
         $sql = 'DELETE FROM ' . $this->table . ' WHERE (forum_id >0 AND forum_id NOT IN ( SELECT DISTINCT forum_id FROM ' . $this->db->prefix('newbb_forums') . ') )';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }

@@ -27,7 +27,7 @@ class RateHandler extends \XoopsPersistableObjectHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'newbb_votedata', Rate::class, 'ratingid', '');
     }
@@ -48,7 +48,7 @@ class RateHandler extends \XoopsPersistableObjectHandler
      * @param string $field_object
      * @return bool   true on success
      */
-    public function cleanOrphan($table_link = '', $field_link = '', $field_object = ''): bool //cleanOrphan()
+    public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
         return parent::cleanOrphan($this->db->prefix('newbb_topics'), 'topic_id');
     }

@@ -1,7 +1,7 @@
 /**
  * Newbb Javascript Validation functions
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2025 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
  * @module             newbb
  * @since           4.3
@@ -19,12 +19,12 @@
 
 
 function validate(elName, elType, prevent, disablecat, elMsg) {
-    let i = 0;
-    let el = document.getElementsByName(elName);
-    let is_valid = true;
+    var i = 0;
+    var el = document.getElementsByName(elName);
+    var is_valid = true;
     switch (elType) {
         case 'checkbox':
-            let hasChecked = false;
+            var hasChecked = false;
             if (el.length) {
                 for (i = 0; i < el.length; i++) {
                     if (el[i].checked === true) {

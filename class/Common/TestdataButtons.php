@@ -22,14 +22,16 @@ namespace XoopsModules\Newbb\Common;
 use Xmf\Yaml;
 use XoopsModules\Newbb\Helper;
 
+/** @var Helper $helper */
+
 /**
  * Class SysUtility
  */
 class TestdataButtons
 {
     /** Button status constants */
-    private const SHOW_BUTTONS = 1;
-    private const HIDE_BUTTONS = 0;
+    private const int SHOW_BUTTONS = 1;
+    private const int HIDE_BUTTONS = 0;
 
     /**
      * Load the test button configuration
@@ -38,12 +40,12 @@ class TestdataButtons
      *
      * @return void
      */
-    public static function loadButtonConfig(\Xmf\Module\Admin $adminObject): void
+    public static function loadButtonConfig($adminObject): void
     {
         $moduleDirName      = \basename(\dirname(__DIR__, 2));
         $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
-        $helper   = Helper::getInstance();
-        $yamlFile = $helper->path('/config/admin.yml');
+        $helper              = Helper::getInstance();
+        $yamlFile            = $helper->path('/config/admin.yml');
         /** @var array $config */
         $config              = Yaml::readWrapped($yamlFile); // work with phpmyadmin YAML dumps
         $displaySampleButton = $config['displaySampleButton'];

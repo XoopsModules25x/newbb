@@ -3,15 +3,13 @@
     <span class="delimiter">&raquo;</span>
     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php"><{$smarty.const._SR_SEARCH}></a>
 </div>
-<{if $search_info}>
+<{if isset($search_info)}>
     <{include file="db:newbb_searchresults.tpl" results=$results}>
 <{/if}>
 <form name="Search" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get">
 <div class="outer">
     <div class="head search_col floatleft right"><strong><{$smarty.const._SR_KEYWORDS}></strong>&nbsp;</div>
-    <div class="even _col_end"><label>
-            <input type="text" name="term" value="<{$search_term}>" >
-        </label></div>
+    <div class="even _col_end"><input type="text" name="term" value="<{$search_term}>" ></div>
     <div class="clear"></div>
     <div class="head search_col floatleft right"><strong><{$smarty.const._SR_TYPE}></strong>&nbsp;</div>
     <div class="even _col_end"><{$andor_selection_box}></div>
@@ -23,9 +21,7 @@
     <div class="even _col_end"><{$searchin_radio}></div>
     <div class="clear"></div>
     <div class="head search_col floatleft right"><strong><{$smarty.const._MD_NEWBB_AUTHOR}></strong>&nbsp;</div>
-    <div class="even _col_end"><label>
-            <input type="text" name="uname" value="<{$author_select}>" >
-        </label></div>
+    <div class="even _col_end"><input type="text" name="uname" value="<{$author_select}>" ></div>
     <div class="clear"></div>
     <div class="head search_col floatleft right"><strong><{$smarty.const._MD_NEWBB_SORTBY}></strong>&nbsp;</div>
     <div class="even _col_end"><{$sortby_selection_box}></div>
@@ -34,14 +30,10 @@
     <div class="even _col_end"><{$since_selection_box}></div>
     <div class="clear"></div>
     <div class="head search_col floatleft right" id="align_right" title="<{$smarty.const._MD_NEWBB_SELECT_STARTLAG_DESC}>"><strong><{$smarty.const._MD_SELECT_STARTLAG}></strong>&nbsp;</div>
-    <div class="even _col_end" title="<{$smarty.const._MD_NEWBB_SELECT_STARTLAG_DESC}>"><label>
-            <input type="text" name="selectstartlag" value="<{$selectstartlag_select}>" >
-        </label></div>
+    <div class="even _col_end" title="<{$smarty.const._MD_NEWBB_SELECT_STARTLAG_DESC}>"><input type="text" name="selectstartlag" value="<{$selectstartlag_select}>" ></div>
     <div class="clear"></div>
     <div class="head search_col floatleft right" id="align_right"><strong><{$smarty.const._MD_NEWBB_SELECT_LENGTH}></strong>&nbsp;</div>
-    <div class="even _col_end"><label>
-            <input type="text" name="selectlength" value="<{$selectlength_select}>" >
-        </label></div>
+    <div class="even _col_end"><input type="text" name="selectlength" value="<{$selectlength_select}>" ></div>
     <div class="clear"></div>
     <div class="head search_col floatleft right" id="align_right"><strong><{$smarty.const._MD_NEWBB_SELECT_HTML}></strong>&nbsp;</div>
     <div class="even _col_end"><{$selecthtml_radio}></div>
@@ -52,7 +44,7 @@
     <div class="head search_col floatleft right"><strong><{$smarty.const._MD_NEWBB_SHOWSEARCH}></strong>&nbsp;</div>
     <div class="even _col_end"><{$show_search_radio}></div>
     <div class="clear"></div>
-    <{if $search_rule}>
+    <{if isset($search_rule)}>
         <div class="head search_col floatleft right"><strong><{$smarty.const._SR_SEARCHRULE}></strong>&nbsp;</div>
         <div class="even _col_end"><{$search_rule}></div>
         <div class="clear"></div>

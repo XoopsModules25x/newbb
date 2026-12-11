@@ -1,15 +1,14 @@
-<{foreach item=topic from=$block.topics}>
-    <div>
-        <div><strong>
-                <a href="<{$xoops_url}>/modules/newbb/viewtopic.php?forum=<{$topic.forum_id}>&amp;post_id=<{$topic.post_id}>#forumpost<{$topic.post_id}>"><{$topic.title}></a>
-            </strong>
-        </div>
-    </div>
-    <div>
-        <a href="<{$xoops_url}>/modules/newbb/viewforum.php?forum=<{$topic.forum_id}>"><{$topic.forum_name}></a>
-        <{$topic.topic_poster}> <{$topic.time}>
-    </div>
-    <div class="post_text"><{$topic.post_text}></div>
+<{foreach item=topic from=$block.topics|default:null}>
+<div>
+    <sdivong>
+        <a href="<{$xoops_url}>/modules/newbb/viewtopic.php?forum=<{$topic.forum_id}>&amp;post_id=<{$topic.post_id}>#forumpost<{$topic.post_id}>"><{$topic.title}></a>
+    </sdivong>
+</div>
+<div>
+    <a href="<{$xoops_url}>/modules/newbb/viewforum.php?forum=<{$topic.forum_id}>"><{$topic.forum_name}></a>
+    <{$topic.topic_poster}> <{$topic.time}>
+</div>
+<div class="post_text"><{$topic.post_text}></div>
 <{/foreach}>
 <{if $block.indexNav}>
     <div class="pagenav">

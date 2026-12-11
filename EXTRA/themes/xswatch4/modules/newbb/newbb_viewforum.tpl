@@ -7,8 +7,8 @@
         <li class="breadcrumb-item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a></li>
 
     <!-- If is subforum-->
-    <{if $parentforum}>
-        <{foreach item=forum from=$parentforum}>
+    <{if isset($parentforum)}>
+        <{foreach item=forum from=$parentforum|default:null}>
              <li class="breadcrumb-item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a></li>
         <{/foreach}>
     <{/if}>
@@ -17,10 +17,10 @@
     </ol>
     <div>
         <div class="col-xs-12">
-        <{if $viewer_level gt 1}>
+        <{if $viewer_level >= 1}>
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/newtopic.php?forum=<{$forum_id}>" title="<{$smarty.const.THEME_FORUM_NEWTOPIC}>" class="btn btn-success"><{$smarty.const.THEME_FORUM_NEWTOPIC}></a>
         <{else}>
-            <{if $xoops_isuser}>
+            <{if isset($xoops_isuser)}>
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/newtopic.php?forum=<{$forum_id}>" title="<{$smarty.const.THEME_FORUM_NEWTOPIC}>" class="btn btn-success"><{$smarty.const.THEME_FORUM_NEWTOPIC}></a>
             <{else}>
                 <a href="<{$xoops_url}>/user.php" title="<{$smarty.const.THEME_FORUM_REGISTER}>" class="btn btn-success"><{$smarty.const.THEME_FORUM_REGISTER}></a>
@@ -29,7 +29,7 @@
 
         <{if $forum_topictype|default:''}><{$forum_topictype}><{/if}>
 
-        <{if $forum_topicstatus}>
+        <{if isset($forum_topicstatus)}>
             <span class="btn btn-info"><{$forum_topicstatus}></span>
         <{else}>
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>&amp;status=digest" title="<{$smarty.const._MD_NEWBB_DIGEST}>" class="btn btn-info">
@@ -38,7 +38,7 @@
         <{/if}>
 
         <a data-toggle="collapse" href="#forum-search" title="<{$smarty.const.THEME_FORUM_SEARCH}>" class="btn btn-info">
-            <span class="fa fa-search"></span>
+            <span class="fa-solid fa-magnifying-glass"></span>
         </a>
 
         <{if $subforum|default:''}>
@@ -50,7 +50,7 @@
     <div class="row collapse forum-search" id="forum-search">
         <div class="col-sm-9 col-md-9">
             <form class="input-group" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get" role="search">
-                <label for="term"></label><input name="term" id="term" type="text" class="form-control" placeholder="<{$smarty.const.THEME_NEWBB_SEARCH_FORUM}>">
+                <input name="term" id="term" type="text" class="form-control" placeholder="<{$smarty.const.THEME_NEWBB_SEARCH_FORUM}>">
                 <input type="hidden" name="forum" value="<{$forum_id}>">
                 <input type="hidden" name="sortby" value="p.post_time desc">
                 <input type="hidden" name="since" value="<{$forum_since}>">
@@ -72,35 +72,33 @@
     <div class="col-sm-12">
         <div class="row">
             <div class="col-md-8 col-xs-12">
-                <{if $mode gt 1}>
+                <{if $mode >= 1}>
                     <form class="form-inline" name="form_topics_admin" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/action.topic.php" method="POST" onsubmit="if(window.document.form_topics_admin.op.value &lt; 1){return false;}">
                 <{/if}>
 
-                <{if $viewer_level gt 1}>
-                <{if $mode gt 1}>
+                <{if $viewer_level >= 1}>
+                <{if $mode >= 1}>
                         <div class="form-row align-items-center">
                             <div class="col-auto">
                                 <div class="form-check mb-2">
                                     <label for="topic_check1">
                                         <{$smarty.const._ALL}>:
                                     </label>
-                                    <label for="post_check"></label><input type="checkbox" name="topic_check1" id="post_check" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check1');">
+                                    <input type="checkbox" name="topic_check1" id="post_check" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check1');">
                                 </div>
                             </div>
                             <div class="col-auto">
-                                <label>
-                                    <select name="op" class="custom-select mb-2">                        <option value="0"><{$smarty.const._SELECT}></option>
-                                        <option value="delete"><{$smarty.const._DELETE}></option>
-                                        <{if $status eq "pending"}>
-                                        <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
-                                        <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                                        <{elseif $status eq "deleted"}>
-                                        <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
-                                        <{else}>
-                                        <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                                        <{/if}>
-                                    </select>
-                                </label>
+                                <select name="op" class="custom-select mb-2">                        <option value="0"><{$smarty.const._SELECT}></option>
+                                    <option value="delete"><{$smarty.const._DELETE}></option>
+                                    <{if $status == "pending"}>
+                                    <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
+                                    <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
+                                    <{elseif $status == "deleted"}>
+                                    <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
+                                    <{else}>
+                                    <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
+                                    <{/if}>
+                                </select>
                             </div>
                             <input type="hidden" name="forum_id" value="<{$forum_id}>">
                             <div class="col-auto">
@@ -116,7 +114,7 @@
                     <a class="btn btn-xs btn-info" href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>&amp;status=active#admin" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>"><{$smarty.const._MD_NEWBB_TYPE_ADMIN}></a>
                     <a class="btn btn-xs btn-info" href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>&amp;status=pending#admin" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{$smarty.const._MD_NEWBB_TYPE_PENDING}></a>
                     <a class="btn btn-xs btn-info" href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>&amp;status=deleted#admin" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{$smarty.const._MD_NEWBB_TYPE_DELETED}></a>
-                    <a class="btn btn-xs btn-info" href="<{$xoops_url}>/modules/<{$xoops_dirname}>/moderate.php?forum=<{$forum_id}>" title="<{$smarty.const._MD_NEWBB_TYPE_SUSPEND}>"><span class="fa fa-ban" aria-hidden="true"></span></a>
+                    <a class="btn btn-xs btn-info" href="<{$xoops_url}>/modules/<{$xoops_dirname}>/moderate.php?forum=<{$forum_id}>" title="<{$smarty.const._MD_NEWBB_TYPE_SUSPEND}>"><span class="fa-solid fa-ban" aria-hidden="true"></span></a>
                 <{/if}>
 
                 <{else}>
@@ -133,7 +131,7 @@
     </div>
 
     </div><!-- .newbb-topic-options -->
-    <{* assign var='desctext' value=`$smarty.const._MD_NEWBB_FORUMDESCRIPTION` *}>
+    <{* assign var='desctext' value='$smarty.const._MD_NEWBB_FORUMDESCRIPTION' *}>
     <{* $desctext|regex_replace:"/:$/":"" *}>
     <div>
         <h3><{$forum_name}></h3>
@@ -141,48 +139,48 @@
     </div>
     <table class="table table-hover">
         <tbody>
-        <{foreach item=topic from=$topics}>
+        <{foreach item=topic from=$topics|default:null}>
             <tr>
-                <{if $mode gt 1}>
-                <td><label for="topic_id[<{$topic.topic_id}>]"></label><input type="checkbox" name="topic_id[]" id="topic_id[<{$topic.topic_id}>]" value="<{$topic.topic_id}>"></td>
+                <{if $mode >= 1}>
+                <td><input type="checkbox" name="topic_id[]" id="topic_id[<{$topic.topic_id}>]" value="<{$topic.topic_id}>"></td>
                 <{/if}>
                 <td class="d-none d-sm-table-cell"><{$topic.topic_folder}></td>
-                <td><a class="<{if $topic.topic_read eq 1 }>read-topic<{else}>new-topic<{/if}>" href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>"><{$topic.topic_title}></a></td>
-                <td class="d-none d-sm-table-cell"><span class="fa fa-user"></span> <{$topic.topic_poster}></td>
+                <td><a class="<{if $topic.topic_read == 1 }>read-topic<{else}>new-topic<{/if}>" href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>"><{$topic.topic_title}></a></td>
+                <td class="d-none d-sm-table-cell"><span class="fa-solid fa-user"></span> <{$topic.topic_poster}></td>
                 <td><{$topic.topic_time}></td>
                 <td class="d-none d-sm-table-cell"><{$topic.topic_replies}></td>
                 <td class="d-none d-sm-table-cell"><{$topic.topic_views}></td>
-                <{if $rating_enable}>
+                <{if isset($rating_enable)}>
                 <td class="d-none d-sm-table-cell"><{$topic.rating_img}></td>
                 <{/if}>
-                <{assign var='golast' value=`$smarty.const._MD_NEWBB_GOTOLASTPOST`}>
-                <{assign var='golastimg' value="<span class=\"fa fa-forward\" aria-hidden=\"true\" title=\"`$golast`\"></span>"}>
+                <{assign var='golast' value='$smarty.const._MD_NEWBB_GOTOLASTPOST'}>
+                <{assign var='golastimg' value="<span class='fa-solid fa-forward' aria-hidden='true' title='{$golast}'></span>"}>
                 <td><{$topic.topic_last_posttime}> <{$smarty.const._MD_NEWBB_BY}> <{$topic.topic_last_poster}> <{$topic.topic_page_jump_icon|regex_replace:'/<img .*>/':$golastimg}></td>
             </tr>
             <{/foreach}>
         </tbody>
         <thead>
         <tr>
-        <{if $mode gt 1}>
+        <{if $mode >= 1}>
             <th> </th>
         <{/if}>
         <th class="d-none d-sm-table-cell"> </th>
-        <th scope="col"><a href="<{$h_topic_link}>" title="<{$smarty.const._MD_NEWBB_TOPICS}>"><{$smarty.const._MD_NEWBB_TOPICS}> <span class="fa fa-sort" aria-hidden="true"></span></a></th>
-        <th class="d-none d-sm-table-cell" scope="col"><a href="<{$h_poster_link}>" title="<{$smarty.const._MD_NEWBB_TOPICPOSTER}>"><{$smarty.const._MD_NEWBB_TOPICPOSTER}> <span class="fa fa-sort" aria-hidden="true"></a></span></th>
-        <th scope="col"><a href="<{$h_publish_link}>" title="<{$smarty.const._MD_NEWBB_TOPICTIME}>"><{$smarty.const._MD_NEWBB_TOPICTIME}> <span class="fa fa-sort" aria-hidden="true"></span></a></th>
-        <th class="d-none d-sm-table-cell" scope="col"><a href="<{$h_reply_link}>" title="<{$smarty.const._MD_NEWBB_REPLIES}>"><{$smarty.const._MD_NEWBB_REPLIES}> <span class="fa fa-sort" aria-hidden="true"></span></a></th>
-        <th class="d-none d-sm-table-cell" scope="col"><a href="<{$h_views_link}>" title="<{$smarty.const._MD_NEWBB_VIEWS}>"><{$smarty.const._MD_NEWBB_VIEWS}> <span class="fa fa-sort" aria-hidden="true"></span></a></th>
-        <{if $rating_enable}>
-            <th class="d-none d-sm-table-cell" scope="col"><a href="<{$h_rating_link}>" title="<{$smarty.const._MD_NEWBB_RATINGS}>"><{$smarty.const._MD_NEWBB_RATINGS}> <span class="fa fa-sort" aria-hidden="true"></span></a></th>
+        <th scope="col"><a href="<{$h_topic_link}>" title="<{$smarty.const._MD_NEWBB_TOPICS}>"><{$smarty.const._MD_NEWBB_TOPICS}> <span class="fa-solid fa-sort" aria-hidden="true"></span></a></th>
+        <th class="d-none d-sm-table-cell" scope="col"><a href="<{$h_poster_link}>" title="<{$smarty.const._MD_NEWBB_TOPICPOSTER}>"><{$smarty.const._MD_NEWBB_TOPICPOSTER}> <span class="fa-solid fa-sort" aria-hidden="true"></a></span></th>
+        <th scope="col"><a href="<{$h_publish_link}>" title="<{$smarty.const._MD_NEWBB_TOPICTIME}>"><{$smarty.const._MD_NEWBB_TOPICTIME}> <span class="fa-solid fa-sort" aria-hidden="true"></span></a></th>
+        <th class="d-none d-sm-table-cell" scope="col"><a href="<{$h_reply_link}>" title="<{$smarty.const._MD_NEWBB_REPLIES}>"><{$smarty.const._MD_NEWBB_REPLIES}> <span class="fa-solid fa-sort" aria-hidden="true"></span></a></th>
+        <th class="d-none d-sm-table-cell" scope="col"><a href="<{$h_views_link}>" title="<{$smarty.const._MD_NEWBB_VIEWS}>"><{$smarty.const._MD_NEWBB_VIEWS}> <span class="fa-solid fa-sort" aria-hidden="true"></span></a></th>
+        <{if isset($rating_enable)}>
+            <th class="d-none d-sm-table-cell" scope="col"><a href="<{$h_rating_link}>" title="<{$smarty.const._MD_NEWBB_RATINGS}>"><{$smarty.const._MD_NEWBB_RATINGS}> <span class="fa-solid fa-sort" aria-hidden="true"></span></a></th>
         <{/if}>
-        <th scope="col"><a href="<{$h_date_link}>" title="<{$smarty.const._MD_NEWBB_LASTPOSTTIME}>"><{$smarty.const._MD_NEWBB_LASTPOSTTIME}> <span class="fa fa-sort" aria-hidden="true"></span></a></th>
+        <th scope="col"><a href="<{$h_date_link}>" title="<{$smarty.const._MD_NEWBB_LASTPOSTTIME}>"><{$smarty.const._MD_NEWBB_LASTPOSTTIME}> <span class="fa-solid fa-sort" aria-hidden="true"></span></a></th>
         </tr>
         </thead>
     </table>
     <{if empty($topics)}>
     <div class="alert alert-warning" role="alert"><{$smarty.const._MD_NEWBB_NOTOPIC}></div>
     <{/if}>
-    <{if $mode gt 1}>
+    <{if $mode >= 1}>
         </form>
     <{/if}>
 
@@ -194,27 +192,27 @@
     <div class="col-md-12">
         <{strip}>
             <form class="xoopsform" method="get" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php">
-                <ul class="list-inline">
-                    <li><strong><{$smarty.const._MD_NEWBB_SORTEDBY}>:</strong></li>
-                    <li><{$forum_selection_sort|replace:'<select name':'<select class="form-control" name'}></li>
-                    <li><{$forum_selection_order|replace:'<select name':'<select class="form-control" name'}></li>
-                    <li><{$forum_selection_since}></li>
-                    <li><input type="submit" value="<{$smarty.const._SUBMIT}>" class="btn btn-primary"></li>
-                </ul>
-                <input type="hidden" name="forum" value="<{$forum_id}>">
-                <input type="hidden" name="status" value="<{$status}>">
+            <ul class="list-inline">
+            <li><strong><{$smarty.const._MD_NEWBB_SORTEDBY}>:</strong></li>
+            <li><{$forum_selection_sort|replace:'<select name':'<select class="form-control" name'}></li>
+            <li><{$forum_selection_order|replace:'<select name':'<select class="form-control" name'}></li>
+            <li><{$forum_selection_since}></li>
+            <input type="hidden" name="forum" value="<{$forum_id}>">
+            <input type="hidden" name="status" value="<{$status}>">
+            <li><input type="submit" value="<{$smarty.const._SUBMIT}>" class="btn btn-primary"></li>
+            </ul>
             </form>
         <{/strip}>
     </div>
 
-    <div class="col-sm-2 col-md-2"><a data-toggle="collapse" href="#forum-info" class="btn btn-info" title="<{$smarty.const.THEME_PERMISSIONS_LEGEND}>"><span class="fa fa-info"></span></a></div>
+    <div class="col-sm-2 col-md-2"><a data-toggle="collapse" href="#forum-info" class="btn btn-info" title="<{$smarty.const.THEME_PERMISSIONS_LEGEND}>"><span class="fa-solid fa-info"></span></a></div>
     <div class="col-sm-10 col-md-10 text-right xoopsform"><{$forum_jumpbox|replace:' class="select"':' class="btn btn-light"'|replace:"'button'":'"btn btn-sm btn-light"'}></div>
 <!--<{$forum_addpoll}>-->
 </div>
 
 <div class="row collapse" id="forum-info">
     <div class="col-sm-6 col-md-6">
-        <{foreach item=perm from=$permission_table|default:''}>
+        <{foreach item=perm from=$permission_table|default:null}>
             <{$perm}>
         <{/foreach}>
     </div>
@@ -231,12 +229,12 @@
     </div>
 </div>
 
-<{if $online}>
+<{if isset($online)}>
     <{include file="db:newbb_online.tpl"}>
 <{/if}>
 
 <a title="NewBB" href="https://xoops.org" class="btn btn-xs btn-success">NewBB Version  <{$version}></a>
-<{if $rss_button}>
+<{if isset($rss_button)}>
     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$forum_id}>" target="_blank" title="RSS FEED">
         <{$rss_button}>
     </a>

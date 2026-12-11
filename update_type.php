@@ -3,19 +3,11 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
-
-use XoopsModules\Newbb\{
-    ForumHandler,
-    Helper,
-    TypeHandler
-};
-
-
 require_once __DIR__ . '/header.php';
 
 if (!is_object($GLOBALS['xoopsUser']) || !$GLOBALS['xoopsUser']->isAdmin()) {
@@ -30,10 +22,10 @@ if (empty($GLOBALS['xoopsModuleConfig']['subject_prefix'])) {
     exit('No need for update');
 }
 
-$GLOBALS['xoopsDB']->queryF('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
-$GLOBALS['xoopsDB']->queryF('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp'));
+$GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
+$GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp'));
 
-if (!$GLOBALS['xoopsDB']->queryF(
+if (!$GLOBALS['xoopsDB']->exec(
     '
         CREATE TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp') . " (
           `type_id`             SMALLINT(4)         UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -48,7 +40,7 @@ if (!$GLOBALS['xoopsDB']->queryF(
     exit('Can not create tmp table for `bb_type_tmp`');
 }
 
-if (!$GLOBALS['xoopsDB']->queryF(
+if (!$GLOBALS['xoopsDB']->exec(
     '
         CREATE TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp') . " (
           `tf_id`                 MEDIUMINT(4)         UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -62,22 +54,22 @@ if (!$GLOBALS['xoopsDB']->queryF(
         ) ENGINE=MyISAM;
     "
 )) {
-    $GLOBALS['xoopsDB']->queryF('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
+    $GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
     exit('Can not create tmp table for `bb_type_forum_tmp`');
 }
 
-//$typeHandler = Helper::getInstance()->getHandler('Type');
+//$typeHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Type');
 $subjectpres = array_filter(array_map('\trim', explode(',', (string) $GLOBALS['xoopsModuleConfig']['subject_prefix'])));
 $types       = [];
 $order       = 1;
 foreach ($subjectpres as $subjectpre) {
     if (preg_match("/<[^#]*color=[\"'](#[^'\"\s]*)[^>]>[\[]?([^<\]]*)[\]]?/is", $subjectpre, $matches)) {
-        if (!$GLOBALS['xoopsDB']->queryF(
+        if (!$GLOBALS['xoopsDB']->exec(
             '
                 INSERT INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp') . '
                     (`type_name`, `type_color`)
                 VALUES
-                    (' . $GLOBALS['xoopsDB']->quoteString($matches[2]) . ', ' . $GLOBALS['xoopsDB']->quoteString($matches[1]) . ')
+                    (' . $GLOBALS['xoopsDB']->quote($matches[2]) . ', ' . $GLOBALS['xoopsDB']->quote($matches[1]) . ')
             '
         )) {
             xoops_error("Can not add type of `{$matches[2]}`");
@@ -87,14 +79,14 @@ foreach ($subjectpres as $subjectpre) {
     }
 }
 if (0 === count($types)) {
-    $GLOBALS['xoopsDB']->queryF('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
-    $GLOBALS['xoopsDB']->queryF('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp'));
+    $GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
+    $GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp'));
     exit('No type item created');
 }
 
-///** @var ForumHandler $forumHandler */
-//$forumHandler = Helper::getInstance()->getHandler('Forum');
-$forums_type = $forumHandler->getIds(new \Criteria('allow_subject_prefix', '1'));
+///** @var Newbb\ForumHandler $forumHandler */
+//$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
+$forums_type = $forumHandler->getIds(new \Criteria('allow_subject_prefix', 1));
 if ($forums_type) {
     foreach ($forums_type as $forum_id) {
         $type_query = [];
@@ -103,13 +95,13 @@ if ($forums_type) {
         }
 
         $sql = 'INSERT INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp') . ' (type_id, forum_id, type_order) ' . ' VALUES ' . implode(', ', $type_query);
-        if (false === ($result = $GLOBALS['xoopsDB']->queryF($sql))) {
+        if (false === ($result = $GLOBALS['xoopsDB']->exec($sql))) {
             xoops_error($GLOBALS['xoopsDB']->error());
         }
     }
 } else {
-    $GLOBALS['xoopsDB']->queryF('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
-    $GLOBALS['xoopsDB']->queryF('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp'));
+    $GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
+    $GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp'));
     exit('No type item to update');
 }
 

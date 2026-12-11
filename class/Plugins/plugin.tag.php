@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -25,10 +25,9 @@ use XoopsModules\Tag;
  * tags
  *
  *
- * @param mixed $items
  * @return bool
  */
-function newbb_tag_iteminfo(&$items): bool
+function newbb_tag_iteminfo(mixed &$items)
 {
     if (!\is_array($items) || 0 === \count($items)) {
         return false;
@@ -72,9 +71,9 @@ function newbb_tag_iteminfo(&$items): bool
 /**
  * Remove orphan tag-item links
  *
- * @param int $mid
+ * @param $mid
  */
-function newbb_tag_synchronization(int $mid): void
+function newbb_tag_synchronization($mid): void
 {
     /** @var TopicHandler $itemHandler */
     $itemHandler = Helper::getInstance()->getHandler('Topic');
@@ -92,5 +91,5 @@ function newbb_tag_synchronization(int $mid): void
            . "                WHERE {$itemHandler->table}.approved > 0"
            . '            ) '
            . '        )';
-    $linkHandler->db->queryF($sql);
+    $linkHandler->db->exec($sql);
 }

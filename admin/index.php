@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, https://xoops.org/, http://jp.xoops.org/
  * @author       XOOPS Development Team
@@ -21,7 +21,6 @@ use Xmf\Module\Admin;
 use XoopsModules\Newbb\{
     Common\TestdataButtons,
     Helper,
-    ReportHandler,
     Utility
 };
 
@@ -39,24 +38,24 @@ $folder      = [$attach_path, $thumb_path];
 $adminObject = Admin::getInstance();
 
 /**
- * @param string $target
- * @param int    $mode
+ * @param       $target
+ * @param int   $mode
  * @return bool
  */
-function newbb_admin_mkdir(string $target, int $mode = 0777): bool
+function newbb_admin_mkdir($target, $mode = 0777)
 {
     $target = str_replace('..', '', $target);
 
     // https://www.php.net/manual/en/function.mkdir.php
-    return is_dir($target) || (newbb_admin_mkdir(dirname($target), $mode) && (!mkdir($target, $mode) && !is_dir($target)));
+    return is_dir($target) || (newbb_admin_mkdir(dirname($target), $mode) && (!is_dir($target) && !mkdir($target, $mode) && !is_dir($target)));
 }
 
 /**
- * @param string $target
- * @param int    $mode
+ * @param       $target
+ * @param int   $mode
  * @return bool
  */
-function newbb_admin_chmod(string $target, int $mode = 0777): bool
+function newbb_admin_chmod($target, $mode = 0777)
 {
     $target = str_replace('..', '', $target);
 
@@ -64,47 +63,61 @@ function newbb_admin_chmod(string $target, int $mode = 0777): bool
 }
 
 /**
- * @return (mixed|string)[]
- *
- * @psalm-return array{imagemagick?: string, netpbm?: string, gd?: mixed}
+ * @return array
  */
-function newbb_getImageLibs(): array
+function getPhpInfo($section = INFO_GENERAL)
+{
+    static $infoCache = [];
+
+    if (!isset($infoCache[$section])) {
+        ob_start();
+        phpinfo($section);
+        $infoCache[$section] = ob_get_clean();
+    }
+
+    return $infoCache[$section];
+}
+
+/**
+ * @return array
+ */
+function newbb_getImageLibs()
 {
     $imageLibs = [];
-    //    unset($output, $status);
-    if (1 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
-        $path = empty($GLOBALS['xoopsModuleConfig']['path_magick']) ? '' : $GLOBALS['xoopsModuleConfig']['path_magick'] . '/';
-        @exec($path . 'convert -version', $output, $status);
-        if ($status === 0 && $output !== [] && preg_match("/imagemagick[ \t]+([0-9\.]+)/i", $output[0], $matches)) {
-            $imageLibs['imagemagick'] = $matches[0];
-        }
 
-        unset($output, $status);
-    }
-    if (2 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
-        $path = empty($GLOBALS['xoopsModuleConfig']['path_netpbm']) ? '' : $GLOBALS['xoopsModuleConfig']['path_netpbm'] . '/';
-        @exec($path . 'jpegtopnm -version 2>&1', $output, $status);
-        if ($status === 0 && $output !== [] && preg_match("/netpbm[ \t]+([0-9\.]+)/i", $output[0], $matches)) {
-            $imageLibs['netpbm'] = $matches[0];
-        }
-        unset($output, $status);
-    }
-
+    // Check for GD library
     if (function_exists('gd_info')) {
         $tmpInfo         = gd_info();
         $imageLibs['gd'] = $tmpInfo['GD Version'];
     }
 
+    $info = (array)getPhpInfo();
+
+    // Check for ImageMagick
+    if (1 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
+        if (preg_match("/ImageMagick\s+([0-9\.]+)/i", implode(" ", $info), $matches)) {
+            $imageLibs['imagemagick'] = $matches[1];
+        }
+    }
+
+    // Check for NetPBM
+    if (2 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
+        if (preg_match("/netpbm\s+([0-9\.]+)/i", implode(" ", $info), $matches)) {
+            $imageLibs['netpbm'] = $matches[1];
+        }
+    }
+
     return $imageLibs;
 }
+
 
 xoops_cp_header();
 
 $imageLibs = newbb_getImageLibs();
 /** @var \XoopsModuleHandler $moduleHandler */
 $moduleHandler = xoops_getHandler('module');
-///** @var ReportHandler $reportHandler */
-//$reportHandler = Helper::getInstance()->getHandler('Report');
+///** @var Newbb\ReportHandler $reportHandler */
+//$reportHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Report');
 
 $isOK = false;
 // START irmtfan add a poll_module config
@@ -119,7 +132,7 @@ $memlimit_iniphp    = return_bytes(@ini_get('memory_limit'));
 $postmaxsize_iniphp = return_bytes(@ini_get('post_max_size'));
 $uploadlimit        = _AM_NEWBB_MEMLIMITTOLARGE;
 if ($postmaxsize_iniphp < $memlimit_iniphp) {
-    $uploadlimit = sprintf(_AM_NEWBB_MEMLIMITOK, return_bytes((string)$postmaxsize_iniphp, true));
+    $uploadlimit = sprintf(_AM_NEWBB_MEMLIMITOK, return_bytes($postmaxsize_iniphp, true));
 }
 
 $adminObject->addInfoBox(_AM_NEWBB_PREFERENCES);
@@ -139,7 +152,7 @@ $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_IMAGEMAGICK . ' %s', array_key_ex
 $adminObject->addInfoBoxLine(sprintf('NetPBM' . ': %s', array_key_exists('netpbm', $imageLibs) ? _AM_NEWBB_AUTODETECTED . $imageLibs['netpbm'] : _AM_NEWBB_NOTAVAILABLE));
 $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_GDLIB . ' %s', array_key_exists('gd', $imageLibs) ? _AM_NEWBB_AUTODETECTED . $imageLibs['gd'] : _AM_NEWBB_NOTAVAILABLE));
 $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_UPLOAD . ' %s', $uploadlimit));
-$adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_INDEX_PDF_PAGE . ' ', ''));
+$adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_INDEX_PDF_PAGE, ''));
 
 $adminObject->addInfoBox(_AM_NEWBB_BOARDSUMMARY);
 $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_TOTALTOPICS . ': %s', getTotalTopics()));
@@ -147,8 +160,8 @@ $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_TOTALPOSTS . ': %s', getTotalPost
 $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_TOTALVIEWS . ': %s', getTotalViews()));
 
 $adminObject->addInfoBox(_AM_NEWBB_REPORT);
-$adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_REPORT_PENDING . ': %s', $reportHandler->getCount(new \Criteria('report_result', '0'))));
-$adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_REPORT_PROCESSED . ': %s', $reportHandler->getCount(new \Criteria('report_result', '1'))));
+$adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_REPORT_PENDING . ': %s', $reportHandler->getCount(new \Criteria('report_result', 0))));
+$adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_REPORT_PROCESSED . ': %s', $reportHandler->getCount(new \Criteria('report_result', 1))));
 
 $uploadFolders = $configurator->uploadFolders;
 foreach ($uploadFolders as $value) {
@@ -163,7 +176,7 @@ if ($helper->getConfig('displaySampleButton')) {
     TestdataButtons::loadButtonConfig($adminObject);
     $adminObject->displayButton('left', '');
 }
-$op = Request::getString('op', '', 'GET');
+$op = Request::getString('op', 0, 'GET');
 switch ($op) {
     case 'hide_buttons':
         TestdataButtons::hideButtons();
@@ -184,29 +197,22 @@ Utility::cleanCache();
 //$cacheHelper->delete('permission');
 
 /**
- * @param string $sizeAsString
- * @param bool   $b
+ * @param             $sizeAsString
+ * @param bool        $b
  * @return int|string
  */
-function return_bytes(string $sizeAsString, bool $b = false)
+function return_bytes($sizeAsString, $b = false)
 {
-    if ($b) {
-        $base   = log((int)$sizeAsString) / log(1024);
+    if (false !== $b) {
+        $base   = log($sizeAsString) / log(1024);
         $suffix = ['', 'KB', 'MB', 'GB', 'TB'];
 
         return round(1024 ** ($base - floor($base))) . ' ' . $suffix[(int)floor($base)];
     }
-    switch (mb_substr($sizeAsString, -1)) {
-        case 'M':
-        case 'm':
-            return (int)$sizeAsString * 1048576;
-        case 'K':
-        case 'k':
-            return (int)$sizeAsString * 1024;
-        case 'G':
-        case 'g':
-            return (int)$sizeAsString * 1073741824;
-        default:
-            return $sizeAsString;
-    }
+    return match (mb_substr((string) $sizeAsString, -1)) {
+        'M', 'm' => (int)$sizeAsString * 1048576,
+        'K', 'k' => (int)$sizeAsString * 1024,
+        'G', 'g' => (int)$sizeAsString * 1073741824,
+        default => $sizeAsString,
+    };
 }

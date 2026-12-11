@@ -3,16 +3,13 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
 
-use XoopsModules\Newbb\{
-    Helper,
-    StatsHandler
-};
+use XoopsModules\Newbb\Helper;
 
 /** @var Helper $helper */
 defined('NEWBB_FUNCTIONS_INI') || require __DIR__ . '/functions.ini.php';
@@ -22,11 +19,10 @@ if (!defined('NEWBB_FUNCTIONS_RECON')) {
     define('NEWBB_FUNCTIONS_RECON', 1);
 
     /**
-     * @param array|string|null $type
-     *
-     * @return true
+     * @param null $type
+     * @return bool
      */
-    function newbbSynchronization($type = null): bool
+    function newbbSynchronization($type = null)
     {
         $allTypes = [
             'category',
@@ -40,15 +36,14 @@ if (!defined('NEWBB_FUNCTIONS_RECON')) {
             'readforum',
             'stats',
         ];
-//        $type     = [];
+        $type     = [];
         $type     = empty($type) ? $allTypes : (is_array($type) ? $type : [$type]);
         foreach ($type as $item) {
+            /** @var \XoopsPersistableObjectHandler $handler */
             $handler = Helper::getInstance()->getHandler($item);
             if ('stats' !== $item) {
-                /** @var \XoopsPersistableObjectHandler $handler */
                 $handler->synchronization();
             } else {
-                /** @var StatsHandler $handler */
                 $handler->reset();
             }
 

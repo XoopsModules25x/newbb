@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -11,10 +11,7 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
-    Helper,
-    Topic,
     TopicHandler,
-    Forum,
     ForumHandler,
     Post,
     PostHandler,
@@ -24,12 +21,11 @@ use XoopsModules\Newbb\{
 /** @var ForumHandler $forumHandler */
 /** @var PostHandler $postHandler */
 /** @var Post $postObject */
-
 require_once __DIR__ . '/header.php';
 
 $topic_id = Request::getInt('topic_id', 0, 'POST');
 $post_id  = Request::getArray('post_id', Request::getArray('post_id', [], 'POST'), 'GET');
-// Change by BigKev73, changed this code back to what this was before as with this following change, trying to permanently delete a deleted post reports no selection made.
+// Change by BigKev73, changed this code back to what this was before as with this following change, trying to permanately delete a deleted post reports no selection made.
 //$post_id = Request::getInt('post_id', 0, 'GET');
 //if (Request::hasVar('post_id', 'POST')) {
 //    Request::getArray('post_id', $post_id, 'POST');
@@ -43,7 +39,7 @@ $op   = Request::getCmd('op', Request::getCmd('op', '', 'POST'), 'GET');
 $op   = in_array($op, ['approve', 'delete', 'restore', 'split'], true) ? $op : '';
 $mode = Request::getInt('mode', 1, 'GET');
 
-if (0 === (is_countable($post_id) ? count($post_id) : 0) || ('' === $op)) {
+if (0 === $post_id || '' === $op) {
     // irmtfan - issue with javascript:history.go(-1)
     redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, \_MD_NEWBB_NO_SELECTION);
 }
@@ -56,23 +52,16 @@ if (0 === (is_countable($post_id) ? count($post_id) : 0) || ('' === $op)) {
 if (0 === $topic_id) {
     $forumObject = null;
 } else {
-    /** @var Topic $topicObject */
     $topicObject = $topicHandler->get($topic_id);
     $forum_id    = $topicObject->getVar('forum_id');
     $forumObject = $forumHandler->get($forum_id);
 }
-
-$isAdmin = false;
-if (assert($forumObject instanceof Forum)) {
-    $isAdmin = newbbIsAdmin($forumObject);
-}
+$isAdmin = newbbIsAdmin($forumObject);
 
 if (!$isAdmin) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
 }
 
-
-$post_update2 = null;
 switch ($op) {
     case 'restore':
         $post_id = array_values($post_id);
@@ -81,7 +70,6 @@ switch ($op) {
         $forums = [];
         foreach ($post_id as $post) {
             $postObject = $postHandler->get($post);
-            assert($postObject instanceof Post);
             if ($postObject->getVar('topic_id') < 1) {
                 continue;
             }
@@ -104,11 +92,10 @@ switch ($op) {
         $topics      = [];
         $forums      = [];
         $criteria    = new \Criteria('post_id', '(' . implode(',', $post_id) . ')', 'IN');
-        $postArray = $postHandler->getObjects($criteria, true);
+        $postsObject = $postHandler->getObjects($criteria, true);
         foreach ($post_id as $post) {
             /** @var Post $postObject */
-            $postObject = $postArray[$post];
-            assert($postObject instanceof Post);
+            $postObject = $postsObject[$post];
             if (!empty($topic_id) && $topic_id !== $postObject->getVar('topic_id')) {
                 continue;
             }
@@ -138,19 +125,19 @@ switch ($op) {
         $notificationHandler = xoops_getHandler('notification');
         foreach ($post_id as $post) {
             $tags = [];
-            /** @var Post[] $postArray [$post] */
-            $tags['THREAD_NAME'] = $topic_list[$postArray[$post]->getVar('topic_id')];
-            $tags['THREAD_URL']  = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/viewtopic.php?topic_id=' . $postArray[$post]->getVar('topic_id') . '&amp;forum=' . $postArray[$post]->getVar('forum_id');
-            $tags['FORUM_NAME']  = $forum_list[$postArray[$post]->getVar('forum_id')];
-            $tags['FORUM_URL']   = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/viewforum.php?forum=' . $postArray[$post]->getVar('forum_id');
-            $tags['POST_URL']    = $tags['THREAD_URL'] . '&topic_id=' . $postArray[$post]->getVar('topic_id') . '#forumpost' . $post;
-            $notificationHandler->triggerEvent('thread', $postArray[$post]->getVar('topic_id'), 'new_post', $tags);
-            $notificationHandler->triggerEvent('forum', $postArray[$post]->getVar('forum_id'), 'new_post', $tags);
+            /** @var Post[] $postsObject [$post] */
+            $tags['THREAD_NAME'] = $topic_list[$postsObject[$post]->getVar('topic_id')];
+            $tags['THREAD_URL']  = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/viewtopic.php?topic_id=' . $postsObject[$post]->getVar('topic_id') . '&amp;forum=' . $postsObject[$post]->getVar('forum_id');
+            $tags['FORUM_NAME']  = $forum_list[$postsObject[$post]->getVar('forum_id')];
+            $tags['FORUM_URL']   = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/viewforum.php?forum=' . $postsObject[$post]->getVar('forum_id');
+            $tags['POST_URL']    = $tags['THREAD_URL'] . '&topic_id=' . $postsObject[$post]->getVar('topic_id') . '#forumpost' . $post;
+            $notificationHandler->triggerEvent('thread', $postsObject[$post]->getVar('topic_id'), 'new_post', $tags);
+            $notificationHandler->triggerEvent('forum', $postsObject[$post]->getVar('forum_id'), 'new_post', $tags);
             $notificationHandler->triggerEvent('global', 0, 'new_post', $tags);
-            $tags['POST_CONTENT'] = $postArray[$post]->getVar('post_text');
-            $tags['POST_NAME']    = $postArray[$post]->getVar('subject');
+            $tags['POST_CONTENT'] = $postsObject[$post]->getVar('post_text');
+            $tags['POST_NAME']    = $postsObject[$post]->getVar('subject');
             $notificationHandler->triggerEvent('global', 0, 'new_fullpost', $tags);
-            $notificationHandler->triggerEvent('forum', $postArray[$post]->getVar('forum_id'), 'new_fullpost', $tags);
+            $notificationHandler->triggerEvent('forum', $postsObject[$post]->getVar('forum_id'), 'new_fullpost', $tags);
         }
         break;
     case 'delete':
@@ -160,13 +147,12 @@ switch ($op) {
         $forums = [];
         foreach ($post_id as $post) {
             $postObject = $postHandler->get($post);
-            assert($postObject instanceof Post);
             if (!empty($topic_id) && $topic_id !== $postObject->getVar('topic_id')) {
                 continue;
             }
             $topics[$postObject->getVar('topic_id')] = 1;
             $forums[$postObject->getVar('forum_id')] = 1;
-            $postHandler->myDelete($postObject, true);
+            $postHandler->delete($postObject, true);
             unset($postObject);
         }
         foreach (array_keys($topics) as $topic) {
@@ -178,11 +164,10 @@ switch ($op) {
         break;
     case 'split':
         $postObject = $postHandler->get($post_id);
-        assert($postObject instanceof Post);
-        if ((is_array($post_id) && 0 === count($post_id)) || $postObject->isTopic()) {
+        if ((is_array($post_id) && 0 === count($post_id)) || (null !== $postObject && $postObject->isTopic())) {
             break;
         }
-        $topic_id = (int)$postObject->getVar('topic_id');
+        $topic_id = $postObject->getVar('topic_id');
 
         $newtopic = $topicHandler->create();
         $newtopic->setVar('topic_title', $postObject->getVar('subject'), true);
@@ -202,7 +187,7 @@ switch ($op) {
 
         /* split a single post */
         if (1 === $mode) {
-            $criteria = new \CriteriaCompo(new \Criteria('topic_id', (string)$topic_id));
+            $criteria = new \CriteriaCompo(new \Criteria('topic_id', $topic_id));
             $criteria->add(new \Criteria('pid', $post_id));
             $postHandler->updateAll('pid', $pid, $criteria, true);
             /* split a post and its children posts */
@@ -210,19 +195,19 @@ switch ($op) {
             require_once $GLOBALS['xoops']->path('class/xoopstree.php');
             $mytree = new Tree($GLOBALS['xoopsDB']->prefix('newbb_posts'), 'post_id', 'pid');
             $posts  = $mytree->getAllChildId($post_id);
-            if ((is_countable($posts) ? count($posts) : 0) > 0) {
+            if (count($posts) > 0) {
                 $criteria = new \Criteria('post_id', '(' . implode(',', $posts) . ')', 'IN');
                 $postHandler->updateAll('topic_id', $new_topic_id, $criteria, true);
             }
             /* split a post and all posts coming after */
         } elseif (3 === $mode) {
-            $criteria = new \CriteriaCompo(new \Criteria('topic_id', (string)$topic_id));
+            $criteria = new \CriteriaCompo(new \Criteria('topic_id', $topic_id));
             $criteria->add(new \Criteria('post_id', $post_id, '>'));
             $postHandler->updateAll('topic_id', $new_topic_id, $criteria, true);
 
             unset($criteria);
             $criteria = new \CriteriaCompo(new \Criteria('topic_id', $new_topic_id));
-            $criteria->add(new \Criteria('post_id', (string)$post_id, '>'));
+            $criteria->add(new \Criteria('post_id', $post_id, '>'));
             $postHandler->identifierName = 'pid';
             $posts                       = $postHandler->getList($criteria);
 
@@ -248,7 +233,7 @@ switch ($op) {
         $topicHandler->synchronization($new_topic_id);
         //        $sql    = sprintf('UPDATE "%s" SET forum_topics = forum_topics+1 WHERE forum_id = "%u"', $GLOBALS['xoopsDB']->prefix('newbb_forums'), $forum_id);
         $sql    = sprintf('UPDATE %s SET forum_topics = forum_topics+1 WHERE forum_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_forums'), $forum_id);
-        $result = $GLOBALS['xoopsDB']->queryF($sql);
+        $result = $GLOBALS['xoopsDB']->exec($sql);
 
         break;
 }
@@ -261,4 +246,4 @@ if (!empty($topic_id)) {
 }
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

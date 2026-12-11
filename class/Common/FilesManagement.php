@@ -15,7 +15,7 @@ namespace XoopsModules\Newbb\Common;
 use XoopsUser;
 
 /**
- * @copyright   XOOPS Project (https://xoops.org)
+ * @copyright   2000-2026 XOOPS Project (https://xoops.org)
  * @license     GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author      mamba <mambax7@gmail.com>
  */
@@ -26,7 +26,7 @@ trait FilesManagement
      *
      * @param string $folder The full path of the directory to check
      */
-    public static function createFolder(string $folder): void
+    public static function createFolder($folder): void
     {
         try {
             if (!\is_dir($folder)) {
@@ -42,8 +42,8 @@ trait FilesManagement
     }
 
     /**
-     * @param string $file
-     * @param string $folder
+     * @param $file
+     * @param $folder
      * @return bool
      */
     public static function copyFile(string $file, string $folder): bool
@@ -52,15 +52,19 @@ trait FilesManagement
     }
 
     /**
-     * @param string $src
-     * @param string $dst
+     * @param $src
+     * @param $dst
      */
-    public static function recurseCopy(string $src, string $dst): void
+    public static function recurseCopy($src, $dst): void
     {
         $dir = \opendir($src);
         //        @mkdir($dst);
-        if (!@\mkdir($dst) && !\is_dir($dst)) {
-            throw new \RuntimeException('The directory ' . $dst . ' could not be created.');
+        try {
+            if (!\is_dir($dst) && !\mkdir($dst) && !\is_dir($dst)) {
+                throw new \RuntimeException('The directory ' . $dst . ' could not be created.');
+            }
+        } catch (\RuntimeException $e) {
+            echo 'Caught exception: ', $e->getMessage(), "<br>\n";
         }
         while (false !== ($file = \readdir($dir))) {
             if (('.' !== $file) && ('..' !== $file)) {
@@ -84,7 +88,7 @@ trait FilesManagement
      *
      * @uses \Xmf\Module\Helper::getHelper()
      */
-    public static function deleteDirectory(string $src): bool
+    public static function deleteDirectory($src)
     {
         // Only continue if user is a 'global' Admin
         if (!($GLOBALS['xoopsUser'] instanceof XoopsUser) || !$GLOBALS['xoopsUser']->isAdmin()) {
@@ -129,7 +133,7 @@ trait FilesManagement
      *
      * @return bool true on success
      */
-    public static function rrmdir(string $src): bool
+    public static function rrmdir($src)
     {
         // Only continue if user is a 'global' Admin
         if (!($GLOBALS['xoopsUser'] instanceof XoopsUser) || !$GLOBALS['xoopsUser']->isAdmin()) {
@@ -170,7 +174,7 @@ trait FilesManagement
      *
      * @return bool true on success
      */
-    public static function rmove(string $src, string $dest): bool
+    public static function rmove($src, $dest)
     {
         // Only continue if user is a 'global' Admin
         if (!($GLOBALS['xoopsUser'] instanceof XoopsUser) || !$GLOBALS['xoopsUser']->isAdmin()) {
@@ -214,7 +218,7 @@ trait FilesManagement
      *
      * @uses \Xmf\Module\Helper::getHelper()
      */
-    public static function rcopy(string $src, string $dest): bool
+    public static function rcopy($src, $dest)
     {
         // Only continue if user is a 'global' Admin
         if (!($GLOBALS['xoopsUser'] instanceof XoopsUser) || !$GLOBALS['xoopsUser']->isAdmin()) {

@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -19,14 +19,14 @@ use XoopsModules\Newbb;
  */
 class DigestHandler extends \XoopsPersistableObjectHandler
 {
-    public int $last_digest;
+    public $last_digest;
 
     /**
      * Constructor
      *
      * @param null|\XoopsDatabase $db database connection
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'newbb_digest', Digest::class, 'digest_id');
     }
@@ -35,7 +35,7 @@ class DigestHandler extends \XoopsPersistableObjectHandler
      * @param bool $isForced
      * @return int
      */
-    public function process(bool $isForced = false): int
+    public function process($isForced = false)
     {
         $this->getLastDigest();
         if (!$isForced) {
@@ -44,7 +44,6 @@ class DigestHandler extends \XoopsPersistableObjectHandler
                 return 1;
             }
         }
-        /** @var Digest $digest */
         $digest = $this->create();
         $status = $this->buildDigest($digest);
         if (!$status) {
@@ -66,12 +65,11 @@ class DigestHandler extends \XoopsPersistableObjectHandler
      * @param \XoopsObject $digest
      * @return bool
      */
-    public function notify(\XoopsObject $digest): bool
+    public function notify(\XoopsObject $digest)
     {
-        $tags = [];
         //$content                = $digest->getVar('digest_content');
         /** @var \XoopsNotificationHandler $notificationHandler */
-        $notificationHandler    = \xoops_getHandler('notification');
+        $notificationHandler    = xoops_getHandler('notification');
         $tags['DIGEST_ID']      = $digest->getVar('digest_id');
         $tags['DIGEST_CONTENT'] = $digest->getVar('digest_content', 'E');
         $notificationHandler->triggerEvent('global', 0, 'digest', $tags);
@@ -80,11 +78,11 @@ class DigestHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param int $start
-     * @param int $perpage
+     * @param        $start
+     * @param int    $perpage
      * @return array
      */
-    public function getAllDigests(int $start = 0, int $perpage = 5): array
+    public function getAllDigests($start = 0, $perpage = 5)
     {
         //        if (empty($start)) {
         //            $start = 0;
@@ -94,8 +92,8 @@ class DigestHandler extends \XoopsPersistableObjectHandler
         $result = $this->db->query($sql, $perpage, $start);
         $ret    = [];
         //        $reportHandler =  Newbb\Helper::getInstance()->getHandler('Report');
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($myrow = $this->db->fetchArray($result))) {
+        if ($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) {
+            while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
                 $ret[] = $myrow; // return as array
             }
         }
@@ -106,36 +104,35 @@ class DigestHandler extends \XoopsPersistableObjectHandler
     /**
      * @return int
      */
-    public function getDigestCount(): int
+    public function getDigestCount()
     {
         $sql    = 'SELECT COUNT(*) AS count FROM ' . $this->db->prefix('newbb_digest');
         $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
-//            \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
+        if (!$result) {
             return 0;
         }
-        $array = $this->db->fetchArray($result);
+        $array = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
 
-        return (int)$array['count'];
+        return $array['count'];
     }
 
     public function getLastDigest(): void
     {
         $sql    = 'SELECT MAX(digest_time) AS last_digest FROM ' . $this->db->prefix('newbb_digest');
         $result = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            $array             = $this->db->fetchArray($result);
+        if ($result) {
+            $array             = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
             $this->last_digest = $array['last_digest'] ?? 0;
         } else {
             $this->last_digest = 0;
-            // echo "<br>no data:".$sql;
+            // echo "<br>no data:".$query;
         }
     }
 
     /**
      * @return int
      */
-    public function checkStatus(): int
+    public function checkStatus()
     {
         if (!isset($this->last_digest)) {
             $this->getLastDigest();
@@ -147,13 +144,13 @@ class DigestHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param \XoopsObject $object Digest
+     * @param \XoopsObject $digest
      * @param bool $force flag to force the query execution despite security settings
      * @return mixed       object ID or false
      */
-    public function insert(\XoopsObject $object, $force = true)
+    #[\Override]
+    public function insert(\XoopsObject $digest, $force = true)
     {
-        $digest = $object;
         $digest->setVar('digest_time', \time());
 
         return parent::insert($digest, $force);
@@ -161,9 +158,9 @@ class DigestHandler extends \XoopsPersistableObjectHandler
         $content = $digest->getVar('digest_content', 'E');
 
         $id  = $this->db->genId($digest->table . '_digest_id_seq');
-        $sql = 'INSERT INTO ' . $digest->table . ' (digest_id, digest_time, digest_content)    VALUES (' . $id . ', ' . time() . ', ' . $this->db->quoteString($content) . ' )';
+        $sql = 'INSERT INTO ' . $digest->table . ' (digest_id, digest_time, digest_content)    VALUES (' . $id . ', ' . time() . ', ' . $this->db->quote($content) . ' )';
 
-        if (!$this->db->queryF($sql)) {
+        if (!$this->db->exec($sql)) {
             //echo "<br>digest insert error::" . $sql;
             return false;
         }
@@ -177,13 +174,13 @@ class DigestHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param \XoopsObject $object Digest
+     * @param \XoopsObject $digest
      * @param bool $force (ignored)
      * @return bool        FALSE if failed.
      */
-    public function delete(\XoopsObject $object, $force = false): bool
+    #[\Override]
+    public function delete(\XoopsObject $digest, $force = false)
     {
-        $digest = $object;
         $digest_id = $digest->getVar('digest_id');
 
         if (!isset($this->last_digest)) {
@@ -200,7 +197,7 @@ class DigestHandler extends \XoopsPersistableObjectHandler
      * @param Digest $digest
      * @return bool
      */
-    public function buildDigest(Digest $digest): bool
+    public function buildDigest(Digest $digest)
     {
         global $xoopsModule;
 
@@ -208,7 +205,7 @@ class DigestHandler extends \XoopsPersistableObjectHandler
             \define('SUMMARY_LENGTH', 100);
         }
 
-        /** @var ForumHandler $forumHandler */
+        /** @var Newbb\ForumHandler $forumHandler */
         $forumHandler         = Helper::getInstance()->getHandler('Forum');
         $thisUser             = $GLOBALS['xoopsUser'];
         $GLOBALS['xoopsUser'] = null; // To get posts accessible by anonymous
@@ -222,7 +219,7 @@ class DigestHandler extends \XoopsPersistableObjectHandler
         $karma_criteria = $GLOBALS['xoopsModuleConfig']['enable_karma'] ? ' AND p.post_karma=0' : '';
         $reply_criteria = $GLOBALS['xoopsModuleConfig']['allow_require_reply'] ? ' AND p.require_reply=0' : '';
 
-        $sql = 'SELECT t.topic_id, t.forum_id, t.topic_title, t.topic_time, t.digest_time, p.uid, p.poster_name, pt.post_text FROM '
+        $query = 'SELECT t.topic_id, t.forum_id, t.topic_title, t.topic_time, t.digest_time, p.uid, p.poster_name, pt.post_text FROM '
                  . $this->db->prefix('newbb_topics')
                  . ' t, '
                  . $this->db->prefix('newbb_posts_text')
@@ -235,14 +232,13 @@ class DigestHandler extends \XoopsPersistableObjectHandler
                  . $karma_criteria
                  . $reply_criteria
                  . ' AND pt.post_id=p.post_id ORDER BY t.digest_time DESC';
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
-            //echo "<br>No result:<br>$sql";
+        if (!$result = $this->db->query($query)) {
+            //echo "<br>No result:<br>$query";
             return false;
         }
         $rows  = [];
         $users = [];
-        while (false !== ($row = $this->db->fetchArray($result))) {
+        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             $users[$row['uid']] = 1;
             $rows[]             = $row;
         }
@@ -252,8 +248,8 @@ class DigestHandler extends \XoopsPersistableObjectHandler
         $uids = \array_keys($users);
         if (\count($uids) > 0) {
             /** @var \XoopsMemberHandler $memberHandler */
-            $memberHandler = \xoops_getHandler('member');
-            $user_criteria = new \Criteria('uid', '(' . \implode(',', $uids) . ')', 'IN');
+            $memberHandler = xoops_getHandler('member');
+            $user_criteria = new \Criteria('uid', array_map('intval', $uids), 'IN');
             $users         = $memberHandler->getUsers($user_criteria, true);
         } else {
             $users = [];

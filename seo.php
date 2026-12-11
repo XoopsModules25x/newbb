@@ -30,7 +30,7 @@ if (!empty($seoOp) && !empty($seoMap[$seoOp]) && in_array($seoOp, $seos, true)) 
     // module specific dispatching logic, other module must implement as
     // per their requirements.
     $ori_self               = Request::getString('SCRIPT_NAME', '', 'SERVER');
-    $ori_self               = explode('modules/newbb', (string) $ori_self);
+    $ori_self               = explode('modules/newbb', $ori_self);
     $newUrl                 = $ori_self[0] . 'modules/newbb/' . $seoMap[$seoOp];
     $_ENV['SCRIPT_NAME']    = $newUrl;
     $_SERVER['SCRIPT_NAME'] = $newUrl;
@@ -74,16 +74,16 @@ if (!empty($seoOp) && !empty($seoMap[$seoOp]) && in_array($seoOp, $seos, true)) 
 exit();
 
 /**
- * @param string $value
+ * @param $value
  * @return string
  */
-function checker(string &$value): string
+function checker(&$value)
 {
     // keine Tags erlaubt
-    $value = strip_tags($value);
+    $value = strip_tags((string) $value);
 
     // HTML-Tags maskieren
-    $value = htmlspecialchars((string)$value, ENT_QUOTES);
+    $value = htmlspecialchars($value, ENT_QUOTES | ENT_HTML5);
 
     // Leerzeichen am Anfang und Ende beseitigen
     $value = trim($value);

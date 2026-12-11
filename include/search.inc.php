@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>, irmtfan <irmtfan@users.sourceforge.net>
  * @since          4.3
@@ -26,32 +26,28 @@ use XoopsModules\Newbb\{
 require_once $GLOBALS['xoops']->path('modules/newbb/include/functions.ini.php');
 
 /**
- * @param array               $queryarray
- * @param string              $andor
- * @param int                 $limit
- * @param int                 $offset
- * @param int                 $userid
- * @param int|string|mixed[]  $forums
+ * @param                     $queryarray
+ * @param                     $andor
+ * @param                     $limit
+ * @param                     $offset
+ * @param                     $userid
+ * @param int                 $forums
  * @param int|string          $sortby
  * @param string              $searchin
  * @param \CriteriaCompo|null $criteriaExtra
- *
- * @return (mixed|string)[][]
- *
- * @psalm-return array<0|positive-int, array{topic_id: mixed, link: string, title: mixed, time: mixed, forum_name: string, forum_link: string, post_text: mixed, uid: mixed, poster: mixed|string}>
+ * @return array
  */
 function newbb_search(
-    array $queryarray,
-    string $andor,
-    int $limit,
-    int $offset,
-    int $userid,
+    $queryarray,
+    $andor,
+    $limit,
+    $offset,
+    $userid,
     $forums = 0,
     $sortby = 0,
-    string $searchin = 'both',
-    \CriteriaCompo $criteriaExtra = null
-): array {
-    $criteriaPermissions = null;
+    $searchin = 'both',
+    ?\CriteriaCompo $criteriaExtra = null
+) {
     global $myts, $xoopsDB;
     // irmtfan - in XOOPSCORE/search.php $GLOBALS['xoopsModuleConfig'] is not set
     if (!isset($GLOBALS['xoopsModuleConfig'])) {
@@ -67,22 +63,22 @@ function newbb_search(
     $validForums  = $forumHandler->getIdsByValues($forums); // can we use view permission? $forumHandler->getIdsByValues($forums, "view")
 
     $criteriaPost = new \CriteriaCompo();
-    $criteriaPost->add(new \Criteria('p.approved', 1), 'AND'); // only active posts
+    $criteriaPost->add(new \Criteria('p.approved', 1)); // only active posts
 
     $forum_list = []; // get forum lists just for forum names
-    if ((is_countable($validForums) ? count($validForums) : 0) > 0) {
+    if (count($validForums) > 0) {
         $criteriaPermissions = new \CriteriaCompo();
-        $criteriaPermissions->add(new \Criteria('p.forum_id', '(' . implode(',', $validForums) . ')', 'IN'), 'AND');
+        $criteriaPermissions->add(new \Criteria('p.forum_id', '(' . implode(',', $validForums) . ')', 'IN'));
         $forum_list = $forumHandler->getAll(new \Criteria('forum_id', '(' . implode(', ', $validForums) . ')', 'IN'), ['forum_name'], false);
     }
 
     if (is_numeric($userid) && 0 !== $userid) {
         $criteriaUser = new \CriteriaCompo();
-        $criteriaUser->add(new \Criteria('p.uid', $userid), 'OR');
-    } elseif ($userid && is_array($userid)) {
+        $criteriaUser->add(new \Criteria('p.uid', $userid));
+    } elseif ($userid && \is_array($userid)) {
         $userid       = array_map('\intval', $userid);
         $criteriaUser = new \CriteriaCompo();
-        $criteriaUser->add(new \Criteria('p.uid', '(' . implode(',', $userid) . ')', 'IN'), 'OR');
+        $criteriaUser->add(new \Criteria('p.uid', '(' . implode(',', $userid) . ')', 'IN'));
     }
 
     $count = 0;
@@ -96,30 +92,30 @@ function newbb_search(
             $termCriteria  = new \CriteriaCompo();
             $queryTermLike = '%' . $xoopsDB->escape($queryTerm) . '%';
             if ('title' === $searchin || 'both' === $searchin) {
-                $termCriteria->add(new \Criteria('p.subject', $queryTermLike, 'LIKE'), 'OR');
+                $termCriteria->add(new \Criteria('p.subject', $queryTermLike, 'LIKE'));
             }
             if ('text' === $searchin || 'both' === $searchin) {
-                $termCriteria->add(new \Criteria('t.post_text', $queryTermLike, 'LIKE'), 'OR');
+                $termCriteria->add(new \Criteria('t.post_text', $queryTermLike, 'LIKE'));
             }
-            $criteriaKeywords->add($termCriteria, $andor);
+            $criteriaKeywords->add($termCriteria);
         }
         // add highlight keywords to post links
         $highlightKey = '&amp;keywords=' . implode(' ', $queryarray);
         $highlightKey = str_replace(' ', '+', $highlightKey);
     }
     $criteria = new \CriteriaCompo();
-    $criteria->add($criteriaPost, 'AND');
+    $criteria->add($criteriaPost);
     if (null !== $criteriaPermissions) {
-        $criteria->add($criteriaPermissions, 'AND');
+        $criteria->add($criteriaPermissions);
     }
     if (isset($criteriaUser)) {
-        $criteria->add($criteriaUser, 'AND');
+        $criteria->add($criteriaUser);
     }
     if (isset($criteriaKeywords)) {
-        $criteria->add($criteriaKeywords, 'AND');
+        $criteria->add($criteriaKeywords);
     }
     if (isset($criteriaExtra)) {
-        $criteria->add($criteriaExtra, 'AND');
+        $criteria->add($criteriaExtra);
     }
     //$criteria->setLimit($limit); // no need for this
     //$criteria->setStart($offset); // no need for this
@@ -146,7 +142,7 @@ function newbb_search(
         $ret[$i]['link']       = XOOPS_URL . '/modules/newbb/viewtopic.php?post_id=' . $post->getVar('post_id') . $highlightKey; // add highlight key
         $ret[$i]['title']      = $post_data['subject'];
         $ret[$i]['time']       = $post_data['date'];
-        $ret[$i]['forum_name'] = htmlspecialchars((string)$forum_list[$post->getVar('forum_id')]['forum_name'], ENT_QUOTES | ENT_HTML5);
+        $ret[$i]['forum_name'] = htmlspecialchars((string) $forum_list[$post->getVar('forum_id')]['forum_name'], ENT_QUOTES | ENT_HTML5);
         $ret[$i]['forum_link'] = XOOPS_URL . '/modules/newbb/viewforum.php?forum=' . $post->getVar('forum_id');
         $ret[$i]['post_text']  = $post_data['text'];
         $ret[$i]['uid']        = $post->getVar('uid');

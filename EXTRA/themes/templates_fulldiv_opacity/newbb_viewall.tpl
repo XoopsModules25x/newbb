@@ -3,7 +3,7 @@
         <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$forum_index_title}></a></h2>
         <hr class="align_left">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
-        <{if $parent_forum}>
+        <{if isset($parent_forum)}>
             <span class="delimiter">&raquo;</span>
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$parent_forum}>"><{$parent_name}></a>
             <span class="delimiter">&raquo;</span>
@@ -12,7 +12,7 @@
             <span class="delimiter">&raquo;</span>
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
         <{/if}>
-        <{if $current}>
+        <{if isset($current)}>
             <span class="delimiter">&raquo;</span>
             <a href="<{$current.link}>"><{$current.title}></a>
         <{/if}>
@@ -20,30 +20,27 @@
 </div>
 <div class="clear"></div>
 
-<{if $mode gt 1}>
+<{if $mode >= 1}>
 <form name="form_topics_admin" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/action.topic.php" method="POST" onsubmit="if(window.document.form_topics_admin.op.value &lt; 1){return false;}">
     <{/if}>
 
-    <{if $viewer_level gt 1}>
+    <{if $viewer_level >= 1}>
         <div class="pagenav" id="admin">
-            <{if $mode gt 1}>
+            <{if $mode >= 1}>
                 <{$smarty.const._ALL}>:
-                <label for="topic_check1"></label>
                 <input type="checkbox" name="topic_check1" id="topic_check1" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check1');">
-                <label>
-                    <select name="op">
-                        <option value="0"><{$smarty.const._SELECT}></option>
-                        <option value="delete"><{$smarty.const._DELETE}></option>
-                        <{if $status eq "pending"}>
-                            <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
-                            <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                        <{elseif $status eq "deleted"}>
-                            <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
-                        <{else}>
-                            <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                        <{/if}>
-                    </select>
-                </label>
+                <select name="op">
+                    <option value="0"><{$smarty.const._SELECT}></option>
+                    <option value="delete"><{$smarty.const._DELETE}></option>
+                    <{if $status == "pending"}>
+                        <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
+                        <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
+                    <{elseif $status == "deleted"}>
+                        <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
+                    <{else}>
+                        <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
+                    <{/if}>
+                </select>
                 <input type="hidden" name="forum_id" value="<{$forum_id}>">
                 <input type="submit" name="submit" value="<{$smarty.const._SUBMIT}>">
                 |
@@ -65,8 +62,7 @@
     <div class="clear"></div>
 
     <div class="dropdown">
-        <{if $menumode eq 0}>
-            <label for="topicoption"></label>
+        <{if $menumode == 0}>
             <select name="topicoption" id="topicoption" class="menu"
                     onchange="if(this.options[this.selectedIndex].value.length >0 ) { window.document.location=this.options[this.selectedIndex].value;}"
             >
@@ -74,15 +70,15 @@
                 <option value="<{$post_link}>"><{$smarty.const._MD_NEWBB_VIEW}>&nbsp;<{$smarty.const._MD_NEWBB_ALLPOSTS}></option>
                 <option value="<{$newpost_link}>"><{$smarty.const._MD_NEWBB_VIEW}>&nbsp;<{$smarty.const._MD_NEWBB_NEWPOSTS}></option>
                 <option value="">--------</option>
-                <{foreach item=filter from=$filters}>
+                <{foreach item=filter from=$filters|default:null}>
                     <option value="<{$filter.link}>"><{$filter.title}></option>
                 <{/foreach}>
                 <option value="">--------</option>
-                <{foreach item=filter from=$types}>
+                <{foreach item=filter from=$types|default:null}>
                     <option value="<{$filter.link}>"><{$filter.title}></option>
                 <{/foreach}>
             </select>
-        <{elseif $menumode eq 1}>
+        <{elseif $menumode == 1}>
             <div id="topicoption" class="menu">
                 <a class="item floatleft" href="<{$post_link}>"><{$smarty.const._MD_NEWBB_VIEW}>&nbsp;<{$smarty.const._MD_NEWBB_ALLPOSTS}></a>
                 <a class="item floatleft" href="<{$newpost_link}>"><{$smarty.const._MD_NEWBB_VIEW}>&nbsp;<{$smarty.const._MD_NEWBB_NEWPOSTS}></a>
@@ -94,7 +90,7 @@
             </div>
             <script type="text/javascript">document.getElementById("topicoption").onmouseout = closeMenu;</script>
             <div class="menubar"><a href="" onclick="openMenu(event, 'topicoption');return false;"><{$smarty.const._MD_NEWBB_TOPICOPTION|escape:'quotes'}></a></div>
-        <{elseif $menumode eq 2}>
+        <{elseif $menumode == 2}>
             <div class="menu">
                 <ul>
                     <li>
@@ -125,15 +121,14 @@
     <div class="topic_list outer">
         <div class="head align_center">
             <div class="topic_folder floatleft">
-                <{if $mode gt 1}>
+                <{if $mode >= 1}>
                     <{$smarty.const._ALL}>:
                 <{else}>
                     &nbsp;
                 <{/if}>
             </div>
             <div class="topic_icon floatleft">
-                <{if $mode gt 1}>
-                    <label for="topic_check"></label>
+                <{if $mode >= 1}>
                     <input type="checkbox" name="topic_check" id="topic_check" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check');">
                 <{else}>
                     &nbsp;
@@ -149,48 +144,47 @@
         </div>
         <!-- start forum topic -->
         <{foreach name=loop item=topic from=$topics}>
-            <div class="<{cycle values="even,odd"}>">
-                <div class="topic_folder floatleft <{if $topic.topic_read eq 1 }>topic-read<{else}>topic-new<{/if}> align_center"><{$topic.topic_folder}><{$topic.lock}></div>
-                <div class="topic_icon floatleft align_center">
-                    <{if $mode gt 1}>
-                        <label for="topic_id[<{$topic.topic_id}>]"></label>
-                        <input type="checkbox" name="topic_id[]" id="topic_id[<{$topic.topic_id}>]" value="<{$topic.topic_id}>">
-                    <{else}>
-                        <{$topic.topic_icon}><{$topic.sticky}>
-                        <br>
-                        <{$topic.digest}><{$topic.poll}>
-                    <{/if}>
-                </div>
-                <div class="topic_name floatleft left">
-                    &nbsp;
-                    <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>">
-                        <{$topic.topic_title}>
-                    </a>
-                    <{$topic.attachment}><{$topic.topic_page_jump}>
+        <div class="<{cycle values="even,odd"}>">
+            <div class="topic_folder floatleft <{if $topic.topic_read == 1 }>topic-read<{else}>topic-new<{/if}> align_center"><{$topic.topic_folder}><{$topic.lock}></div>
+            <div class="topic_icon floatleft align_center">
+                <{if $mode >= 1}>
+                    <input type="checkbox" name="topic_id[]" id="topic_id[<{$topic.topic_id}>]" value="<{$topic.topic_id}>">
+                <{else}>
+                    <{$topic.topic_icon}><{$topic.sticky}>
                     <br>
-                    <span>
+                    <{$topic.digest}><{$topic.poll}>
+                <{/if}>
+            </div>
+            <div class="topic_name floatleft left">
+                &nbsp;
+                <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>">
+                    <{$topic.topic_title}>
+                </a>
+                <{$topic.attachment}><{$topic.topic_page_jump}>
+                <br>
+                <span>
                 <{$headers.publish.title}>: <{$topic.topic_time}>
             </span>
-                    <{if $rating_enable && $topic.votes}>
-                        |&nbsp;
-                        <span>
+                <{if $rating_enable && $topic.votes}>
+                    |&nbsp;
+                    <span>
                     <{$headers.votes.title}>: <{$topic.votes}>&nbsp;<{$topic.rating_img}>
                 </span>
-                    <{/if}>
-                </div>
-                <div class="topic_forumname floatleft left"><{$topic.topic_forum_link}></div>
-                <div class="topic_reply floatleft align_center"><{$topic.topic_replies}></div>
-                <div class="topic_poster floatleft align_center"><{$topic.topic_poster}></div>
-                <div class="topic_view floatleft align_center"><{$topic.topic_views}></div>
-                <div class="_col_end right">
-                    <{$topic.topic_last_posttime}><br>
-                    <{$smarty.const._MD_NEWBB_BY}> <{$topic.topic_last_poster}>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
-                </div>
-                <div class="clear"></div>
+                <{/if}>
             </div>
+            <div class="topic_forumname floatleft left"><{$topic.topic_forum_link}></div>
+            <div class="topic_reply floatleft align_center"><{$topic.topic_replies}></div>
+            <div class="topic_poster floatleft align_center"><{$topic.topic_poster}></div>
+            <div class="topic_view floatleft align_center"><{$topic.topic_views}></div>
+            <div class="_col_end right">
+                <{$topic.topic_last_posttime}><br>
+                <{$smarty.const._MD_NEWBB_BY}> <{$topic.topic_last_poster}>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
+            </div>
+            <div class="clear"></div>
+        </div>
         <{/foreach}>
         <!-- end forum topic -->
-        <{if $mode gt 1}>
+        <{if $mode >= 1}>
 </form>
 <{/if}>
 <div class="foot align_center">
@@ -200,7 +194,7 @@
             <{$selection.sort}>&nbsp;
             <{$selection.order}>&nbsp;
             <{$selection.since}>&nbsp;
-            <{foreach item=hidval key=hidvar from=$selection.vars}>
+            <{foreach item=hidval from=$selection.vars|default:null key=hidvar }>
                 <{if $hidval && $hidvar neq "sort" && $hidvar neq "order" && $hidvar neq "since"}>
                     <input type="hidden" name="<{$hidvar}>" value="<{$hidval}>">
                 <{/if}>
@@ -211,7 +205,7 @@
 </div>
 </div>
 <!-- end topic main div -->
-<{if $pagenav}>
+<{if isset($pagenav)}>
     <div class="pagenav"><{$pagenav|replace:'form':'div'|replace:'id="xo-pagenav"':''}></div>
     <br>
 <{/if}>
@@ -228,8 +222,8 @@
     </div>
     <div class="icon_right">
         <form action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get">
-            <label for="term"></label><input name="term" id="term" type="text" size="15">
-            <{foreach item=hidval key=hidvar from=$search}>
+            <input name="term" id="term" type="text" size="15">
+            <{foreach item=hidval from=$search|default:null key=hidvar }>
                 <{if $hidval }>
                     <input type="hidden" name="<{$hidvar}>" value="<{$hidval}>">
                 <{/if}>
@@ -242,7 +236,7 @@
         <{if $forum_jumpbox }>
             <form method="get" action="<{$selection.action}>">
                 <{$selection.forum}>&nbsp;
-                <{foreach item=hidval key=hidvar from=$selection.vars}>
+                <{foreach item=hidval from=$selection.vars|default:null key=hidvar }>
                     <{if $hidval && $hidvar neq "forum"}>
                         <input type="hidden" name="<{$hidvar}>" value="<{$hidval}>">
                     <{/if}>
@@ -257,6 +251,6 @@
     <div class="clear"></div>
     <br>
 </div>
-<{if $online}><{include file="db:newbb_online.tpl"}><{/if}>
+<{if isset($online)}><{include file="db:newbb_online.tpl"}><{/if}>
 <{include file='db:newbb_notification_select.tpl'}>
 <!-- end module contents -->

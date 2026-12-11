@@ -17,11 +17,9 @@ use XoopsModules\Newbb\{
 /** @var CategoryHandler $categoryHandler */
 
 /**
- * @return (((mixed|string)[][]|int|mixed|string)[][]|mixed|string)[][][]
- *
- * @psalm-return array{parent?: array<array{id?: mixed, cid?: mixed, url?: string, title?: mixed, fchild?: array<array{id: mixed, url: string, title: mixed}>, child?: array<array{id?: mixed, cid?: mixed, url?: string, title?: mixed, fchild?: array<array{id: mixed, url: string, title: mixed}>, image?: 2|3}>}>}
+ * @return array
  */
-function b_sitemap_newbb(): array
+function b_sitemap_newbb()
 {
     global $sitemap_configs;
     $sitemap = [];
@@ -33,7 +31,7 @@ function b_sitemap_newbb(): array
     /* fetch top forums */
     $forums_top_id = [];
     if (!empty($forums_allowed)) {
-        $crit_top = new \CriteriaCompo(new \Criteria('parent_forum', '0'));
+        $crit_top = new \CriteriaCompo(new \Criteria('parent_forum', 0));
         //$crit_top->add(new \Criteria("cat_id", "(".implode(", ", array_keys($categories)).")", "IN"));
         $crit_top->add(new \Criteria('forum_id', '(' . implode(', ', $forums_allowed) . ')', 'IN'));
         $forums_top_id = $forumHandler->getIds($crit_top);
@@ -49,7 +47,7 @@ function b_sitemap_newbb(): array
     /* Fetch forum data */
     $forums_available = array_merge($forums_top_id, $forums_sub_id);
     $forums_array     = [];
-    if ($forums_available !== []) {
+    if (!empty($forums_available)) {
         $crit_forum = new \Criteria('forum_id', '(' . implode(', ', $forums_available) . ')', 'IN');
         $crit_forum->setSort('cat_id ASC, parent_forum ASC, forum_order');
         $crit_forum->setOrder('ASC');

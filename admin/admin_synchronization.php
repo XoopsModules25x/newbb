@@ -3,7 +3,7 @@
 /**
  * newbb
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <php_pp@hotmail.com>
  * @since          4.00
@@ -12,8 +12,8 @@
 use Xmf\Module\Admin;
 use Xmf\Request;
 use XoopsModules\Newbb\{
-    Helper,
-    TopicHandler
+    TopicHandler,
+    Utility
 };
 
 /** @var Admin $adminObject */
@@ -23,7 +23,8 @@ use XoopsModules\Newbb\{
 require_once __DIR__ . '/admin_header.php';
 xoops_cp_header();
 require_once \dirname(__DIR__) . '/include/functions.recon.php';
-$form = $adminObject->displayNavigation(basename(__FILE__));
+$form = '';
+$form .= $adminObject->displayNavigation(basename(__FILE__));
 
 //if (!empty($_GET['type'])) {
 $start = Request::getInt('start', 0, 'GET'); //(int)( @$_GET['start'] );
@@ -32,16 +33,16 @@ switch (Request::getString('type', '', 'GET')) {// @$_GET['type'])
     // irmtfan rewrite forum sync
     case 'forum':
         $result = newbbSynchronization('forum');
-        if ($result !== false) {
+        if (!empty($result)) {
             redirect_header('admin_synchronization.php', 2, _AM_NEWBB_SYNC_TYPE_FORUM . '<br>' . _AM_NEWBB_DATABASEUPDATED);
         }
         break;
     // irmtfan rewrite topic sync
     case 'topic':
         $limit = Request::getInt('limit', 1000, 'POST'); //empty($_GET['limit']) ? 1000 : (int)($_GET['limit']);
-        // /** @var TopicHandler $topicHandler */
-        //        $topicHandler = Helper::getInstance()->getHandler('Topic');
-        $criteria = new \Criteria('approved', '1');
+        // /** @var Newbb\TopicHandler $topicHandler */
+        //        $topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
+        $criteria = new \Criteria('approved', 1);
         if ($start >= ($count = $topicHandler->getCount($criteria))) {
             break;
         }
@@ -57,7 +58,7 @@ switch (Request::getString('type', '', 'GET')) {// @$_GET['type'])
     // irmtfan rewrite post sync
     case 'post':
         $result = newbbSynchronization('post');
-        if ($result !== false) {
+        if (!empty($result)) {
             redirect_header('admin_synchronization.php', 2, _AM_NEWBB_SYNC_TYPE_POST . '<br>' . _AM_NEWBB_DATABASEUPDATED);
         }
         break;
@@ -70,33 +71,21 @@ switch (Request::getString('type', '', 'GET')) {// @$_GET['type'])
             break;
         }
         $sql    = '    SELECT uid' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('users');
-        $result = $GLOBALS['xoopsDB']->query($sql, $limit, $start);
-        if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-            while ([$uid] = $GLOBALS['xoopsDB']->fetchRow($result)) {
-                // irmtfan approved=1 AND
-                $sql = '    SELECT count(*)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . "    WHERE topic_poster = {$uid}";
-                $ret = $GLOBALS['xoopsDB']->query($sql);
-                if (!$GLOBALS['xoopsDB']->isResultSet($ret)) {
-                    \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-                }
-                [$topics] = $GLOBALS['xoopsDB']->fetchRow($ret);
-                // irmtfan approved=1 AND
-                $sql = '    SELECT count(*)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . "    WHERE topic_digest > 0 AND topic_poster = {$uid}";
-                $ret = $GLOBALS['xoopsDB']->query($sql);
-                if (!$GLOBALS['xoopsDB']->isResultSet($ret)) {
-                    \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-                }
-                [$digests] = $GLOBALS['xoopsDB']->fetchRow($ret);
-                // irmtfan approved=1 AND
-                $sql = '    SELECT count(*), MAX(post_time)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . "    WHERE uid = {$uid}";
-                $ret = $GLOBALS['xoopsDB']->query($sql);
-                if (!$GLOBALS['xoopsDB']->isResultSet($ret)) {
-                    \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-                }
-                [$posts, $lastpost] = $GLOBALS['xoopsDB']->fetchRow($ret);
-
-                $result2 = $GLOBALS['xoopsDB']->queryF('    REPLACE INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_user_stats') . "    SET uid = '{$uid}', user_topics = '{$topics}', user_posts = '{$posts}', user_digests = '{$digests}', user_lastpost = '{$lastpost}'");
-            }
+        $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql, $limit, $start);
+        while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) && ([$uid] = $_xfRow)) {
+            // irmtfan approved=1 AND
+            $sql = '    SELECT count(*)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . "    WHERE topic_poster = {$uid}";
+            $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+            [$topics] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
+            // irmtfan approved=1 AND
+            $sql = '    SELECT count(*)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . "    WHERE topic_digest > 0 AND topic_poster = {$uid}";
+            $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+            [$digests] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
+            // irmtfan approved=1 AND
+            $sql = '    SELECT count(*), MAX(post_time)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . "    WHERE uid = {$uid}";
+            $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+            [$posts, $lastpost] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null, null];
+            $GLOBALS['xoopsDB']->exec('    REPLACE INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_user_stats') . "    SET uid = '{$uid}', user_topics = '{$topics}', user_posts = '{$posts}', user_digests = '{$digests}', user_lastpost = '{$lastpost}'");
         }
 
         redirect_header('admin_synchronization.php?type=user&amp;start=' . ($start + $limit) . "&amp;limit={$limit}", 2, _AM_NEWBB_SYNCHING . " {$count}: {$start} - " . ($start + $limit));
@@ -108,7 +97,7 @@ switch (Request::getString('type', '', 'GET')) {// @$_GET['type'])
     // START irmtfan add read sync
     case 'read':
         $result = newbbSynchronization(['readtopic', 'readforum']);
-        if ($result !== false) {
+        if (!empty($result)) {
             redirect_header('admin_synchronization.php', 2, _AM_NEWBB_SYNC_TYPE_READ . '<br>' . _AM_NEWBB_DATABASEUPDATED);
         }
         exit();
@@ -182,7 +171,7 @@ $form .= '<input type="hidden" name="type" value="misc">';
 $form .= '<input type="submit" name="submit" value=' . _SUBMIT . ' >';
 $form .= '</div>';
 $form .= '</form>';
-echo "<table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>" . "<tr><td class='odd'>";
+echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
 echo $form;
 echo '</td></tr></table>';
 echo '<fieldset>';

@@ -19,19 +19,12 @@
 
 use Xmf\Request;
 use XoopsModules\Xlanguage\Utility as XlanguageUtility;
-use XoopsModules\Newbb\{
-    Forum,
-    Helper,
-    Post,
-    PostHandler,
-    TopicHandler,
-    ForumHandler
-};
+use XoopsModules\Newbb\Helper;
 
 $moduleDirName      = basename(__DIR__);
 $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
 
-use tecnickcom\tcpdf;
+//use tecnickcom\TCPDF;
 
 // a complete rewrite by irmtfan to enhance: 1- RTL 2- Multilanguage (EMLH and Xlanguage)
 error_reporting(0);
@@ -43,8 +36,8 @@ $forum     = Request::getInt('forum', 0, 'GET');
 $topic_id  = Request::getInt('topic_id', 0, 'GET');
 $post_id   = Request::getInt('post_id', 0, 'GET');
 
-if (is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php')) {
-    require_once XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.php';
+if (is_file(XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php')) {
+    require_once XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php';
 } else {
     redirect_header($helper->url('viewtopic.php?topic_id=' . $topic_id), 3, \constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR_NO_PDF'));
 }
@@ -52,26 +45,24 @@ if (is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/tcpdf.ph
 if (empty($post_id)) {
     exit(_MD_NEWBB_ERRORTOPIC);
 }
-///** @var PostHandler $postHandler */
-//$postHandler = Helper::getInstance()->getHandler('Post');
-/** @var Post $post */
+///** @var Newbb\PostHandler $postHandler */
+//$postHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Post');
 $post = $postHandler->get($post_id);
 if (!$approved = $post->getVar('approved')) {
     exit(_MD_NEWBB_NORIGHTTOVIEW);
 }
 $post_data = $postHandler->getPostForPDF($post);
 //$post_edit = $post->displayPostEdit();  //reserve for future versions to display edit records
-///** @var TopicHandler $topicHandler */
-//$topicHandler = Helper::getInstance()->getHandler('Topic');
+///** @var Newbb\TopicHandler $topicHandler */
+//$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
 $forumtopic = $topicHandler->getByPost($post_id);
 $topic_id   = $forumtopic->getVar('topic_id');
 if (!$approved = $forumtopic->getVar('approved')) {
     exit(_MD_NEWBB_NORIGHTTOVIEW);
 }
-///** @var ForumHandler $forumHandler */
-//$forumHandler    = Helper::getInstance()->getHandler('Forum');
+///** @var Newbb\ForumHandler $forumHandler */
+//$forumHandler    = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
 $forum           = $forum ?: $forumtopic->getVar('forum_id');
-/** @var Forum $viewtopic_forum */
 $viewtopic_forum = $forumHandler->get($forum);
 $parent_forums   = [];
 $parent_forums   = $forumHandler->getParents($viewtopic_forum);
@@ -95,13 +86,12 @@ if (!$topicHandler->getPermission($viewtopic_forum, $forumtopic->getVar('topic_s
 $cat                                 = $viewtopic_forum->getVar('cat_id');
 $viewtopic_cat                       = $categoryHandler->get($cat);
 $GLOBALS['xoopsOption']['pdf_cache'] = 0;
-$pdf_data['author']                  = $myts->undoHtmlSpecialChars((string)$post_data['author']);
-$pdf_data['title']                   = $myts->undoHtmlSpecialChars((string)$post_data['subject']);
-$content                             = '';
-$content                             .= '<b>' . $pdf_data['title'] . '</b><br><br>';
+$pdf_data['author']                  = $myts->undoHtmlSpecialChars($post_data['author']);
+$pdf_data['title']                   = $myts->undoHtmlSpecialChars($post_data['subject']);
+$content                             = '<b>' . $pdf_data['title'] . '</b><br><br>';
 $content                             .= _MD_NEWBB_AUTHORC . ' ' . $pdf_data['author'] . '<br>';
 $content                             .= _MD_NEWBB_POSTEDON . ' ' . formatTimestamp($post_data['date']) . '<br><br><br>';
-$content                             .= $myts->undoHtmlSpecialChars((string)$post_data['text']) . '<br>';
+$content                             .= $myts->undoHtmlSpecialChars($post_data['text']) . '<br>';
 //$content .= $post_edit . '<br>'; //reserve for future versions to display edit records
 $pdf_data['content']        = str_replace('[pagebreak]', '<br>', $content);
 $pdf_data['topic_title']    = $forumtopic->getVar('topic_title');
@@ -124,9 +114,9 @@ if (function_exists('easiestml')) {
 $pdf = new TCPDF(PDF_PAGE_ORIENTATION, PDF_UNIT, PDF_PAGE_FORMAT, true, _CHARSET, false);
 // load $localLanguageOptions array with language specific definitions and apply
 //if (is_file(XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/config/lang/' . $GLOBALS['xoopsConfig']['language'] . '.php')) {
-    //require_once XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/config/lang/' . $GLOBALS['xoopsConfig']['language'] . '.php';
+//    require_once XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/config/lang/' . $GLOBALS['xoopsConfig']['language'] . '.php';
 //} else {
-    //require_once XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/config/lang/english.php';
+//    require_once XOOPS_ROOT_PATH . '/class/libraries/vendor/tecnickcom/tcpdf/config/lang/english.php';
 //}
 // set some language dependent data:
 $lg                   = [];

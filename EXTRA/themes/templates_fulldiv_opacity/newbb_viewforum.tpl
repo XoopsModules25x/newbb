@@ -5,16 +5,16 @@
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <span class="delimiter">&raquo;</span>
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
-        <{if $parentforum}>
-            <{foreach item=forum from=$parentforum}>
+        <{if isset($parentforum)}>
+            <{foreach item=forum from=$parentforum|default:null}>
             <span class="delimiter">&raquo;</span>
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
         <{/foreach}>
         <{/if}>
         <span class="delimiter">&raquo;</span>
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
-        <{if $forum_topictype}> <{$forum_topictype}> <{/if}>
-        <{if $forum_topicstatus}> [<{$forum_topicstatus}>]
+        <{if isset($forum_topictype)}> <{$forum_topictype}> <{/if}>
+        <{if isset($forum_topicstatus)}> [<{$forum_topicstatus}>]
         <{else}> [
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>&amp;status=digest" title="<{$smarty.const._MD_NEWBB_DIGEST}>"><{$smarty.const._MD_NEWBB_DIGEST}></a>
             ]
@@ -24,38 +24,35 @@
 </div>
 <br>
 
-<{if $subforum}>
+<{if isset($subforum)}>
     <{include file="db:newbb_viewforum_subforum.tpl"}>
     <br>
 <{/if}>
 
-<{if $mode gt 1}>
+<{if $mode >= 1}>
 <form name="form_topics_admin" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/action.topic.php" method="POST" onsubmit="if(window.document.form_topics_admin.op.value &lt; 1){return false;}">
     <{/if}>
 
-    <{if $viewer_level gt 1}>
+    <{if $viewer_level >= 1}>
         <div class="floatleft" id="admin">
             <{$forum_addpoll}> <{$forum_post_or_register}>
         </div>
         <div class="_col_end right">
-            <{if $mode gt 1}>
+            <{if $mode >= 1}>
                 <{$smarty.const._ALL}>:
-                <label for="topic_check1"></label>
                 <input type="checkbox" name="topic_check1" id="topic_check1" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check1');">
-                <label>
-                    <select name="op">
-                        <option value="0"><{$smarty.const._SELECT}></option>
-                        <option value="delete"><{$smarty.const._DELETE}></option>
-                        <{if $status eq "pending"}>
-                            <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
-                            <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                        <{elseif $status eq "deleted"}>
-                            <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
-                        <{else}>
-                            <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                        <{/if}>
-                    </select>
-                </label>
+                <select name="op">
+                    <option value="0"><{$smarty.const._SELECT}></option>
+                    <option value="delete"><{$smarty.const._DELETE}></option>
+                    <{if $status == "pending"}>
+                        <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
+                        <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
+                    <{elseif $status == "deleted"}>
+                        <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
+                    <{else}>
+                        <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
+                    <{/if}>
+                </select>
                 <input type="hidden" name="forum_id" value="<{$forum_id}>">
                 <input type="submit" name="submit" value="<{$smarty.const._SUBMIT}>">
                 |
@@ -91,15 +88,14 @@
     <div class="topic_list outer">
         <div class="head">
             <div class="topic_folder floatleft align_center">
-                <{if $mode gt 1}>
+                <{if $mode >= 1}>
                     <{$smarty.const._ALL}>:
                 <{else}>
                     &nbsp;
                 <{/if}>
             </div>
             <div class="topic_icon floatleft align_center">
-                <{if $mode gt 1}>
-                    <label for="topic_check"></label>
+                <{if $mode >= 1}>
                     <input type="checkbox" name="topic_check" id="topic_check" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check');">
                 <{else}>
                     &nbsp;
@@ -109,7 +105,7 @@
                 &nbsp;
                 <strong><a href="<{$h_topic_link}>"><{$smarty.const._MD_NEWBB_TOPICS}></a></strong>
                 <{if $sticky > 0}>
-                    <br>
+                    <br \>
                     <strong><{$smarty.const._MD_NEWBB_IMTOPICS}></strong>
                 <{/if}>
             </div>
@@ -118,7 +114,7 @@
             <div class="topic_reply floatleft align_center"><strong><a href="<{$h_reply_link}>"><{$smarty.const._MD_NEWBB_REPLIES}></a></strong></div>
             <div class="topic_view floatleft align_center"><strong><a href="<{$h_views_link}>"><{$smarty.const._MD_NEWBB_VIEWS}></a></strong></div>
             <div class="topic_rate floatleft align_center">
-                <{if $rating_enable}>
+                <{if isset($rating_enable)}>
                     <strong><a href="<{$h_rating_link}>"><{$smarty.const._MD_NEWBB_RATINGS}></a></strong>
                 <{/if}>
             </div>
@@ -139,10 +135,9 @@
             </div>
         <{/if}>
         <div class="<{cycle values="even,odd"}>">
-            <div class="topic_folder floatleft <{if $topic.topic_read eq 1 }>topic-read<{else}>topic-new<{/if}> align_center"><{$topic.topic_folder}></div>
+            <div class="topic_folder floatleft <{if $topic.topic_read == 1 }>topic-read<{else}>topic-new<{/if}> align_center"><{$topic.topic_folder}></div>
             <div class="topic_icon floatleft align_center">
-                <{if $mode gt 1}>
-                    <label for="topic_id[<{$topic.topic_id}>]"></label>
+                <{if $mode >= 1}>
                     <input type="checkbox" name="topic_id[]" id="topic_id[<{$topic.topic_id}>]" value="<{$topic.topic_id}>">
                 <{else}>
                     <{$topic.topic_icon}>
@@ -160,7 +155,7 @@
             <div class="topic_reply floatleft align_center"><{$topic.topic_replies}></div>
             <div class="topic_view floatleft align_center"><{$topic.topic_views}></div>
             <div class="topic_rate floatleft align_center">
-                <{if $rating_enable}>
+                <{if isset($rating_enable)}>
                     <{$topic.rating_img}>
                 <{/if}>
             </div>
@@ -174,7 +169,7 @@
 
         <!-- end forum topic -->
 
-        <{if $mode gt 1}>
+        <{if $mode >= 1}>
 </form>
 <{/if}>
 
@@ -188,7 +183,7 @@
         </form>
     <{/strip}>
 </div>
-<{*</div>*}>
+</div>
 <!-- end forum main table -->
 <br>
 <div>
@@ -212,7 +207,7 @@
     </div>
     <div class="icon_right">
         <form action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get">
-            <label for="term"></label><input name="term" id="term" type="text" size="15">
+            <input name="term" id="term" type="text" size="15">
             <input type="hidden" name="forum" id="forum" value="<{$forum_id}>">
             <input type="hidden" name="sortby" id="sortby" value="p.post_time desc">
             <input type="hidden" name="since" id="since" value="<{$forum_since}>">
@@ -222,7 +217,7 @@
             [<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php"><{$smarty.const._MD_NEWBB_ADVSEARCH}></a>]
         </form>
         <br>
-        <{if $rss_button}>
+        <{if isset($rss_button)}>
             <br>
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$forum_id}>" target="_blank" title="RSS FEED">
                 <{$rss_button}>
@@ -238,14 +233,14 @@
 
 <div>
     <div class="floatleft">
-        <{foreach item=perm from=$permission_table}>
+        <{foreach item=perm from=$permission_table|default:null}>
         <div><{$perm}></div>
         <{/foreach}>
     </div>
 </div>
 <div class="clear"></div>
 <br>
-<{if $online}>
+<{if isset($online)}>
     <br>
     <{include file="db:newbb_online.tpl"}>
 <{/if}>

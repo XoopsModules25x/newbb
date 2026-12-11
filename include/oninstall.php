@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
@@ -31,17 +31,17 @@ use XoopsModules\Newbb\{
  *
  * @return bool true if ready to install, false if not
  */
-function xoops_module_pre_install_newbb(\XoopsModule $module): bool
+function xoops_module_pre_install_newbb(\XoopsModule $module)
 {
     require_once \dirname(__DIR__) . '/preloads/autoloader.php';
     $utility      = new Utility();
     $xoopsSuccess = $utility::checkVerXoops($module);
     $phpSuccess   = $utility::checkVerPhp($module);
 
-    if ($xoopsSuccess && $phpSuccess) {
-        $moduleTables = &$module->getInfo('tables');
+    if (false !== $xoopsSuccess && false !== $phpSuccess) {
+        $moduleTables = $module->getInfo('tables');
         foreach ($moduleTables as $table) {
-            $GLOBALS['xoopsDB']->queryF('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
+            $GLOBALS['xoopsDB']->exec('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');
         }
     }
 
@@ -49,13 +49,12 @@ function xoops_module_pre_install_newbb(\XoopsModule $module): bool
 }
 
 /**
- *  Performs tasks required during installation of the module
- *
+ * Performs tasks required during installation of the module
  * @param \XoopsModule $module {@link XoopsModule}
  *
- * @return true true if installation successful, false if not
+ * @return bool true if installation successful, false if not
  */
-function xoops_module_install_newbb(\XoopsModule $module): bool
+function xoops_module_install_newbb(\XoopsModule $module)
 {
     require_once \dirname(__DIR__, 3) . '/mainfile.php';
 
@@ -99,7 +98,7 @@ function xoops_module_install_newbb(\XoopsModule $module): bool
     }
     //delete .html entries from the tpl table
     $sql = 'DELETE FROM ' . $xoopsDB->prefix('tplfile') . " WHERE `tpl_module` = '" . $xoopsModule->getVar('dirname', 'n') . "' AND `tpl_file` LIKE '%.html%'";
-    $xoopsDB->queryF($sql);
+    $xoopsDB->exec($sql);
 
     return true;
 }

@@ -12,31 +12,15 @@ namespace XoopsModules\Newbb;
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
  */
 class Forum extends \XoopsObject
 {
-    public int $forum_id;
-    public string $forum_name;
-    public string $forum_desc;
-    public array $forum_moderator;
-    public int $forum_topics;
-    public int $forum_posts;
-    public int $forum_last_post_id;
-    public int $cat_id;
-    public int $parent_forum;
-    public int $hot_threshold;
-    public int $attach_maxkb;
-    public string $attach_ext;
-    public int $forum_order;
-    public int $dohtml;
-
     public function __construct()
     {
-        parent::__construct();
         $this->initVar('forum_id', \XOBJ_DTYPE_INT);
         $this->initVar('forum_name', \XOBJ_DTYPE_TXTBOX);
         $this->initVar('forum_desc', \XOBJ_DTYPE_TXTAREA);
@@ -56,7 +40,7 @@ class Forum extends \XoopsObject
     /**
      * @return string
      */
-    public function dispForumModerators(): string
+    public function dispForumModerators()
     {
         $ret = '';
         if (!$valid_moderators = $this->getVar('forum_moderator')) {

@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -29,12 +29,12 @@ if (\defined('FORUM_PERM_ITEMS') && \class_exists('ForumPermissionHandler')) {
  */
 class PermissionForumHandler extends PermissionHandler
 {
-    protected string $templateFilename;
+    protected $templateFilename;
 
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         //        $this->PermissionHandler($db);
         parent::__construct($db);
@@ -45,7 +45,7 @@ class PermissionForumHandler extends PermissionHandler
      * @param bool $fullname
      * @return array
      */
-    public function getValidPerms(bool $fullname = false): array
+    public function getValidPerms($fullname = false)
     {
         static $validPerms = [];
         if (isset($validPerms[(int)$fullname])) {
@@ -63,11 +63,11 @@ class PermissionForumHandler extends PermissionHandler
     }
 
     /**
-     * @param int $mid
-     * @param int $id
+     * @param        $mid
+     * @param int    $id
      * @return array
      */
-    public function getValidItems(int $mid, int $id = 0): array
+    public function getValidItems($mid, $id = 0)
     {
         static $suspension = [];
         $full_items = [];
@@ -80,7 +80,7 @@ class PermissionForumHandler extends PermissionHandler
         $ip  = IPAddress::fromRequest()->asReadable();
         if (!empty($GLOBALS['xoopsModuleConfig']['enable_usermoderate']) && !isset($suspension[$uid][$id])
             && !\newbbIsAdmin($id)) {
-            /** @var ModerateHandler $moderateHandler */
+            /** @var Newbb\ModerateHandler $moderateHandler */
             $moderateHandler = Helper::getInstance()->getHandler('Moderate');
             if ($moderateHandler->verifyUser($uid, '', $id)) {
                 $suspension[$uid][$ip][$id] = 0;
@@ -111,17 +111,17 @@ class PermissionForumHandler extends PermissionHandler
     */
 
     /**
-     * @param int|mixed[] $id
-     * @return array
+     * @param int|array $id
+     * @return bool|array
      */
-    public function getPermissions($id = 0): array
+    public function getPermissions($id = 0)
     {
         $permissions = [];
         if (\is_object($GLOBALS['xoopsModule']) && 'newbb' === $GLOBALS['xoopsModule']->getVar('dirname')) {
             $modid = $GLOBALS['xoopsModule']->getVar('mid');
         } else {
             /** @var \XoopsModuleHandler $moduleHandler */
-            $moduleHandler = \xoops_getHandler('module');
+            $moduleHandler = xoops_getHandler('module');
             $xoopsNewBB    = $moduleHandler->getByDirname('newbb');
             $modid         = $xoopsNewBB->getVar('mid');
             unset($xoopsNewBB);
@@ -130,23 +130,21 @@ class PermissionForumHandler extends PermissionHandler
         // Get user's groups
         $groups = \is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getGroups() : [XOOPS_GROUP_ANONYMOUS];
         // Create string of groupid's separated by commas, inserted in a set of brackets
-        if ((is_countable($groups) ? \count($groups) : 0) < 1) {
-            return [];
+        if (\count($groups) < 1) {
+            return false;
         }
         // Create criteria for getting only the permissions regarding this module and this user's groups
         $criteria = new \CriteriaCompo(new \Criteria('gperm_modid', $modid));
-        $criteria->add(new \Criteria('gperm_groupid', '(' . \implode(',', $groups) . ')', 'IN'));
+        $criteria->add(new \Criteria('gperm_groupid', array_map('intval', $groups), 'IN'));
         if ($id) {
             if (\is_array($id)) {
-                $criteria->add(new \Criteria('gperm_itemid', '(' . \implode(',', $id) . ')', 'IN'));
+                $criteria->add(new \Criteria('gperm_itemid', array_map('intval', $id), 'IN'));
             } else {
                 $criteria->add(new \Criteria('gperm_itemid', (int)$id));
             }
         }
-        $gperm_names = \implode(', ', $this->getValidItems($modid, $id));
-
         // Add criteria for gpermnames
-        $criteria->add(new \Criteria('gperm_name', '(' . $gperm_names . ')', 'IN'));
+        $criteria->add(new \Criteria('gperm_name', array_values($this->getValidItems($modid, $id)), 'IN'));
         // Get all permission objects in this module and for this user's groups
         $userpermissions = $this->getObjects($criteria, true);
 
@@ -162,12 +160,13 @@ class PermissionForumHandler extends PermissionHandler
     }
 
     /**
-     * @param int|Forum  $forum
-     * @param bool $topic_locked
-     * @param bool $isAdmin
+     * @param Forum|int $forum
+     * @param bool      $topic_locked
+     * @param bool      $isAdmin
      * @return array
      */
-    public function getPermissionTable($forum = 0, bool $topic_locked = false, bool $isAdmin = false): array
+    #[\Override]
+    public function getPermissionTable($forum = 0, $topic_locked = false, $isAdmin = false)
     {
         $perm = [];
 
@@ -176,7 +175,7 @@ class PermissionForumHandler extends PermissionHandler
             $forumId = $forum->getVar('forum_id');
         }
 
-        $permissionSet = $this->getPermissions($forumId);
+        $permission_set = $this->getPermissions($forumId);
 
         $permItems = $this->getValidPerms();
         foreach ($permItems as $item) {
@@ -184,9 +183,9 @@ class PermissionForumHandler extends PermissionHandler
                 continue;
             }
             if ($isAdmin
-                || ((is_countable($permissionSet) && isset($permissionSet[$forumId]['forum_' . $item])
-                     && (!$topic_locked
-                         || 'view' === $item)))) {
+                || (isset($permission_set[$forumId]['forum_' . $item])
+                    && (!$topic_locked
+                        || 'view' === $item))) {
                 $perm[] = \constant('_MD_NEWBB_CAN_' . \mb_strtoupper((string) $item));
             } else {
                 $perm[] = \constant('_MD_NEWBB_CANNOT_' . \mb_strtoupper((string) $item));
@@ -197,31 +196,33 @@ class PermissionForumHandler extends PermissionHandler
     }
 
     /**
-     * @param int $forum_id
+     * @param $forum_id
      * @return bool
      */
-    public function deleteByForum(int $forum_id): bool
+    #[\Override]
+    public function deleteByForum($forum_id)
     {
         $forum_id = (int)$forum_id;
         if (empty($forum_id)) {
             return false;
         }
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         $criteria         = new \CriteriaCompo(new \Criteria('gperm_modid', $GLOBALS['xoopsModule']->getVar('mid')));
         $items            = $this->getValidPerms(true);
-        $criteria->add(new \Criteria('gperm_name', "('" . \implode("', '", $items) . "')", 'IN'));
+        $criteria->add(new \Criteria('gperm_name', array_values($items), 'IN'));
         $criteria->add(new \Criteria('gperm_itemid', $forum_id));
 
         return $grouppermHandler->deleteAll($criteria);
     }
 
     /**
-     * @param int $forum
-     * @param int $mid
+     * @param       $forum
+     * @param int   $mid
      * @return bool
      */
-    public function applyTemplate(int $forum, int $mid = 0): bool
+    #[\Override]
+    public function applyTemplate($forum, $mid = 0)
     {
         if (!$perm_template = $this->getTemplate()) {
             return false;
@@ -232,7 +233,7 @@ class PermissionForumHandler extends PermissionHandler
                 $mid = $GLOBALS['xoopsModule']->getVar('mid');
             } else {
                 /** @var \XoopsModuleHandler $moduleHandler */
-                $moduleHandler = \xoops_getHandler('module');
+                $moduleHandler = xoops_getHandler('module');
                 $newbb         = $moduleHandler->getByDirname('newbb');
                 $mid           = $newbb->getVar('mid');
                 unset($newbb);
@@ -240,15 +241,15 @@ class PermissionForumHandler extends PermissionHandler
         }
 
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $glist         = $memberHandler->getGroupList();
         $perms         = $this->getValidPerms(true);
         foreach (\array_keys($glist) as $group) {
             foreach ($perms as $perm) {
                 if (!empty($perm_template[$group][$perm])) {
-                    $this->validateRight($perm, (int)$forum, $group, $mid);
+                    $this->validateRight($perm, $forum, $group, $mid);
                 } else {
-                    $this->deleteRight($perm, (int)$forum, $group, $mid);
+                    $this->deleteRight($perm, $forum, $group, $mid);
                 }
             }
         }
@@ -257,23 +258,22 @@ class PermissionForumHandler extends PermissionHandler
     }
 
     /**
-     * @return array
+     * @return array|false
      */
-    public function getTemplate(): array
+    #[\Override]
+    public function getTemplate()
     {
         $perms = Yaml::readWrapped($this->templateFilename);
-
-        $perms = (false !== $perms) ? $perms : [];
 
         return $perms;
     }
 
     /**
      * @param array $perms
-     * @param int   $groupid
      * @return bool|int
      */
-    public function setTemplate(array $perms, int $groupid = 0)
+    #[\Override]
+    public function setTemplate($perms)
     {
         return Yaml::saveWrapped($perms, $this->templateFilename);
     }

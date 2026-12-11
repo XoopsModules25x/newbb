@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -45,7 +45,6 @@ class Topic extends \XoopsObject
 
     public function __construct()
     {
-        parent::__construct();
         $this->initVar('topic_id', \XOBJ_DTYPE_INT);
         $this->initVar('topic_title', \XOBJ_DTYPE_TXTBOX);
         $this->initVar('topic_poster', \XOBJ_DTYPE_INT);
@@ -72,15 +71,15 @@ class Topic extends \XoopsObject
     public function incrementCounter(): void
     {
         $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . ' SET topic_views = LAST_INSERT_ID(topic_views + 1) WHERE topic_id =' . $this->getVar('topic_id');
-        $GLOBALS['xoopsDB']->queryF($sql);
+        $GLOBALS['xoopsDB']->exec($sql);
     }
 
     /**
      * Create full title of the topic
+     *
      * the title is composed of [type_name] if type_id is greater than 0 plus topic_title
-     * @return string
      */
-    public function getFullTitle(): string
+    public function getFullTitle()
     {
         $topic_title = $this->getVar('topic_title');
         if (!$this->getVar('type_id')) {
@@ -101,10 +100,11 @@ class Topic extends \XoopsObject
     /**
      * Load functions needed for old xoopspoll (older than version 1.4 by zyspec) and umfrage modules
      *
-     * @param string|null $pollModule dirname of the poll module
+     * @param string $pollModule dirname of the poll module
      * @return string|false = the name of the old poll class eg: "XoopsPoll" | "Umfrage"
+     * @deprecated since Xoopspoll 1.40, please use PollHandler & Poll
      */
-    public function loadOldPoll(?string $pollModule = null)
+    public function loadOldPoll($pollModule = null)
     {
         static $classPoll = false;
         if ($classPoll && null === $pollModule) {
@@ -133,19 +133,20 @@ class Topic extends \XoopsObject
 
     // END irmtfan loadOldPoll function
     // START irmtfan add deletePoll function
+
     /**
      * delete a poll in database
      *
      * @param int $poll_id
      * @return bool
      */
-    public function deletePoll(int $poll_id): bool
+    public function deletePoll($poll_id)
     {
         if (empty($poll_id)) {
             return false;
         }
         /** @var \XoopsModuleHandler $moduleHandler */
-        $moduleHandler     = \xoops_getHandler('module');
+        $moduleHandler     = xoops_getHandler('module');
         $newbbConfig       = \newbbLoadConfig();
         $pollModuleHandler = $moduleHandler->getByDirname($newbbConfig['poll_module']);
         if (!\is_object($pollModuleHandler) || !$pollModuleHandler->getVar('isactive')) {
@@ -155,11 +156,11 @@ class Topic extends \XoopsObject
         if ($pollModuleHandler->getVar('version') >= 140) {
             /** @var \XoopsModules\Xoopspoll\PollHandler $pollHandler */
             $pollHandler = Xoopspoll\Helper::getInstance()->getHandler('Poll');
-            if ($pollHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='))) {
-                /** @var \XoopsModules\XoopsPoll\OptionHandler $optionHandler */
+            if (false !== $pollHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='))) {
+                /** @var \XoopsModules\Xoopspoll\OptionHandler $optionHandler */
                 $optionHandler = \XoopsModules\Xoopspoll\Helper::getInstance()->getHandler('Option');
                 $optionHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='));
-                /** @var \XoopsModules\XoopsPoll\LogHandler $logHandler */
+                /** @var \XoopsModules\Xoopspoll\LogHandler $logHandler */
                 $logHandler = \XoopsModules\Xoopspoll\Helper::getInstance()->getHandler('Log');
                 $logHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='));
                 \xoops_comment_delete($GLOBALS['xoopsModule']->getVar('mid'), $poll_id);
@@ -167,7 +168,7 @@ class Topic extends \XoopsObject
             // old Xoopspoll or Umfrage or any clone from them
         } else {
             $classPoll = $this->loadOldPoll();
-            /** @var Poll $poll */
+            /** @var \XoopsPoll $poll */
             $poll = new $classPoll($poll_id);
             if (false !== $poll->delete()) {
                 $classOption = $classPoll . 'Option';
@@ -182,21 +183,23 @@ class Topic extends \XoopsObject
     }
 
     // END irmtfan add deletePoll function
+
     // START irmtfan add getPoll function
+
     /**
      * get a poll object from a poll module.
      * note: can be used to find if a poll exist in a module
-     * @param int         $poll_id
-     * @param string|null $pollModule dirname of the poll module
+     * @param int    $poll_id
+     * @param string $pollModule dirname of the poll module
      * @return bool|\XoopsObject poll
      */
-    public function getPoll(int $poll_id, string $pollModule = null)
+    public function getPoll($poll_id, $pollModule = null)
     {
         if (empty($poll_id)) {
             return false;
         }
         /** @var \XoopsModuleHandler $moduleHandler */
-        $moduleHandler = \xoops_getHandler('module');
+        $moduleHandler = xoops_getHandler('module');
         $newbbConfig   = \newbbLoadConfig();
         if (null !== $pollModule) {
             $newbbConfig['poll_module'] = $pollModule;

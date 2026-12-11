@@ -13,7 +13,7 @@ namespace XoopsModules\Newbb;
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
@@ -28,5 +28,22 @@ interface Constants
      */
 
     public const DISALLOW = 0;
+
+    /**
+     * no delay XOOPS redirect delay (in seconds)
+     */
+    public const REDIRECT_DELAY_NONE = 0;
+    /**
+     * short XOOPS redirect delay (in seconds)
+     */
+    public const REDIRECT_DELAY_SHORT = 1;
+    /**
+     * medium XOOPS redirect delay (in seconds)
+     */
+    public const REDIRECT_DELAY_MEDIUM = 3;
+    /**
+     * long XOOPS redirect delay (in seconds)
+     */
+    public const REDIRECT_DELAY_LONG = 7;
     /**#@-*/
 }

@@ -2,7 +2,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -15,12 +15,12 @@ if (!defined('NEWBB_FUNCTIONS_TIME')) {
 
     /**
      * Function to convert UNIX time to formatted time string
-     * @param int $time
+     * @param         $time
      * @param string  $format
      * @param string  $timeoffset
      * @return string
      */
-    function newbbFormatTimestamp(int $time, string $format = 'c', string $timeoffset = ''): string
+    function newbbFormatTimestamp($time, $format = 'c', $timeoffset = '')
     {
         xoops_loadLanguage('locale');
         $newbbConfig = newbbLoadConfig();
@@ -40,7 +40,7 @@ if (!defined('NEWBB_FUNCTIONS_TIME')) {
      * @param int $selected
      * @return string
      */
-    function newbbSinceSelectBox(int $selected = 100): string
+    function newbbSinceSelectBox($selected = 100)
     {
         $newbbConfig = newbbLoadConfig();
         // irmtfan - new method to get user inputs
@@ -101,12 +101,9 @@ if (!defined('NEWBB_FUNCTIONS_TIME')) {
 
     /**
      * @param int $since
-     *
      * @return int
-     *
-     * @psalm-return 0|positive-int
      */
-    function newbbGetSinceTime(int $since = 100)
+    function newbbGetSinceTime($since = 100)
     {
         // irmtfan bad coding
         //if ($since==1000) return 0;

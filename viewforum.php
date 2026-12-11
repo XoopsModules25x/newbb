@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -11,11 +11,9 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
-    Forum,
     ForumHandler,
-    OnlineHandler,
-    TypeHandler,
-    PermissionHandler
+    OnlineHandler
+
 };
 /** @var OnlineHandler $onlineHandler */
 /** @var ForumHandler $forumHandler */
@@ -25,8 +23,6 @@ if (!Request::getInt('forum', 0, 'GET')) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_ERRORFORUM);
 }
 require_once __DIR__ . '/include/functions.read.php';
-
-global $xoopsModule;
 
 /*
  * Build the page query
@@ -81,7 +77,6 @@ $mode = (Request::getString('status', '', 'GET')
          )) ? 2 : Request::getInt('mode', 0, 'GET');
 
 //$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
-/** @var Forum $forumObject */
 $forumObject = $forumHandler->get($forum_id);
 
 if (!$forumObject) {
@@ -93,12 +88,12 @@ if (!$forumHandler->getPermission($forumObject)) {
 }
 newbbSetRead('forum', $forum_id, $forumObject->getVar('forum_last_post_id'));
 
-$xoopsPageTitle = $forumObject->getVar('forum_name') . ' [' . $xoopsModule->getVar('name') . ']';
+$xoops_pagetitle = $forumObject->getVar('forum_name') . ' [' . $xoopsModule->getVar('name') . ']';
 
 $xoopsOption['template_main']   = 'newbb_viewforum.tpl';
-$xoopsOption['xoops_pagetitle'] = $xoopsPageTitle;
+$xoopsOption['xoops_pagetitle'] = $xoops_pagetitle;
 
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 require_once __DIR__ . '/include/functions.render.php';
 
 if (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
@@ -106,7 +101,7 @@ if (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
         'xoops_module_header',
         '
     <link rel="alternate" type="application/xml+rss" title="' . $xoopsModule->getVar('name') . '-' . $forumObject->getVar('forum_name') . '" href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/rss.php?f=' . $forum_id . '" >
-    ' . @$xoopsTpl->get_template_vars('xoops_module_header')
+    ' . @$xoopsTpl->getTemplateVars('xoops_module_header')
     );
 }
 $forumDescription = $forumObject->getVar('forum_desc');
@@ -147,15 +142,16 @@ if ($forumHandler->getPermission($forumObject, 'post')) {
 } else {
     $xoopsTpl->assign('viewer_level', 0);
     if (!is_object($GLOBALS['xoopsUser']) && !empty($GLOBALS['xoopsModuleConfig']['show_reg'])) {
-        $redirect = preg_replace('|(.*)\/modules\/Newbb\/(.*)|', '\\1/modules/newbb/newtopic.php?forum=' . $forum_id, htmlspecialchars((string)$xoopsRequestUri, ENT_QUOTES | ENT_HTML5));
+        $redirect = preg_replace('|(.*)\/modules\/Newbb\/(.*)|', '\\1/modules/newbb/newtopic.php?forum=' . $forum_id, htmlspecialchars((string) $xoopsRequestUri, ENT_QUOTES | ENT_HTML5));
         $xoopsTpl->assign('forum_post_or_register', "<a href='" . XOOPS_URL . "/user.php?xoops_redirect={$redirect}'>" . _MD_NEWBB_REGTOPOST . '</a>');
+        $xoopsTpl->assign('forum_addpoll', '');
     } else {
         $xoopsTpl->assign('forum_post_or_register', '');
+        $xoopsTpl->assign('forum_addpoll', '');
     }
-    $xoopsTpl->assign('forum_addpoll', '');
 }
 $parentforum = $forumHandler->getParents($forumObject);
-$xoopsTpl->assign_by_ref('parentforum', $parentforum);
+$xoopsTpl->assignByRef('parentforum', $parentforum);
 
 $criteria = new \CriteriaCompo(new \Criteria('parent_forum', $forum_id));
 $criteria->add(new \Criteria('forum_id', '(' . implode(', ', $forumHandler->getIdsByPermission('access')) . ')', 'IN'));
@@ -166,14 +162,14 @@ if ($forums) {
     $subforum_array = $forumHandler->display($forums, $GLOBALS['xoopsModuleConfig']['length_title_index'], $GLOBALS['xoopsModuleConfig']['count_subforum']);
     $subforum       = array_values($subforum_array[$forum_id]);
     unset($subforum_array);
-    $xoopsTpl->assign_by_ref('subforum', $subforum);
+    $xoopsTpl->assignByRef('subforum', $subforum);
 }
 
 //$categoryHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
 $categoryObject = $categoryHandler->get($forumObject->getVar('cat_id'), ['cat_title']);
 $xoopsTpl->assign('category', ['id' => $forumObject->getVar('cat_id'), 'title' => $categoryObject->getVar('cat_title')]);
 
-$xoopsTpl->assign('forum_index_title', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)));
+$xoopsTpl->assign('forum_index_title', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)));
 $xoopsTpl->assign('forum_name', $forumObject->getVar('forum_name'));
 $xoopsTpl->assign('forum_moderators', $forumObject->dispForumModerators());
 
@@ -199,7 +195,7 @@ foreach ($sel_sort_array as $sort_k => $sort_v) {
 }
 $forum_selection_sort .= '</select>';
 
-$xoopsTpl->assign_by_ref('forum_selection_sort', $forum_selection_sort);
+$xoopsTpl->assignByRef('forum_selection_sort', $forum_selection_sort);
 
 $order                 = (!Request::getString('order', '', 'GET')
                           || 'ASC' !== Request::getString('order', '', 'GET')) ? 'DESC' : 'ASC';
@@ -208,12 +204,12 @@ $forum_selection_order .= '<option value="ASC"' . (('ASC' === $order) ? ' select
 $forum_selection_order .= '<option value="DESC"' . (('DESC' === $order) ? ' selected' : '') . '>' . _MD_NEWBB_DESCENDING . '</option>';
 $forum_selection_order .= '</select>';
 
-$xoopsTpl->assign_by_ref('forum_selection_order', $forum_selection_order);
+$xoopsTpl->assignByRef('forum_selection_order', $forum_selection_order);
 
 $since = Request::getInt('since', $GLOBALS['xoopsModuleConfig']['since_default'], 'GET');
 require_once __DIR__ . '/include/functions.time.php';
 $forum_selection_since = newbbSinceSelectBox($since);
-$xoopsTpl->assign_by_ref('forum_selection_since', $forum_selection_since);
+$xoopsTpl->assignByRef('forum_selection_since', $forum_selection_since);
 
 $query_sort = $query_array;
 unset($query_sort['sort'], $query_sort['order']);
@@ -243,16 +239,32 @@ $startdate = empty($since) ? 0 : (time() - newbbGetSinceTime($since));
 $start     = Request::getInt('start', 0, 'GET');
 
 $criteria_vars = ['startdate', 'start', 'sort', 'order', 'type', 'status', 'excerpt'];
-$criteria_topic = null;
+
+//foreach ($criteria_vars as $var) {
+//    try {
+//        $value = ${$var};
+//    } catch (\ErrorException $e) {
+//        $value = null;
+//    }
+//
+//    $criteria_topic[$var] = $value;
+//}
+
+$criteria_topic = [];
+
 foreach ($criteria_vars as $var) {
-    $criteria_topic[$var] = @${$var};
+    if (isset(${$var})) {
+        $criteria_topic[$var] = ${$var};
+    } else {
+        $criteria_topic[$var] = ''; // or some other default value
+    }
 }
-/** @var array $criteria_topic */
+
 $criteria_topic['excerpt'] = $GLOBALS['xoopsModuleConfig']['post_excerpt'];
 
 [$allTopics, $sticky] = $forumHandler->getAllTopics($forumObject, $criteria_topic);
 
-$xoopsTpl->assign_by_ref('topics', $allTopics);
+$xoopsTpl->assignByRef('topics', $allTopics);
 $xoopsTpl->assign('sticky', $sticky);
 $xoopsTpl->assign('rating_enable', $GLOBALS['xoopsModuleConfig']['rating_enabled']);
 $xoopsTpl->assign('img_newposts', newbbDisplayImage('topic_new', _MD_NEWBB_NEWPOSTS));
@@ -275,8 +287,8 @@ $query_type = $query_array;
 unset($query_type['type']);
 $page_query_type = implode('&amp;', array_values($query_type));
 unset($query_type);
-///** @var TypeHandler $typeHandler */
-//$typeHandler = Helper::getInstance()->getHandler('Type');
+///** @var Newbb\TypeHandler $typeHandler */
+//$typeHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Type');
 $typeOptions = null;
 $types       = [];
 $types       = $typeHandler->getByForum($forum_id);
@@ -293,7 +305,7 @@ if ($type > 0) {
     require_once __DIR__ . '/include/functions.topic.php';
     $xoopsTpl->assign('forum_topictype', getTopicTitle('', $types[$type]['type_name'], $types[$type]['type_color']));
 }
-$xoopsTpl->assign_by_ref('typeOptions', $typeOptions);
+$xoopsTpl->assignByRef('typeOptions', $typeOptions);
 
 $query_status = $query_array;
 unset($query_status['status']);
@@ -304,29 +316,15 @@ $xoopsTpl->assign('all_link', XOOPS_URL . "/modules/newbb/viewforum.php?{$page_q
 $xoopsTpl->assign('digest_link', XOOPS_URL . "/modules/newbb/viewforum.php?{$page_query_status}&amp;status=digest");
 $xoopsTpl->assign('unreplied_link', XOOPS_URL . "/modules/newbb/viewforum.php?{$page_query_status}&amp;status=unreplied");
 $xoopsTpl->assign('unread_link', XOOPS_URL . "/modules/newbb/viewforum.php?{$page_query_status}&amp;status=unread");
-switch ($status) {
-    case 'digest':
-        $current_status = _MD_NEWBB_DIGEST;
-        break;
-    case 'unreplied':
-        $current_status = _MD_NEWBB_UNREPLIED;
-        break;
-    case 'unread':
-        $current_status = _MD_NEWBB_UNREAD;
-        break;
-    case 'active':
-        $current_status = _MD_NEWBB_TYPE_ADMIN;
-        break;
-    case 'pending':
-        $current_status = _MD_NEWBB_TYPE_PENDING;
-        break;
-    case 'deleted':
-        $current_status = _MD_NEWBB_TYPE_DELETED;
-        break;
-    default:
-        $current_status = '';
-        break;
-}
+$current_status = match ($status) {
+    'digest' => _MD_NEWBB_DIGEST,
+    'unreplied' => _MD_NEWBB_UNREPLIED,
+    'unread' => _MD_NEWBB_UNREAD,
+    'active' => _MD_NEWBB_TYPE_ADMIN,
+    'pending' => _MD_NEWBB_TYPE_PENDING,
+    'deleted' => _MD_NEWBB_TYPE_DELETED,
+    default => '',
+};
 $xoopsTpl->assign('forum_topicstatus', $current_status);
 
 $all_topics = $forumHandler->getTopicCount($forumObject, $startdate, $status);
@@ -356,25 +354,25 @@ if (!empty($GLOBALS['xoopsModuleConfig']['show_jump'])) {
 }
 
 if ($GLOBALS['xoopsModuleConfig']['show_permissiontable']) {
-    //    /** var PermissionHandler $permHandler */
-    //    $permHandler      = Helper::getInstance()->getHandler('Permission');
+    //    /** var Newbb\PermissionHandler $permHandler */
+    //    $permHandler      = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Permission');
     $permission_table = $permHandler->getPermissionTable($forum_id, false, $isAdmin);
-    $xoopsTpl->assign_by_ref('permission_table', $permission_table);
+    $xoopsTpl->assignByRef('permission_table', $permission_table);
     unset($permission_table);
 }
 
 if (1 == $GLOBALS['xoopsModuleConfig']['rss_enable']) {
-    $xoopsTpl->assign('rss_button', "<div style='text-align:right;'><a href='" . XOOPS_URL . '/modules/' . $xoopsModule->dirname() . '/rss.php?f=' . $forum_id . "' title='RSS feed' target='_blank'>" . newbbDisplayImage('rss', 'RSS feed') . '</a></div>');
+    $xoopsTpl->assign('rss_button', "<div align='right'><a href='" . XOOPS_URL . '/modules/' . $xoopsModule->dirname() . '/rss.php?f=' . $forum_id . "' title='RSS feed' target='_blank'>" . newbbDisplayImage('rss', 'RSS feed') . '</a></div>');
 }
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';
 //added missing php closing tag
 ?>
 <script>
     //Added by BigKev73 to force the reloading of this page when the browser back button is used. Otherwise the unread envelope status wont update
     if (!!window.performance && window.performance.navigation.type === 2) {
-        //console.log('Reloading');
+        console.log('Reloading');
         window.location.reload();
     }
 </script>

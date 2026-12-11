@@ -16,13 +16,8 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
-    Forum,
-    ForumHandler,
-    Helper,
-    KarmaHandler,
     UserHandler,
     Post,
-    PostHandler,
     OnlineHandler,
     ModerateHandler
 };
@@ -44,14 +39,11 @@ $status = (Request::getString('status', '', 'GET')
 $mode   = Request::getInt('mode', 0, 'GET');
 $mode   = (!empty($status) && in_array($status, ['active', 'pending', 'deleted'], true)) ? 2 : $mode;
 
-///** @var ForumHandler $forumHandler */
-//$forumHandler = Helper::getInstance()->getHandler('Forum');
-///** @var PostHandler $postHandler */
-//$postHandler = Helper::getInstance()->getHandler('Post');
+///** @var Newbb\ForumHandler $forumHandler */
+//$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
+///** @var Newbb\PostHandler $postHandler */
+//$postHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Post');
 
-/** @var Forum $forumObject */
-$forumObject = null;
-$forums      = null;
 if (empty($forum_id)) {
     $forums       = $forumHandler->getByPermission(0, 'view');
     $accessForums = array_keys($forums);
@@ -80,30 +72,30 @@ $criteria_post->setSort('p.post_id');
 $criteria_post->setOrder($order);
 
 if (!empty($uid)) {
-    $criteria_count->add(new \Criteria('uid', (string)$uid));
-    $criteria_post->add(new \Criteria('p.uid', (string)$uid));
+    $criteria_count->add(new \Criteria('uid', $uid));
+    $criteria_post->add(new \Criteria('p.uid', $uid));
 }
 
 $join = null;
 // START irmtfan solve the status issues and specially status = new issue
 switch ($status) {
     case 'pending':
-        $criteria_count->add(new \Criteria('approved', '0')); // irmtfan add new \Criteria
-        $criteria_post->add(new \Criteria('p.approved', '0')); // irmtfan add new \Criteria
+        $criteria_count->add(new \Criteria('approved', 0)); // irmtfan add new \Criteria
+        $criteria_post->add(new \Criteria('p.approved', 0)); // irmtfan add new \Criteria
         break;
     case 'deleted':
-        $criteria_count->add(new \Criteria('approved', '-1')); // irmtfan add new \Criteria
-        $criteria_post->add(new \Criteria('p.approved', '-1')); // irmtfan add new \Criteria
+        $criteria_count->add(new \Criteria('approved', -1)); // irmtfan add new \Criteria
+        $criteria_post->add(new \Criteria('p.approved', -1)); // irmtfan add new \Criteria
         break;
     case 'new':
-        //$criteria_status_count = new \CriteriaCompo(new \Criteria("post_time", $last_visit, ">"));// irmtfan commented and removed
-        //$criteria_status_post = new \CriteriaCompo(new \Criteria("p.post_time", $last_visit, ">"));// irmtfan commented and removed
-        $criteria_count->add(new \Criteria('approved', '1')); // irmtfan uncomment
-        $criteria_post->add(new \Criteria('p.approved', '1')); // irmtfan uncomment
+        //$criteria_status_count = new \CriteriaCompo(new \Criteria("post_time", (int)($last_visit), ">"));// irmtfan commented and removed
+        //$criteria_status_post = new \CriteriaCompo(new \Criteria("p.post_time", (int)($last_visit), ">"));// irmtfan commented and removed
+        $criteria_count->add(new \Criteria('approved', 1)); // irmtfan uncomment
+        $criteria_post->add(new \Criteria('p.approved', 1)); // irmtfan uncomment
         // following is for 'unread' -- not finished -- irmtfan Now it is finished!
         if (empty($GLOBALS['xoopsModuleConfig']['read_mode'])) {
-            //$criteria_status_count->add(new \Criteria('approved', '1'));// irmtfan commented and removed
-            //$criteria_status_post->add(new \Criteria('p.approved', '1'));// irmtfan commented and removed
+            //$criteria_status_count->add(new \Criteria('approved', 1));// irmtfan commented and removed
+            //$criteria_status_post->add(new \Criteria('p.approved', 1));// irmtfan commented and removed
         } elseif (2 == $GLOBALS['xoopsModuleConfig']['read_mode']) {
             // START irmtfan use read_uid to find the unread posts when the user is logged in
             $read_uid = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
@@ -111,21 +103,21 @@ switch ($status) {
                 $join                 = ' LEFT JOIN ' . $GLOBALS['xoopsDB']->prefix('newbb_reads_topic') . ' AS r ON r.read_item = p.topic_id AND r.uid = ' . $read_uid . ' '; // irmtfan corrected add AS
                 $criteria_status_post = new \CriteriaCompo(); // irmtfan new \Criteria
                 $criteria_status_post->add(new \Criteria('p.post_id', 'r.`post_id`', '>')); // irmtfan corrected - should use $value='r.``' to render in XOOPS/class/criteria.php
-                $criteria_status_post->add(new \Criteria('r.read_id', null, 'IS NULL'), 'OR'); // irmtfan corrected - should use "IS NULL" to render in XOOPS/class/criteria.php
+                $criteria_status_post->add(new \Criteria('r.read_id', null, 'IS NULL')); // irmtfan corrected - should use "IS NULL" to render in XOOPS/class/criteria.php
                 $criteria_post->add($criteria_status_post); // irmtfan add the status criteria to post criteria - move here
                 $criteria_count = $criteria_post; // irmtfan criteria count is equal to criteria post - move here
             }
 
             // END irmtfan use read_uid to find the unread posts when the user is logged in
-            //$criteria_status_post->add(new \Criteria("p.approved", '1')); // irmtfan commented and removed
+            //$criteria_status_post->add(new \Criteria("p.approved", 1)); // irmtfan commented and removed
             //$criteria_status_count =& $criteria_status_post;
         } elseif (1 == $GLOBALS['xoopsModuleConfig']['read_mode']) {
-            $criteria_count->add(new \Criteria('post_time', $last_visit, '>')); // irmtfan add new \Criteria
-            $criteria_post->add(new \Criteria('p.post_time', $last_visit, '>')); // irmtfan add new \Criteria
+            $criteria_count->add(new \Criteria('post_time', (int)$last_visit, '>')); // irmtfan add new \Criteria
+            $criteria_post->add(new \Criteria('p.post_time', (int)$last_visit, '>')); // irmtfan add new \Criteria
             // START irmtfan fix read_mode = 1 bugs - for all users (member and anon)
             $topics         = [];
             $topic_lastread = newbbGetCookie('LT', true);
-            if ((is_countable($topic_lastread) ? count($topic_lastread) : 0) > 0) {
+            if (count($topic_lastread) > 0) {
                 foreach ($topic_lastread as $id => $time) {
                     if ($time > (int)$last_visit) {
                         $topics[] = $id;
@@ -137,20 +129,20 @@ switch ($status) {
                 $criteria_post->add(new \Criteria('p.topic_id', '(' . implode(',', $topics) . ')', 'NOT IN'));
             }
             // END irmtfan fix read_mode = 1 bugs - for all users (member and anon)
-            //$criteria_status_count->add(new \Criteria("approved", '1'));// irmtfan commented and removed
-            //$criteria_status_post->add(new \Criteria("p.approved", '1'));// irmtfan commented and removed
+            //$criteria_status_count->add(new \Criteria("approved", 1));// irmtfan commented and removed
+            //$criteria_status_post->add(new \Criteria("p.approved", 1));// irmtfan commented and removed
         }
         break;
     default:
-        $criteria_count->add(new \Criteria('approved', '1')); // irmtfan add new \Criteria
-        $criteria_post->add(new \Criteria('p.approved', '1')); // irmtfan add new \Criteria
+        $criteria_count->add(new \Criteria('approved', 1)); // irmtfan add new \Criteria
+        $criteria_post->add(new \Criteria('p.approved', 1)); // irmtfan add new \Criteria
         break;
 }
 //$criteria_count->add($criteria_status_count); // irmtfan commented and removed
 //$criteria_post->add($criteria_status_post); // irmtfan commented and removed
 // END irmtfan solve the status issues and specially status = new issue
-///** @var KarmaHandler $karmaHandler */
-//$karmaHandler = Helper::getInstance()->getHandler('Karma');
+///** @var Newbb\KarmaHandler $karmaHandler */
+//$karmaHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Karma');
 $user_karma = $karmaHandler->getUserKarma();
 
 $valid_modes     = ['flat', 'compact'];
@@ -160,29 +152,51 @@ if ('compact' === Request::getString('viewmode', '', 'GET')) {
     newbbSetCookie('V', 'compact', $forumCookie['expire']);
 }
 
-$viewmode = Request::getString('viewmode', (!empty($viewmode_cookie) ? $viewmode_cookie : (@$valid_modes[$GLOBALS['xoopsModuleConfig']['view_mode'] - 1])), 'GET');
+// 'view_mode' is not a registered module config here, so reading it raised
+// "Undefined array key view_mode" and the resulting -1 raised "Undefined array key -1".
+// The @ silenced neither: XoopsLogger records errors regardless of the operator.
+$viewModeIndex   = max(0, (int) ($GLOBALS['xoopsModuleConfig']['view_mode'] ?? 1) - 1);
+$viewModeDefault = $valid_modes[$viewModeIndex] ?? $valid_modes[0];
+
+$viewmode = Request::getString('viewmode', (!empty($viewmode_cookie) ? $viewmode_cookie : $viewModeDefault), 'GET');
 $viewmode = in_array($viewmode, $valid_modes, true) ? $viewmode : $valid_modes[0];
 
 $postCount = $postHandler->getPostCount($criteria_count, $join); // irmtfan add join for read_mode = 2
 $posts     = $postHandler->getPostsByLimit($criteria_post, $post_perpage, $start, $join); // irmtfan add join for read_mode = 2
 
 $poster_array = [];
-if ((is_countable($posts) ? count($posts) : 0) > 0) {
+if (count($posts) > 0) {
     foreach (array_keys($posts) as $id) {
         $poster_array[$posts[$id]->getVar('uid')] = 1;
     }
 }
 
-$xoopsPageTitle                = $xoopsModule->getVar('name') . ' - ' . _MD_NEWBB_VIEWALLPOSTS;
-$xoopsOption['xoops_pagetitle'] = $xoopsPageTitle;
+$xoops_pagetitle                = $xoopsModule->getVar('name') . ' - ' . _MD_NEWBB_VIEWALLPOSTS;
+$xoopsOption['xoops_pagetitle'] = $xoops_pagetitle;
 $xoopsOption['template_main']   = 'newbb_viewpost.tpl';
 
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 require_once __DIR__ . '/include/functions.time.php';
 require_once __DIR__ . '/include/functions.render.php';
+// newbbPosterDefaults() lives here. newbb/header.php happens to pull this in today, but
+// do not depend on that: if it ever stops, every viewpost request fatals on an undefined
+// function. require_once is free when the file is already loaded.
+require_once __DIR__ . '/include/functions.user.php';
 
 //global $xoTheme;
 //$xoTheme->addScript('/Frameworks/textsanitizer/xoops.js');
+
+// This page is also reached without a forum filter (the "all posts by user" listing).
+// The template references forum_name/forum_id/parent_* unconditionally, so assign safe
+// defaults up front; otherwise Smarty hits an unset tpl_var and raises both
+// "Undefined array key" and "Attempt to read property \"value\" on null" per post.
+$xoopsTpl->assign([
+    'forum_name'       => '',
+    'forum_id'         => 0,
+    'forum_moderators' => '',
+    'parent_forum'     => 0,
+    'parent_name'      => '',
+]);
 
 if (!empty($forum_id)) {
     if (!$forumHandler->getPermission($forumObject, 'view')) {
@@ -195,12 +209,12 @@ if (!empty($forum_id)) {
             'name' => $parent_forumObject->getVar('forum_name'),
         ];
         unset($parent_forumObject);
-        $xoopsTpl->assign_by_ref('parentforum', $parentforum);
+        $xoopsTpl->assignByRef('parentforum', $parentforum);
     }
     $xoopsTpl->assign('forum_name', $forumObject->getVar('forum_name'));
     $xoopsTpl->assign('forum_moderators', $forumObject->dispForumModerators());
 
-    $xoopsPageTitle = $forumObject->getVar('forum_name') . ' - ' . _MD_NEWBB_VIEWALLPOSTS . ' [' . $xoopsModule->getVar('name') . ']';
+    $xoops_pagetitle = $forumObject->getVar('forum_name') . ' - ' . _MD_NEWBB_VIEWALLPOSTS . ' [' . $xoopsModule->getVar('name') . ']';
     $xoopsTpl->assign('forum_id', $forumObject->getVar('forum_id'));
     // irmtfan new method
     if (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
@@ -208,7 +222,7 @@ if (!empty($forum_id)) {
             'xoops_module_header',
             '
             <link rel="alternate" type="application/xml+rss" title="' . $xoopsModule->getVar('name') . '-' . $forumObject->getVar('forum_name') . '" href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/rss.php?f=' . $forum_id . '" >
-            ' . @$xoopsTpl->get_template_vars('xoops_module_header')
+            ' . @$xoopsTpl->getTemplateVars('xoops_module_header')
         );
     }
 } elseif (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
@@ -216,12 +230,12 @@ if (!empty($forum_id)) {
         'xoops_module_header',
         '
         <link rel="alternate" type="application/xml+rss" title="' . $xoopsModule->getVar('name') . '" href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/rss.php" >
-    ' . @$xoopsTpl->get_template_vars('xoops_module_header')
+    ' . @$xoopsTpl->getTemplateVars('xoops_module_header')
     );
 }
 // irmtfan remove and move to footer.php
 //$xoopsTpl->assign('xoops_module_header', $xoops_module_header);
-$xoopsTpl->assign('xoops_pagetitle', $xoopsPageTitle);
+$xoopsTpl->assign('xoops_pagetitle', $xoops_pagetitle);
 // irmtfan - remove icon_path and use newbbDisplayImage
 $xoopsTpl->assign('anonym_avatar', newbbDisplayImage('anonym'));
 $userid_array = [];
@@ -239,7 +253,7 @@ if (count($poster_array) > 0) {
 $online = [];
 
 if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
-    if (($user_criteria !== '' && $user_criteria !== '0')) {
+    if (!empty($user_criteria)) {
         //        $onlineHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Online');
         $onlineHandler->init($forum_id);
     }
@@ -249,7 +263,7 @@ $viewtopic_users = [];
 
 if (count($userid_array) > 0) {
     //    require_once $GLOBALS['xoops']->path('modules/' . $xoopsModule->getVar('dirname', 'n') . '/class/user.php');
-    $userHandler         = new UserHandler((bool)$GLOBALS['xoopsModuleConfig']['groupbar_enabled'], (bool)$GLOBALS['xoopsModuleConfig']['wol_enabled']);
+    $userHandler         = new UserHandler($GLOBALS['xoopsModuleConfig']['groupbar_enabled'], $GLOBALS['xoopsModuleConfig']['wol_enabled']);
     $userHandler->users  = $users;
     $userHandler->online = $online;
     $viewtopic_users     = $userHandler->getUsers();
@@ -266,18 +280,22 @@ foreach (array_keys($posts) as $id) {
 
     $posticon = $post->getVar('icon');
     if ($posticon) {
-        $post_image = '<a name="' . $post->getVar('post_id') . '"><img src="' . XOOPS_URL . '/images/subject/' . htmlspecialchars((string)$posticon, ENT_QUOTES | ENT_HTML5) . '" alt="" ></a>';
+        $post_image = '<a name="' . $post->getVar('post_id') . '"><img src="' . XOOPS_URL . '/images/subject/' . htmlspecialchars((string) $posticon, ENT_QUOTES | ENT_HTML5) . '" alt="" ></a>';
     } else {
         $post_image = '<a name="' . $post->getVar('post_id') . '"><img src="' . XOOPS_URL . '/images/icons/no_posticon.gif" alt="" ></a>';
     }
     $poster = [
         'uid'  => 0,
-        'name' => $post->getVar('poster_name') ?: htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5),
-        'link' => $post->getVar('poster_name') ?: htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5),
+        'name' => $post->getVar('poster_name') ?: htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5),
+        'link' => $post->getVar('poster_name') ?: htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5),
     ];
     if ($post->getVar('uid') > 0 && isset($viewtopic_users[$post->getVar('uid')])) {
         $poster = $viewtopic_users[$post->getVar('uid')];
     }
+    // Anonymous/deleted posters only get the stub above, but the templates read
+    // the full key set (regdate, rank.title, ...). Fill in whatever is missing.
+    $poster = array_merge(newbbPosterDefaults(), $poster);
+
     if ($isAdmin || $post->checkIdentity()) {
         $post_text       = $post->getVar('post_text');
         $post_attachment = $post->displayAttachment();
@@ -355,7 +373,7 @@ foreach (array_keys($posts) as $id) {
             'post_attachment' => $post_attachment,
             'post_edit'       => $post->displayPostEdit(),
             'post_no'         => $start + $pn,
-            'post_signature'  => $post->getVar('attachsig') ? @$poster['signature'] : '',
+            'post_signature'  => $post->getVar('attachsig') ? ($poster['signature'] ?? '') : '',
             //                                 'poster_ip'       => ($isAdmin && $GLOBALS['xoopsModuleConfig']['show_ip']) ? long2ip($post->getVar('poster_ip')) : '',
             'poster_ip'       => ($isAdmin && $GLOBALS['xoopsModuleConfig']['show_ip']) ? $post->getVar('poster_ip') : '',
             'thread_action'   => $thread_action,
@@ -390,25 +408,15 @@ if ($postCount > $post_perpage) {
     $xoopsTpl->assign('pagenav', '');
 }
 
-$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)));
+$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)));
 
-switch ($status) {
-    case 'active':
-        $lang_title = _MD_NEWBB_VIEWALLPOSTS . ' [' . _MD_NEWBB_TYPE_ADMIN . ']';
-        break;
-    case 'pending':
-        $lang_title = _MD_NEWBB_VIEWALLPOSTS . ' [' . _MD_NEWBB_TYPE_PENDING . ']';
-        break;
-    case 'deleted':
-        $lang_title = _MD_NEWBB_VIEWALLPOSTS . ' [' . _MD_NEWBB_TYPE_DELETED . ']';
-        break;
-    case 'new':
-        $lang_title = _MD_NEWBB_NEWPOSTS;
-        break;
-    default:
-        $lang_title = _MD_NEWBB_VIEWALLPOSTS;
-        break;
-}
+$lang_title = match ($status) {
+    'active' => _MD_NEWBB_VIEWALLPOSTS . ' [' . _MD_NEWBB_TYPE_ADMIN . ']',
+    'pending' => _MD_NEWBB_VIEWALLPOSTS . ' [' . _MD_NEWBB_TYPE_PENDING . ']',
+    'deleted' => _MD_NEWBB_VIEWALLPOSTS . ' [' . _MD_NEWBB_TYPE_DELETED . ']',
+    'new' => _MD_NEWBB_NEWPOSTS,
+    default => _MD_NEWBB_VIEWALLPOSTS,
+};
 if ($uid > 0) {
     $lang_title .= ' (' . \XoopsUser::getUnameFromId($uid) . ')';
 }
@@ -447,7 +455,7 @@ if ('DESC' === $order) {
 }
 
 //$xoopsTpl->assign('viewmode_compact', ($viewmode=="compact")?1:0);
-$xoopsTpl->assign_by_ref('viewmode_options', $viewmode_options);
+$xoopsTpl->assignByRef('viewmode_options', $viewmode_options);
 $xoopsTpl->assign('menumode', $menumode);
 $xoopsTpl->assign('menumode_other', $menumode_other);
 
@@ -457,4 +465,4 @@ $xoopsTpl->assign('mode', $mode);
 $xoopsTpl->assign('status', $status);
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

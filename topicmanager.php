@@ -64,11 +64,10 @@ if (empty($topic_id)) {
     redirect_header($redirect, 2, _MD_NEWBB_ERRORTOPIC);
 }
 
-//$topicHandler = Helper::getInstance()->getHandler('Topic');
-///** @var ForumHandler $forumHandler */
-//$forumHandler = Helper::getInstance()->getHandler('Forum');
+//$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
+///** @var Newbb\ForumHandler $forumHandler */
+//$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
 
-$topicObject = null;
 if (!$forum) {
     $topicObject = $topicHandler->get((int)$topic_id);
     if (is_object($topicObject)) {
@@ -97,7 +96,6 @@ $action_array = [
     'digest',
     'undigest',
 ];
-$action = null;
 foreach ($action_array as $_action) {
     $action[$_action] = [
         'name'   => $_action,
@@ -116,7 +114,7 @@ $action['digest']['sql']   = 'topic_digest = 1, digest_time = ' . time();
 // Disable cache
 $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 
 if (Request::getString('submit', '', 'POST')) {
     $mode = Request::getString('mode', '', 'POST'); // $_POST['mode'];
@@ -175,11 +173,10 @@ if (Request::getString('submit', '', 'POST')) {
     } elseif ('merge' === $mode) {
         //        $postHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Post');
         //        $rateHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Rate');
-        $newtopic = 0;
 
         foreach ($topic_id as $tid) {
             $topicObject    = $topicHandler->get($tid);
-            $newtopicObject = $topicHandler->get($newtopic); //mb TODO define $newtopic
+            $newtopicObject = $topicHandler->get($newtopic);
 
             /* return false if destination topic is not existing */
             // irmtfan bug fix: the old topic will be deleted if user input a not exist new topic
@@ -189,10 +186,10 @@ if (Request::getString('submit', '', 'POST')) {
             }
             $criteria_topic = new \Criteria('topic_id', $tid);
             $criteria       = new \CriteriaCompo($criteria_topic);
-            $criteria->add(new \Criteria('pid', '0'));
+            $criteria->add(new \Criteria('pid', 0));
             // irmtfan OR change to this for less query?:
             // $postHandler->updateAll("pid", $newtopicObject->getVar("topic_last_post_id"), $criteria, true);
-            $postHandler->updateAll('pid', $topicHandler->getTopPostId($newtopic), $criteria, true); //mb TODO check on $newtopic
+            $postHandler->updateAll('pid', $topicHandler->getTopPostId($newtopic), $criteria, true);
             $postHandler->updateAll('topic_id', $newtopic, $criteria_topic, true);
             // irmtfan update vote data instead of deleting them
             $rateHandler->updateAll('topic_id', $newtopic, $criteria_topic, true);
@@ -220,7 +217,7 @@ if (Request::getString('submit', '', 'POST')) {
             $forumHandler->synchronization($newforum);
             //hardcode remove force to delete old topic from database
             //$topicHandler->delete($topicObject,true); // cannot use this
-            $topicHandler->deleteAll($criteria_topic, true); // $force = true
+            $topicHandler->deleteAll($criteria_topic); // $force = true
             //delete poll if old topic had a poll
             $topicObject->deletePoll($poll_id);
             //sync forum after delete old topic
@@ -261,7 +258,7 @@ if (Request::getString('submit', '', 'POST')) {
 
             //$sql = sprintf('UPDATE "%s" SET forum_id = "%u" WHERE topic_id = "%u"', $GLOBALS['xoopsDB']->prefix('newbb_posts'), $newforum, $topic_id);
             $sql = sprintf('UPDATE %s SET forum_id = %u WHERE topic_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_posts'), $newforum, $topic_id);
-            if (!$r = $GLOBALS['xoopsDB']->query($sql)) {
+            if (!$r = $GLOBALS['xoopsDB']->exec($sql)) {
                 return false;
             }
             $forumHandler->synchronization($forum);
@@ -298,7 +295,7 @@ if (Request::getString('submit', '', 'POST')) {
 
         if (!empty($action[$mode]['sql'])) {
             $sql = sprintf('UPDATE `%s` SET ' . $action[$mode]['sql'] . ' WHERE topic_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_topics'), $topic_id);
-            if (!$r = $GLOBALS['xoopsDB']->query($sql)) {
+            if (!$r = $GLOBALS['xoopsDB']->exec($sql)) {
                 redirect_header(XOOPS_URL . "/modules/newbb/viewtopic.php?forum=$forum&amp;topic_id=$topic_id&amp;order=$order&amp;viewmode=$viewmode", 2, _MD_NEWBB_ERROR_BACK . '<br>sql: ' . $sql);
             }
         } else {
@@ -333,18 +330,17 @@ if (Request::getString('submit', '', 'POST')) {
 } else {  // No submit
     $mode = Request::getString('mode', '', 'GET'); //$_GET['mode'];
     echo "<form action='" . Request::getString('SCRIPT_NAME', '', 'SERVER') . "' method='post'>";
-    echo "<table style='border: 0; padding: 1px; border-collapse: collapse; border-spacing: 0; width: 100%; text-align:center;'>";
+    echo "<table border='0' cellpadding='1' cellspacing='0' align='center' width='95%'>";
     echo "<tr><td class='bg2'>";
-    echo "<table style='border: 0; padding: 1px; border-collapse: separate; border-spacing: 1px; width: 100%;'>";
-    echo "<tr class='bg3' style='text-align:left;'>";
-    echo "<td colspan='2' style='text-align:center;'>" . $action[$mode]['desc'] . '</td></tr>';
+    echo "<table border='0' cellpadding='1' cellspacing='1' width='100%'>";
+    echo "<tr class='bg3' align='left'>";
+    echo "<td colspan='2' align='center'>" . $action[$mode]['desc'] . '</td></tr>';
 
     if ('move' === $mode) {
         echo '<tr><td class="bg3">' . _MD_NEWBB_MOVETOPICTO . '</td><td class="bg1">';
         $box = '<select name="newforum" size="1">';
 
         //        $categoryHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
-        /** @var array $categories */
         $categories = $categoryHandler->getByPermission('access');
         $forums     = $forumHandler->getForumsByCategory(array_keys($categories), 'post', false);
 
@@ -374,7 +370,7 @@ if (Request::getString('submit', '', 'POST')) {
         echo _MD_NEWBB_TOPIC . "&nbsp;ID-$topic_id -> ID: <input name='newtopic' value='' >";
         echo '</td></tr>';
     }
-    echo '<tr class="bg3"><td colspan="2" style="text-align:center;">';
+    echo '<tr class="bg3"><td colspan="2" align="center">';
     echo "<input type='hidden' name='mode' value='" . $action[$mode]['name'] . "' >";
     echo "<input type='hidden' name='topic_id' value='" . $topic_id . "' >";
     echo "<input type='hidden' name='forum' value='" . $forum . "' >";
@@ -383,4 +379,4 @@ if (Request::getString('submit', '', 'POST')) {
 }
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

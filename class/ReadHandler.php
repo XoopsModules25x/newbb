@@ -33,10 +33,6 @@ namespace XoopsModules\Newbb;
 class ReadHandler extends \XoopsPersistableObjectHandler
 {
     /**
-     * @var \XoopsMySQLDatabase $db
-     */
-    public $db;
-    /**
      * Object type.
      * <ul>
      *  <li>forum</li>
@@ -45,7 +41,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
      *
      * @var string
      */
-    public string $type;
+    public $type;
     /**
      * seconds records will persist.
      * assigned from $GLOBALS['xoopsModuleConfig']["read_expire"]
@@ -72,10 +68,10 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     public $mode;
 
     /**
-     * @param null|\XoopsMySQLDatabase $db
-     * @param string                   $type
+     * @param \XoopsDatabase     $db
+     * @param                    $type
      */
-    public function __construct(\XoopsMySQLDatabase $db, $type)
+    public function __construct(?\XoopsDatabase $db, $type)
     {
         $type = ('forum' === $type) ? 'forum' : 'topic';
         parent::__construct($db, 'newbb_reads_' . $type, Read::class . $type, 'read_id', 'post_id');
@@ -92,7 +88,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
      * Delete all expired and duplicated records
      */
     // START irmtfan rephrase function to 1- add clearDuplicate and 2- dont clean when read_expire = 0
-    public function clearGarbage(): bool
+    public function clearGarbage()
     {
         // irmtfan clear duplicaed rows
         if (!$result = $this->clearDuplicate()) {
@@ -100,7 +96,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         }
 
         $sql = 'DELETE bb FROM ' . $this->table . ' AS bb' . ' LEFT JOIN ' . $this->table . ' AS aa ON bb.read_item = aa.read_item ' . ' WHERE aa.post_id > bb.post_id';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }
@@ -111,7 +107,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         // irmtfan move here and rephrase
         $expire = \time() - (int)$this->lifetime;
         $sql    = 'DELETE FROM ' . $this->table . ' WHERE read_time < ' . $expire;
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }
@@ -119,16 +115,17 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         return true;
     }
 
-    // END irmtfan rephrase function to 1- add clearDuplicate and 2- don't clean when read_expire = 0
+    // END irmtfan rephrase function to 1- add clearDuplicate and 2- dont clean when read_expire = 0
+
     /**
-     * @param int      $read_item
-     * @param int|null $uid
-     * @return bool|int
+     * @param                  $read_item
+     * @param null             $uid
+     * @return bool|mixed|null
      */
-    public function getRead(int $read_item, int $uid = null)
+    public function getRead($read_item, $uid = null)
     {
         if (empty($this->mode)) {
-            return false;
+            return null;
         }
         if (1 == $this->mode) {
             return $this->getReadCookie($read_item);
@@ -138,10 +135,10 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param int $item_id
+     * @param $item_id
      * @return mixed
      */
-    public function getReadCookie(int $item_id)
+    public function getReadCookie($item_id)
     {
         $cookie_name = ('forum' === $this->type) ? 'LF' : 'LT';
         $cookie_var  = $item_id;
@@ -152,11 +149,11 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param int $read_item
-     * @param int|null $uid
-     * @return bool|int|null
+     * @param $read_item
+     * @param $uid
+     * @return bool|null
      */
-    public function getReadDb(int $read_item, ?int $uid =  null)
+    public function getReadDb($read_item, $uid)
     {
         if (empty($uid)) {
             if (\is_object($GLOBALS['xoopsUser'])) {
@@ -166,24 +163,21 @@ class ReadHandler extends \XoopsPersistableObjectHandler
             }
         }
         $sql = 'SELECT post_id ' . ' FROM ' . $this->table . ' WHERE read_item = ' . (int)$read_item . '     AND uid = ' . (int)$uid;
-        $result = $this->db->queryF($sql, 1);
-        if (!$this->db->isResultSet($result)) {
-            //                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-            return false;
+        $result = Utility::queryFAndCheck($this->db, $sql, 1);
+        if (!$result) {
+            return null;
         }
-
-        [$post_id] = $this->db->fetchRow($result);
-
-        return (int)$post_id;
+        [$post_id] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
+        return $post_id;
     }
 
     /**
-     * @param int      $read_item
-     * @param int      $post_id
-     * @param int|null $uid
+     * @param                  $read_item
+     * @param                  $post_id
+     * @param null             $uid
      * @return bool|mixed|void
      */
-    public function setRead(int $read_item, int $post_id, int $uid = null)
+    public function setRead($read_item, $post_id, $uid = null)
     {
         if (empty($this->mode)) {
             return true;
@@ -197,10 +191,10 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param int $read_item
-     * @param int $post_id
+     * @param $read_item
+     * @param $post_id
      */
-    public function setReadCookie(int $read_item, int $post_id): void
+    public function setReadCookie($read_item, $post_id): void
     {
         $cookie_name          = ('forum' === $this->type) ? 'LF' : 'LT';
         $lastview             = \newbbGetCookie($cookie_name, true);
@@ -209,12 +203,12 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param int      $read_item
-     * @param int|null $post_id
-     * @param int|null $uid
+     * @param $read_item
+     * @param $post_id
+     * @param $uid
      * @return bool|mixed
      */
-    public function setReadDb(int $read_item, int $post_id, ?int $uid = null)
+    public function setReadDb($read_item, $post_id, $uid)
     {
         if (empty($uid)) {
             if (\is_object($GLOBALS['xoopsUser'])) {
@@ -225,7 +219,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         }
 
         $sql = 'UPDATE ' . $this->table . ' SET post_id = ' . (int)$post_id . ',' . '     read_time =' . \time() . ' WHERE read_item = ' . (int)$read_item . '     AND uid = ' . (int)$uid;
-        if ($this->db->queryF($sql) && $this->db->getAffectedRows()) {
+        if ($this->db->exec($sql) && $this->db->getAffectedRows()) {
             return true;
         }
         $object = $this->create();
@@ -238,11 +232,11 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param array       $items
-     * @param string|null $uid
+     * @param             $items
+     * @param null        $uid
      * @return array|null
      */
-    public function isReadItems(array $items, string $uid = null): ?array
+    public function isReadItems($items, $uid = null)
     {
         $ret = null;
         if (empty($this->mode)) {
@@ -259,10 +253,10 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param array $items
+     * @param $items
      * @return array
      */
-    public function isReadItemsCookie(array $items): array
+    public function isReadItemsCookie($items)
     {
         $cookie_name = ('forum' === $this->type) ? 'LF' : 'LT';
         $cookie_vars = \newbbGetCookie($cookie_name, true);
@@ -276,11 +270,11 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param array       $items
-     * @param string|null $uid
+     * @param $items
+     * @param $uid
      * @return array
      */
-    public function isReadItemsDb(array $items, ?string $uid = null): array
+    public function isReadItemsDb($items, $uid)
     {
         $ret = [];
         if (empty($items)) {
@@ -305,7 +299,10 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         }
         unset($itemsObject);
 
+        //ray($items_list);
+
         foreach ($items as $key => $last_update) {
+          //  ray($key, $last_update);
             $ret[$key] = (@$items_list[$key] >= $last_update);
         }
 
@@ -317,7 +314,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
     /**
      * @return bool
      */
-    public function clearDuplicate(): bool
+    public function clearDuplicate()
     {
         /**
          * This is needed for the following query GROUP BY clauses to work in MySQL 5.7.
@@ -326,44 +323,44 @@ class ReadHandler extends \XoopsPersistableObjectHandler
          * @todo The schema itself should preclude the duplicates
          */
         $sql = "SET sql_mode=(SELECT REPLACE(@@sql_mode, 'ONLY_FULL_GROUP_BY', ''))";
-        $this->db->queryF($sql);
+        $this->db->exec($sql);
 
         $sql = 'CREATE TABLE ' . $this->table . '_duplicate LIKE ' . $this->table . '; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;
         }
         $sql = 'INSERT ' . $this->table . '_duplicate SELECT * FROM ' . $this->table . ' GROUP BY read_item, uid; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;
         }
         $sql = 'RENAME TABLE ' . $this->table . ' TO ' . $this->table . '_with_duplicate; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;
         }
         $sql = 'RENAME TABLE ' . $this->table . '_duplicate TO ' . $this->table . '; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;
         }
         $sql    = 'SHOW INDEX FROM ' . $this->table . " WHERE KEY_NAME = 'read_item_uid'";
-        $result = $this->db->queryF($sql);
+        $result = $this->db->query($sql);
         if (empty($result)) {
             $sql .= 'ALTER TABLE ' . $this->table . ' ADD INDEX read_item_uid ( read_item, uid ); ';
-            if (!$result = $this->db->queryF($sql)) {
+            if (!$result = $this->db->query($sql)) {
                 \xoops_error($this->db->error() . '<br>' . $sql);
 
                 return false;
             }
         }
         $sql = 'DROP TABLE ' . $this->table . '_with_duplicate; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;

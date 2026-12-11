@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB, XOOPS forum module
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -25,7 +25,6 @@ class Uploader extends \XoopsMediaUploader
      * @param mixed $maxWidth
      * @param mixed $maxHeight
      */
-    private string $ext;
 
     /**
      * Constructor
@@ -56,7 +55,6 @@ class Uploader extends \XoopsMediaUploader
                 $_allowedMimeTypes[] = $type;
             }
         }
-        parent::__construct($uploadDir, $_allowedMimeTypes, $maxFileSize, $maxWidth, $maxHeight);
     }
 
     /**
@@ -75,7 +73,7 @@ class Uploader extends \XoopsMediaUploader
      *
      * @param string $value
      */
-    public function setImageSizeCheck(string $value): void
+    public function setImageSizeCheck($value): void
     {
     }
 
@@ -85,7 +83,7 @@ class Uploader extends \XoopsMediaUploader
      *
      * @param string $value
      */
-    public function setFileSizeCheck(string $value): void
+    public function setFileSizeCheck($value): void
     {
     }
 
@@ -94,7 +92,7 @@ class Uploader extends \XoopsMediaUploader
      *
      * @return string
      */
-    public function getExt(): string
+    public function getExt()
     {
         $this->ext = \mb_strtolower(\ltrim(mb_strrchr((string) $this->getMediaName(), '.'), '.'));
 

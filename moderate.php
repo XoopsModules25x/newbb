@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -15,8 +15,7 @@ use XoopsModules\Newbb\{
     Helper,
     ForumHandler,
     Post,
-    PostHandler,
-    ModerateHandler
+    PostHandler
 };
 
 /** @var Helper $helper */
@@ -27,7 +26,7 @@ require_once __DIR__ . '/header.php';
 
 global $xoTheme, $xoopsTpl;
 $GLOBALS['xoopsOption']['template_main'] = 'newbb_moderate.tpl';
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 
 $forum_userid = Request::getInt('uid', 0);
 $forum_id     = Request::getInt('forum', 0);
@@ -36,15 +35,15 @@ if (!$isAdmin) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
 }
 $is_administrator = $GLOBALS['xoopsUserIsAdmin'];
-///** @var ModerateHandler $moderateHandler */
-//$moderateHandler = Helper::getInstance()->getHandler('Moderate');
+///** @var Newbb\ModerateHandler $moderateHandler */
+//$moderateHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Moderate');
 
 if (Request::hasVar('submit', 'POST') && Request::getInt('expire', 0, 'POST')) {
     $ipWithMask = '';
     if (0 == $forum_userid) {
         $ipWithMask = Request::getString('ip', null, 'POST');
         $mask       = '';
-        $ipParts    = explode('/', (string) $ipWithMask);
+        $ipParts    = explode('/', $ipWithMask);
         $ip         = new IPAddress($ipParts[0]);
         if (false !== $ip->asReadable()) {
             $ipWithMask = $ip->asReadable();
@@ -116,8 +115,6 @@ if ($forum_id) {
 }
 $xoopsTpl->assign('moderate_url', $url);
 
-$columnHeaders = null;
-$row = null;
 if (!empty($moderate_count)) {
     $_users = [];
     foreach (array_keys($moderateObjects) as $id) {
@@ -209,4 +206,4 @@ $forum_form->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
 $forum_form->assign($xoopsTpl);
 
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

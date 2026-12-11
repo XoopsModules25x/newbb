@@ -14,7 +14,7 @@ namespace XoopsModules\Newbb\Common;
 /**
  * Breadcrumb Class
  *
- * @copyright   XOOPS Project (https://xoops.org)
+ * @copyright   2000-2026 XOOPS Project (https://xoops.org)
  * @license     GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author      lucio <lucio.rota@gmail.com>
  *
@@ -31,11 +31,10 @@ namespace XoopsModules\Newbb\Common;
  */
 class Breadcrumb
 {
-    /** @var string
-     * @readonly */
-    private string $dirname;
+    /** @var string */
+    private $dirname;
     /** @var array */
-    private array $bread = [];
+    private $bread = [];
 
     public function __construct()
     {
@@ -48,7 +47,7 @@ class Breadcrumb
      * @param string $title
      * @param string $link
      */
-    public function addLink(string $title = '', string $link = ''): void
+    public function addLink($title = '', $link = ''): void
     {
         $this->bread[] = [
             'link'  => $link,

@@ -17,15 +17,16 @@
 use Xmf\Request;
 use XoopsModules\Newbb\{
     Helper,
-    Forum,
     ForumHandler,
     Post,
     PostHandler,
-    TopicHandler,
-    KarmaHandler
+    TopicHandler
 };
 /** @var Post $post_contextObject */
-
+/** @var PostHandler $post_contextObject */
+/** @var ForumHandler $forumHandler */
+/** @var TopicHandler $topicHandler */
+/** @var PostHandler $postHandler */
 require_once __DIR__ . '/header.php';
 
 $forum    = Request::getInt('forum', 0, 'GET');
@@ -39,11 +40,8 @@ if (!$topic_id && !$post_id) {
     redirect_header($redirect, 2, _MD_NEWBB_ERRORTOPIC);
 }
 
-/** @var ForumHandler $forumHandler */
 $forumHandler = Helper::getInstance()->getHandler('Forum');
-/** @var TopicHandler $topicHandler */
 $topicHandler = Helper::getInstance()->getHandler('Topic');
-/** @var PostHandler $postHandler */
 $postHandler  = Helper::getInstance()->getHandler('Post');
 
 if (!$pid = $post_id) {
@@ -57,7 +55,6 @@ $postObject->setVar('pid', $pid);
 $postObject->setVar('topic_id', $topic_id);
 $postObject->setVar('forum_id', $forum);
 
-/** @var Forum $forumObject */
 $forumObject = $forumHandler->get($forum);
 if (!$forumHandler->getPermission($forumObject)) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
@@ -93,11 +90,11 @@ $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
 // irmtfan remove and move to footer.php
 //$xoopsOption['xoops_module_header']= $xoops_module_header;
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 //$xoopsTpl->assign('xoops_module_header', $xoops_module_header);
 
 /*
-$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)));
+$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars($GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)));
 
 $categoryHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
 $categoryObject = $categoryHandler->get($forumObject->getVar("cat_id"), array("cat_title"));
@@ -124,7 +121,7 @@ if ($postParentObject->getVar('uid')) {
     $r_name = newbbGetUnameFromId($postParentObject->getVar('uid'), $GLOBALS['xoopsModuleConfig']['show_realname']);
 } else {
     $poster_name = $postParentObject->getVar('poster_name');
-    $r_name      = empty($poster_name) ? htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
+    $r_name      = empty($poster_name) ? htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
 }
 
 $r_subject = $postParentObject->getVar('subject', 'E');
@@ -166,17 +163,14 @@ $require_reply = 0;
 
 require_once __DIR__ . '/include/form.post.php';
 
-///** @var KarmaHandler $karmaHandler */
-//$karmaHandler = Helper::getInstance()->getHandler('Karma');
+///** @var Newbb\KarmaHandler $karmaHandler */
+//$karmaHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Karma');
 $user_karma = $karmaHandler->getUserKarma();
 
 $posts_context = [];
 //$posts_contextObject = $postHandler->getByLimit($topic_id, 5); //mb
-
-/** @var array $posts_contextObjects */
-$posts_contextObjects = $postHandler->getByLimit(5, 0, null, null, true, $topic_id, 1);
-/** @var Post $post_contextObject */
-foreach ($posts_contextObjects as $post_contextObject) {
+$posts_contextObject = $postHandler->getByLimit(5, 0, null, null, true, $topic_id, 1);
+foreach ($posts_contextObject as $post_contextObject) {
     // Sorry, in order to save queries, we have to hide the non-open post_text even if you have replied or have adequate karma, even an admin.
     if ($GLOBALS['xoopsModuleConfig']['enable_karma'] && $post_contextObject->getVar('post_karma') > 0) {
         $p_message = sprintf(_MD_NEWBB_KARMA_REQUIREMENT, '***', $post_contextObject->getVar('post_karma')) . '</div>';
@@ -190,7 +184,7 @@ foreach ($posts_contextObjects as $post_contextObject) {
         $p_name = newbbGetUnameFromId($post_contextObject->getVar('uid'), $GLOBALS['xoopsModuleConfig']['show_realname']);
     } else {
         $poster_name = $post_contextObject->getVar('poster_name');
-        $p_name      = empty($poster_name) ? htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
+        $p_name      = empty($poster_name) ? htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
     }
     $p_date    = formatTimestamp($post_contextObject->getVar('post_time'));
     $p_subject = $post_contextObject->getVar('subject');
@@ -201,7 +195,7 @@ foreach ($posts_contextObjects as $post_contextObject) {
         'content' => $p_message,
     ];
 }
-$xoopsTpl->assign_by_ref('posts_context', $posts_context);
+$xoopsTpl->assignByRef('posts_context', $posts_context);
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

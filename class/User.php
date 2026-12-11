@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -13,14 +13,11 @@ namespace XoopsModules\Newbb;
 \defined('NEWBB_FUNCTIONS_INI') || require $GLOBALS['xoops']->path('modules/newbb/include/functions.ini.php');
 
 /**
- * @param int $RPG
- * @param int $RPGDIFF
- *
- * @return (float|string)[]
- *
- * @psalm-return array{level: float, exp: float, exp_width: string, hp: float, hp_max: float, hp_width: string, mp: float, mp_max: float, mp_width: string}
+ * @param $RPG
+ * @param $RPGDIFF
+ * @return array
  */
-function newbb_calculateLevel(int $RPG, int $RPGDIFF): array
+function newbb_calculateLevel($RPG, $RPGDIFF)
 {
     //$RPG = $user->getVar('posts');
     //$RPGDIFF = $user->getVar('user_regdate');
@@ -97,18 +94,16 @@ function newbb_calculateLevel(int $RPG, int $RPGDIFF): array
  */
 class User
 {
-    public \XoopsUser $user;
+    public $user;
 
     public function __construct()
     {
     }
 
     /**
-     * @return (mixed|string)[][]
-     *
-     * @psalm-return array{profile?: array{link: string, name: mixed}, pm?: array{link: string, name: mixed}, email?: array{link: string, name: mixed}, url?: array{link: string, name: mixed}, icq?: array{link: string, name: mixed}, aim?: array{link: string, name: mixed}, yim?: array{link: string, name: mixed}, msnm?: array{link: string, name: mixed}}
+     * @return array
      */
-    public function getUserbar(): array
+    public function getUserbar()
     {
         global $isAdmin;
 
@@ -120,7 +115,7 @@ class User
         $user               = $this->user;
         $userbar['profile'] = [
             'link' => XOOPS_URL . '/userinfo.php?uid=' . $user->getVar('uid'),
-            'name' => _PROFILE,
+            'name' => \_PROFILE,
         ];
 
         if (\is_object($GLOBALS['xoopsUser'])) {
@@ -177,7 +172,7 @@ class User
     /**
      * @return string
      */
-    public function getLevel(): string
+    public function getLevel()
     {
         global $forumUrl;
 
@@ -216,20 +211,16 @@ class User
 
     /**
      * @param \XoopsUser $user
-     *
-     * @return (array|mixed|string)[]
-     *
-     * @psalm-return array{uid?: mixed, name: mixed|string, link: mixed|string, avatar?: mixed, rank?: array{image?: mixed, title?: mixed}, groups?: list<mixed>, from?: mixed, regdate?: string, last_login?: string, posts?: mixed, level?: string, userbar?: array, signature?: mixed}
+     * @return array
      */
-    public function getInfo(\XoopsUser $user): array
+    public function getInfo($user)
     {
-        $userinfo = [];
         global $myts;
         static $name_anonymous;
 
         if (!\is_object($user) || !$user->isActive()) {
             if (null === $name_anonymous) {
-                $name_anonymous = \htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
+                $name_anonymous = \htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
             }
 
             return ['name' => $name_anonymous, 'link' => $name_anonymous];
@@ -257,7 +248,7 @@ class User
         //checks for user's groups
         $userinfo['groups'] = [];
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $usergroups    = $memberHandler->getGroupsByUser($userinfo['uid'], true);
         foreach ($usergroups as $group) {
             $userinfo['groups'][] = $group->getVar('name');

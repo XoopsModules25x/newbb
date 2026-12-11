@@ -18,13 +18,12 @@ use XoopsModules\Newbb\{
 /** @var Utility $utility */
 
 /**
- *  Prepares system prior to attempting to uninstall module
- *
+ * Prepares system prior to attempting to uninstall module
  * @param \XoopsModule $module {@link XoopsModule}
  *
- * @return true true if ready to uninstall, false if not
+ * @return bool true if ready to uninstall, false if not
  */
-function xoops_module_pre_uninstall_newbb(\XoopsModule $module): bool
+function xoops_module_pre_uninstall_newbb(\XoopsModule $module)
 {
     // Do some synchronization
     return true;
@@ -36,7 +35,7 @@ function xoops_module_pre_uninstall_newbb(\XoopsModule $module): bool
  *
  * @return bool true if uninstallation successful, false if not
  */
-function xoops_module_uninstall_newbb(\XoopsModule $module): bool
+function xoops_module_uninstall_newbb(\XoopsModule $module)
 {
     //    return true;
 
@@ -66,7 +65,7 @@ function xoops_module_uninstall_newbb(\XoopsModule $module): bool
     // Remove xsitemap.xml from XOOPS root folder if it exists
     //------------------------------------------------------------------
     $xmlfile = $GLOBALS['xoops']->path('xsitemap.xml');
-    if (is_file($xmlfile)) {
+    if (\is_file($xmlfile)) {
         if (false === ($delOk = unlink($xmlfile))) {
             $module->setErrors(sprintf(_AM_XXXXX_ERROR_BAD_REMOVE, $xmlfile));
         }

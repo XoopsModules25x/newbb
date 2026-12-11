@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -27,13 +27,13 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
     define('NEWBB_FUNCTIONS_FORUM', 1);
 
     /**
-     * @param array|int|null $value             selected forum id
+     * @param null|array $value             selected forum id
      * @param string     $permission        permission (access, all, etc.)
      * @param bool       $categoryDelimiter show delimiter between categories
      * @param bool       $see
      * @return string
      */
-    function newbbForumSelectBox($value = null, string $permission = 'access', bool $categoryDelimiter = true, bool $see = false): string
+    function newbbForumSelectBox($value = null, $permission = 'access', $categoryDelimiter = true, $see = false)
     {
         global $xoopsUser;
         $categoryHandler = Helper::getInstance()->getHandler('Category');
@@ -91,15 +91,26 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
      * @param int $forum_id
      * @return string
      */
-    function newbbMakeJumpbox(int $forum_id = 0): string
+//    function newbbMakeJumpbox($forum_id = 0)
+//    {
+//        $box = '<form name="forum_jumpbox" method="get" action="' . XOOPS_URL . '/modules/newbb/viewforum.php" onsubmit="javascript: if (document.forum_jumpbox.forum.value &lt; 1) {return false;}">';
+//        $box .= '<select class="select" name="forum" onchange="if (this.options[this.selectedIndex].value >0) { document.forms.forum_jumpbox.submit();}">';
+//        $box .= '<option value=0>-- ' . _MD_NEWBB_SELFORUM . ' --</option>';
+//        $box .= newbbForumSelectBox($forum_id);
+//        $box .= "</select> <input type='submit' class='button' value='" . _GO . "' ></form>";
+//        //        unset($forums, $categories);
+//
+//        return $box;
+//    }
+
+
+    function newbbMakeJumpbox($forum_id = 0)
     {
-        $box = '<form name="forum_jumpbox" method="get" action="' . XOOPS_URL . '/modules/newbb/viewforum.php" onsubmit="javascript: if (document.forum_jumpbox.forum.value &lt; 1) {return false;}">';
-        $box .= '<select class="select" name="forum" onchange="if (this.options[this.selectedIndex].value >0) { document.forms.forum_jumpbox.submit();}">';
+        $box = '<form name="forum_jumpbox" method="get" action="' . XOOPS_URL . '/modules/newbb/viewforum.php" onsubmit="javascript: if (document.forum_jumpbox.forum.value < 1) {return false;}" class="d-flex gap-2 align-items-center">';
+        $box .= '<select class="select form-control w-auto" name="forum" onchange="if (this.options[this.selectedIndex].value >0) { document.forms.forum_jumpbox.submit();}">';
         $box .= '<option value=0>-- ' . _MD_NEWBB_SELFORUM . ' --</option>';
         $box .= newbbForumSelectBox($forum_id);
-        $box .= "</select> <input type='submit' class='button' value='" . _GO . "' ></form>";
-        //        unset($forums, $categories);
-
+        $box .= "</select> <input type='submit' class='button btn btn-primary' value='" . _GO . "' ></form>";
         return $box;
     }
 
@@ -115,7 +126,7 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
      * @param bool $refresh
      * @return array
      */
-    function newbbGetSubForum(int $pid = 0, bool $refresh = false): array
+    function newbbGetSubForum($pid = 0, $refresh = false)
     {
         static $list;
         if (null === $list) {
@@ -126,7 +137,7 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
         if (!is_array($list) || $refresh) {
             $list = newbbCreateSubForumList();
         }
-        if (0 === $pid) {
+        if (0 == $pid) {
             return $list;
         }
 
@@ -134,11 +145,9 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
     }
 
     /**
-     * @return array[]
-     *
-     * @psalm-return array<non-empty-list<empty>>
+     * @return array
      */
-    function newbbCreateSubForumList(): array
+    function newbbCreateSubForumList()
     {
         $forumHandler = Helper::getInstance()->getHandler('Forum');
         $criteria     = new \CriteriaCompo(null, 1);
@@ -167,7 +176,7 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
      * @param bool $refresh
      * @return array|mixed|null
      */
-    function newbbGetParentForum(int $forum_id = 0, bool $refresh = false)
+    function newbbGetParentForum($forum_id = 0, $refresh = false)
     {
         static $list = null;
 
@@ -178,19 +187,17 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
         if (!is_array($list) || $refresh) {
             $list = newbbCreateParentForumList();
         }
-        if (0 === $forum_id) {
+        if (0 == $forum_id) {
             return $list;
         }
-
-        return @$list[$forum_id];
+        $ret = $list[$forum_id] ?? null;
+        return $ret;
     }
 
     /**
-     * @return array[]
-     *
-     * @psalm-return array<array>
+     * @return array
      */
-    function newbbCreateParentForumList(): array
+    function newbbCreateParentForumList()
     {
         $forumHandler = Helper::getInstance()->getHandler('Forum');
         $criteria     = new \Criteria('forum_id');

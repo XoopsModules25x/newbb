@@ -18,12 +18,11 @@ if (!defined('NEWBB_FUNCTIONS_IMAGE')) {
     define('NEWBB_FUNCTIONS_IMAGE', true);
 
     /**
-     * @param string $source
+     * @param $source
      * @return string
      */
-    function newbbAttachmentImage(string $source): string
+    function newbbAttachmentImage($source)
     {
-        $pseudo_size = null;
         $img_path   = $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments']);
         $img_url    = XOOPS_URL . '/' . $GLOBALS['xoopsModuleConfig']['dir_attachments'];
         $thumb_path = $img_path . '/thumbs';
@@ -79,7 +78,7 @@ if (!defined('NEWBB_FUNCTIONS_IMAGE')) {
             $attachmentImage .= '<img src="' . $image_url . '" ' . $pseudo_size . ' alt="' . $source . ' ' . $img_info . '" style="max-width: 100%; height: auto;">';
             $attachmentImage .= '</a>';
         } elseif (file_exists($image)) {
-            $attachmentImage = '<img src="' . $image_url . '" alt="' . $source . ' ' . $img_info . '" style="width:' . $imginfo[0] . '" height="' . $imginfo[1] . '" style="max-width: 100%; height: auto;">';
+            $attachmentImage = '<img src="' . $image_url . '" alt="' . $source . ' ' . $img_info . '" width="' . $imginfo[0] . '" height="' . $imginfo[1] . '" style="max-width: 100%; height: auto;">';
         } else {
             $attachmentImage = '';
         }
@@ -88,11 +87,11 @@ if (!defined('NEWBB_FUNCTIONS_IMAGE')) {
     }
 
     /**
-     * @param string $source
-     * @param int $thumb_width
+     * @param $source
+     * @param $thumb_width
      * @return bool
      */
-    function newbbCreateThumbnail(string $source, int $thumb_width): bool
+    function newbbCreateThumbnail($source, $thumb_width)
     {
         $cmd        = '';
         $img_path   = $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments']);
@@ -111,7 +110,7 @@ if (!defined('NEWBB_FUNCTIONS_IMAGE')) {
 
         $imginfo = @getimagesize($src_file);
 
-        if (empty($imginfo)) {
+        if (null === $imginfo) {
             return false;
         }
         if ($imginfo[0] < $thumb_width) {
@@ -124,14 +123,14 @@ if (!defined('NEWBB_FUNCTIONS_IMAGE')) {
         if (1 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
             if (preg_match('#[A-Z]:|\\\\#Ai', __FILE__)) {
                 $cur_dir     = __DIR__;
-                $src_file_im = '"' . $cur_dir . '\\' . str_replace('/', '\\', $src_file) . '"';
-                $new_file_im = '"' . $cur_dir . '\\' . str_replace('/', '\\', $new_file) . '"';
+                $src_file_im = '"' . $cur_dir . '\\' . \str_replace('/', '\\', $src_file) . '"';
+                $new_file_im = '"' . $cur_dir . '\\' . \str_replace('/', '\\', $new_file) . '"';
             } else {
                 $src_file_im = @escapeshellarg($src_file);
                 $new_file_im = @escapeshellarg($new_file);
             }
             $path           = empty($GLOBALS['xoopsModuleConfig']['path_magick']) ? '' : $GLOBALS['xoopsModuleConfig']['path_magick'] . '/';
-            $magick_command = $path . 'convert -auto-orient -quality 85 -antialias -sample ' . $newWidth . 'x' . $newHeight . ' ' . $src_file_im . ' +profile "*" ' . str_replace('\\', '/', $new_file_im) . '';
+            $magick_command = $path . 'convert -auto-orient -quality 85 -antialias -sample ' . $newWidth . 'x' . $newHeight . ' ' . $src_file_im . ' +profile "*" ' . \str_replace('\\', '/', $new_file_im);
 
             @passthru($magick_command);
             if (file_exists($new_file)) {
@@ -141,11 +140,11 @@ if (!defined('NEWBB_FUNCTIONS_IMAGE')) {
 
         if (2 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
             $path = empty($GLOBALS['xoopsModuleConfig']['path_netpbm']) ? '' : $GLOBALS['xoopsModuleConfig']['path_netpbm'] . '/';
-            if (preg_match('/\.png$/', $source)) {
+            if (preg_match('/\.png$/', (string) $source)) {
                 $cmd = $path . "pngtopnm $src_file | " . $path . "pnmscale -xysize $newWidth $newHeight | " . $path . "pnmtopng > $new_file";
-            } elseif (preg_match('/\.(jpg|jpeg)$/', $source)) {
+            } elseif (preg_match('/\.(jpg|jpeg)$/', (string) $source)) {
                 $cmd = $path . "jpegtopnm $src_file | " . $path . "pnmscale -xysize $newWidth $newHeight | " . $path . "ppmtojpeg -quality=90 > $new_file";
-            } elseif (preg_match('/\.gif$/', $source)) {
+            } elseif (preg_match('/\.gif$/', (string) $source)) {
                 $cmd = $path . "giftopnm $src_file | " . $path . "pnmscale -xysize $newWidth $newHeight | ppmquant 256 | " . $path . "ppmtogif > $new_file";
             }
 
@@ -183,24 +182,24 @@ if (!defined('NEWBB_FUNCTIONS_IMAGE')) {
                     $new_im = imagecreate($newWidth, $newHeight);
                     imagecopyresized($new_im, $im, 0, 0, 0, 0, $newWidth, $newHeight, $imginfo[0], $imginfo[1]);
                     imagegif($new_im, $new_file);
-                    imagedestroy($im);
-                    imagedestroy($new_im);
+                    // imagedestroy($im);  // no-op since PHP 8.0, deprecated 8.5
+                    // imagedestroy($new_im);  // no-op since PHP 8.0, deprecated 8.5
                     break;
                 case 2:
                     $im     = imagecreatefromjpeg($src_file);
                     $new_im = $imageCreateFunction($newWidth, $newHeight);
                     imagecopyresized($new_im, $im, 0, 0, 0, 0, $newWidth, $newHeight, $imginfo[0], $imginfo[1]);
                     imagejpeg($new_im, $new_file, 90);
-                    imagedestroy($im);
-                    imagedestroy($new_im);
+                    // imagedestroy($im);  // no-op since PHP 8.0, deprecated 8.5
+                    // imagedestroy($new_im);  // no-op since PHP 8.0, deprecated 8.5
                     break;
                 case 3:
                     $im     = imagecreatefrompng($src_file);
                     $new_im = $imageCreateFunction($newWidth, $newHeight);
                     imagecopyresized($new_im, $im, 0, 0, 0, 0, $newWidth, $newHeight, $imginfo[0], $imginfo[1]);
                     imagepng($new_im, $new_file);
-                    imagedestroy($im);
-                    imagedestroy($new_im);
+                    // imagedestroy($im);  // no-op since PHP 8.0, deprecated 8.5
+                    // imagedestroy($new_im);  // no-op since PHP 8.0, deprecated 8.5
                     break;
             }
         }
