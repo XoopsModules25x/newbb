@@ -23,6 +23,7 @@ use XoopsModules\Newbb\{
     ModerateHandler,
     Post,
     PostHandler,
+    TemporaryAttachments,
     Topic,
     TopicHandler,
     TypeHandler
@@ -293,13 +294,16 @@ if (!empty($attachments_tmp) && \is_array($attachments_tmp) && count($attachment
     $delete_attach_checkbox = new \XoopsFormCheckBox(_MD_NEWBB_REMOVE, 'delete_tmp[]');
     $url_prefix             = str_replace(XOOPS_ROOT_PATH, XOOPS_URL, XOOPS_CACHE_PATH);
     foreach ($attachments_tmp as $key => $attachment) {
-        $attach = ' <a href="' . $url_prefix . '/' . $attachment[0] . '" rel="external">' . $attachment[1] . '</a><br>';
+        $attach = ' <a href="' . $url_prefix . '/' . rawurlencode($attachment[0]) . '" rel="external">' . htmlspecialchars($attachment[1], ENT_QUOTES | ENT_HTML5) . '</a><br>';
         $delete_attach_checkbox->addOption($key, $attach);
     }
     $forum_form->addElement($delete_attach_checkbox);
     unset($delete_attach_checkbox);
-    $attachments_tmp = base64_encode(serialize($attachments_tmp));
-    $forum_form->addElement(new \XoopsFormHidden('attachments_tmp', $attachments_tmp));
+    $attachmentsFormId = empty($attachmentsFormId) ? TemporaryAttachments::newFormId() : $attachmentsFormId;
+    TemporaryAttachments::save($attachmentsFormId, $attachments_tmp);
+    $forum_form->addElement(new \XoopsFormHidden('attachments_tmp', $attachmentsFormId));
+} elseif (!empty($attachmentsFormId)) {
+    TemporaryAttachments::clear($attachmentsFormId);
 }
 $radiobox = null;
 if ($GLOBALS['xoopsModuleConfig']['enable_karma'] || $GLOBALS['xoopsModuleConfig']['allow_require_reply']) {

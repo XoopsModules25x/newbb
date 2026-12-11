@@ -18,6 +18,7 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
+    TemporaryAttachments,
     Uploader,
     ForumHandler,
     TopicHandler,
@@ -238,28 +239,28 @@ if (Request::getString('contents_submit', '', 'POST')) {
         $postObject->setPostEdit($poster_name, $editwhy);
     } // is reply
 
-    //    $attachments_tmp = [];
-    //    if (!empty($_POST["attachments_tmp"])) {
-    if (Request::getString('attachments_tmp', '', 'POST')) {
-        $decodedAttachments = base64_decode(Request::getString('attachments_tmp', '', 'POST'), true);
-        $attachments_tmp = is_string($decodedAttachments)
-            ? unserialize($decodedAttachments, ['allowed_classes' => false])
-            : [];
-        $attachments_tmp = is_array($attachments_tmp) ? $attachments_tmp : [];
-        if (Request::getArray('delete_tmp', null, 'POST') && count(Request::getArray('delete_tmp', null, 'POST')) > 1) {
-            foreach (Request::getArray('delete_tmp', null, 'POST') as $key) {
-                unlink($GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attachments_tmp[$key][0]));
-                unset($attachments_tmp[$key]);
+    $attachmentsFormId = TemporaryAttachments::formId(Request::getString('attachments_tmp', '', 'POST'));
+    $attachments_tmp   = TemporaryAttachments::load($attachmentsFormId);
+    foreach (Request::getArray('delete_tmp', [], 'POST') as $key) {
+        $key = (string)$key;
+        if (isset($attachments_tmp[$key])) {
+            $tmpFile = TemporaryAttachments::cachePath($attachments_tmp[$key][0]);
+            if (null !== $tmpFile) {
+                unlink($tmpFile);
             }
+            unset($attachments_tmp[$key]);
         }
     }
-    if (isset($attachments_tmp) && count($attachments_tmp)) {
-        foreach ($attachments_tmp as $key => $attach) {
-            if (rename(XOOPS_CACHE_PATH . '/' . $attach[0], $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attach[0]))) {
+    if (count($attachments_tmp) && $topicHandler->getPermission($forumObject, $topic_status, 'attach')) {
+        foreach ($attachments_tmp as $attach) {
+            $tmpFile = TemporaryAttachments::cachePath($attach[0]);
+            if (null !== $tmpFile
+                && rename($tmpFile, $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attach[0]))) {
                 $postObject->setAttachment($attach[0], $attach[1], $attach[2]);
             }
         }
     }
+    TemporaryAttachments::clear($attachmentsFormId);
     $error_upload = '';
 
     if (isset($_FILES['userfile']['name']) && '' !== $_FILES['userfile']['name']
@@ -422,22 +423,23 @@ if (Request::getString('contents_upload', null, 'POST')) {
     // was not working like it used to in CBB.
     //  if (Request::getArray('attachments_tmp', null, 'POST')) {
     //      $attachments_tmp = unserialize(base64_decode(Request::getArray('attachments_tmp', [], 'POST'), true));
-    if (Request::getString('attachments_tmp', '', 'POST')) {
-        $decodedAttachments = base64_decode(Request::getString('attachments_tmp', '', 'POST'), true);
-        $attachments_tmp = is_string($decodedAttachments)
-            ? unserialize($decodedAttachments, ['allowed_classes' => false])
-            : [];
-        $attachments_tmp = is_array($attachments_tmp) ? $attachments_tmp : [];
-        if (Request::getArray('delete_tmp', null, 'POST') && count(Request::getArray('delete_tmp', null, 'POST'))) {
-            foreach (Request::getArray('delete_tmp', '', 'POST') as $key) {
-                unlink($uploaddir = $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attachments_tmp[$key][0]));
-                unset($attachments_tmp[$key]);
+    $attachmentsFormId = TemporaryAttachments::formId(Request::getString('attachments_tmp', '', 'POST'));
+    $attachments_tmp   = TemporaryAttachments::load($attachmentsFormId);
+    foreach (Request::getArray('delete_tmp', [], 'POST') as $key) {
+        $key = (string)$key;
+        if (isset($attachments_tmp[$key])) {
+            $tmpFile = TemporaryAttachments::cachePath($attachments_tmp[$key][0]);
+            if (null !== $tmpFile) {
+                unlink($tmpFile);
             }
+            unset($attachments_tmp[$key]);
         }
     }
 
-    $error_upload = '';
-    if (isset($_FILES['userfile']['name']) && '' !== $_FILES['userfile']['name']) {
+    $error_upload      = '';
+    $uploadTopicStatus = $topic_id ? $topicObject->getVar('topic_status') : 0;
+    if (isset($_FILES['userfile']['name']) && '' !== $_FILES['userfile']['name']
+        && $topicHandler->getPermission($forumObject, $uploadTopicStatus, 'attach')) {
         //        require_once $GLOBALS['xoops']->path('modules/' . $xoopsModule->getVar('dirname', 'n') . '/class/uploader.php');
         $maxfilesize = $forumObject->getVar('attach_maxkb') * 1024;
         $uploaddir   = XOOPS_CACHE_PATH;
@@ -472,12 +474,9 @@ if (Request::getString('contents_upload', null, 'POST')) {
 }
 
 if (Request::getString('contents_preview', Request::getString('contents_preview', '', 'POST'), 'GET')) {
-    if (Request::getString('attachments_tmp', '', 'POST')) {
-        $decodedAttachments = base64_decode(Request::getString('attachments_tmp', '', 'POST'), true);
-        $attachments_tmp = is_string($decodedAttachments)
-            ? unserialize($decodedAttachments, ['allowed_classes' => false])
-            : [];
-        $attachments_tmp = is_array($attachments_tmp) ? $attachments_tmp : [];
+    if (!isset($attachments_tmp)) {
+        $attachmentsFormId = TemporaryAttachments::formId(Request::getString('attachments_tmp', '', 'POST'));
+        $attachments_tmp   = TemporaryAttachments::load($attachmentsFormId);
     }
 
     $p_subject = htmlspecialchars(Request::getString('subject', '', 'POST'), ENT_QUOTES | ENT_HTML5);
