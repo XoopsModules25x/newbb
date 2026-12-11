@@ -33,7 +33,7 @@ $xoopsModule = XoopsModule::getByDirname($moduleDirName);
 
 if (!is_object($GLOBALS['xoopsUser']) || !is_object($xoopsModule)
     || !$GLOBALS['xoopsUser']->isAdmin($xoopsModule->mid())) {
-    exit(constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR403'));
+    exit(constant('_CO_' . $moduleDirNameUpper . '_' . 'ERROR403'));
 }
 
 /** @var \XoopsMySQLDatabase $xoopsDB */

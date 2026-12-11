@@ -39,7 +39,7 @@ $post_id   = Request::getInt('post_id', 0, 'GET');
 if (is_file(XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php')) {
     require_once XOOPS_TRUST_PATH . '/vendor/tecnickcom/tcpdf/tcpdf.php';
 } else {
-    redirect_header($helper->url('viewtopic.php?topic_id=' . $topic_id), 3, \constant('CO_' . $moduleDirNameUpper . '_' . 'ERROR_NO_PDF'));
+    redirect_header($helper->url('viewtopic.php?topic_id=' . $topic_id), 3, \constant('_CO_' . $moduleDirNameUpper . '_' . 'ERROR_NO_PDF'));
 }
 
 if (empty($post_id)) {

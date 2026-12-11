@@ -88,7 +88,7 @@ class BlockActionsHandler
                 if (1 === $blockData->ok) {
                     $this->blocksadmin->deleteBlock($bid);
                 } else {
-                    \xoops_confirm(['ok' => 1, 'op' => 'delete', 'bid' => $bid], 'blocksadmin.php', \constant('CO_' . $moduleDirNameUpper . '_' . 'DELETE_BLOCK_CONFIRM'), \constant('CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
+                    \xoops_confirm(['ok' => 1, 'op' => 'delete', 'bid' => $bid], 'blocksadmin.php', \constant('_CO_' . $moduleDirNameUpper . '_' . 'DELETE_BLOCK_CONFIRM'), \constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
                     \xoops_cp_footer();
                 }
                 break;
