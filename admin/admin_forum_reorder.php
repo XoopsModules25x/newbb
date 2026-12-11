@@ -30,22 +30,25 @@ use XoopsModules\Newbb\{Helper,
 /** @var ForumHandler $forumHandler */
 require_once __DIR__ . '/admin_header.php';
 
-$cat_orders = Request::getArray('cat_orders', null, 'POST');
-$orders     = Request::getArray('orders', null, 'POST');
-$cat        = Request::getArray('cat', null, 'POST');
-$forum      = Request::getArray('forum', null, 'POST');
+$cat_orders = array_map('intval', Request::getArray('cat_orders', [], 'POST'));
+$orders     = array_map('intval', Request::getArray('orders', [], 'POST'));
+$cat        = array_map('intval', Request::getArray('cat', [], 'POST'));
+$forum      = array_map('intval', Request::getArray('forum', [], 'POST'));
 
 if (Request::getString('submit', '', 'POST')) {
+    if (!$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('admin_forum_reorder.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
     $catOrdersCount = count($cat_orders);
     for ($i = 0; $i < $catOrdersCount; ++$i) {
-        $sql = 'update ' . $GLOBALS['xoopsDB']->prefix('newbb_categories') . ' set cat_order = ' . $cat_orders[$i] . " WHERE cat_id=$cat[$i]";
+        $sql = 'update ' . $GLOBALS['xoopsDB']->prefix('newbb_categories') . ' set cat_order = ' . $cat_orders[$i] . ' WHERE cat_id=' . ($cat[$i] ?? 0);
         if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
             redirect_header('admin_forum_reorder.php', 1, _AM_NEWBB_FORUM_ERROR);
         }
     }
     $ordersCount = count($orders);
     for ($i = 0; $i < $ordersCount; ++$i) {
-        $sql = 'update ' . $GLOBALS['xoopsDB']->prefix('newbb_forums') . ' set forum_order = ' . $orders[$i] . ' WHERE forum_id=' . $forum[$i];
+        $sql = 'update ' . $GLOBALS['xoopsDB']->prefix('newbb_forums') . ' set forum_order = ' . $orders[$i] . ' WHERE forum_id=' . ($forum[$i] ?? 0);
         if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
             redirect_header('admin_forum_reorder.php', 1, _AM_NEWBB_FORUM_ERROR);
         }
@@ -66,6 +69,7 @@ if (Request::getString('submit', '', 'POST')) {
     $tform = new \XoopsThemeForm(_AM_NEWBB_SETFORUMORDER, '', '');
     $tform->display();
     echo "<form name='reorder' method='post'>";
+    echo $GLOBALS['xoopsSecurity']->getTokenHTML();
     echo "<table border='0' width='100%' cellpadding='2' cellspacing='1' class='outer'>";
     echo '<tr>';
     echo "<td class='head' align='left' width='60%'><strong>" . _AM_NEWBB_REORDERTITLE . '</strong></td>';

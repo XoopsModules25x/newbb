@@ -45,20 +45,22 @@ $adminObject->displayNavigation(basename(__FILE__));
 echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
 
 if (Request::hasVar('submit', 'POST')) {
+    if (!$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('admin_forum_prune.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
     $post_list       = null;
     $topic_list      = null;
     $topics_number   = 0;
     $posts_number    = 0;
     $selected_forums = '';
     // irmtfan fix if it is array
-    $temp = Request::getArray('forums', null, 'POST');
-    if (!$temp || !$temp[0]) {
+    $selectedForumIds = array_values(
+        array_filter(array_map('intval', Request::getArray('forums', [], 'POST')), static fn (int $id): bool => $id > 0)
+    );
+    if ([] === $selectedForumIds) {
         redirect_header('admin_forum_prune.php', 1, _AM_NEWBB_PRUNE_FORUMSELERROR);
-    } elseif (is_array(Request::getArray('forums', '', 'POST'))) {
-        $selected_forums = implode(',', Request::getArray('forums', null, 'POST'));
-    } else {
-        $selected_forums = Request::getArray('forums', null, 'POST');
     }
+    $selected_forums = implode(',', $selectedForumIds);
 
     $prune_days  = Request::getInt('days', 0, 'POST');
     $prune_ddays = time() - $prune_days;
@@ -165,7 +167,7 @@ if (Request::hasVar('submit', 'POST')) {
     $tform->addElement(new \XoopsFormLabel(_AM_NEWBB_PRUNE_RESULTS_POSTS, $posts_number));
     $tform->display();
 } else {
-    $sform = new \XoopsThemeForm(_AM_NEWBB_PRUNE_TITLE, 'prune', xoops_getenv('SCRIPT_NAME'));
+    $sform = new \XoopsThemeForm(_AM_NEWBB_PRUNE_TITLE, 'prune', xoops_getenv('SCRIPT_NAME'), 'post', true);
     $sform->setExtra('enctype="multipart/form-data"');
 
     /* Let User select the number of days

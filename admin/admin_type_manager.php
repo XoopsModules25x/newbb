@@ -47,6 +47,10 @@ $validOps = [
 if (!in_array($op, $validOps, true)) {
     $op = '';
 }
+if (in_array($op, ['save_type', 'delete', 'save_template', 'save_apply', 'save_forum'], true)
+    && !$GLOBALS['xoopsSecurity']->check()) {
+    redirect_header(xoops_getenv('SCRIPT_NAME'), 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+}
 
 ///** @var Newbb\TypeHandler $typeHandler */
 //$typeHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Type');
@@ -119,6 +123,7 @@ switch ($op) {
         echo '<legend style="font-weight: bold; color: #900;">' . _AM_NEWBB_TYPE_ORDER_DESC . '</legend>';
         echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo "<form name='template' method='post' action='" . xoops_getenv('SCRIPT_NAME') . "'>";
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
         echo "<tr align='center'>";
         echo "<th class='bg3' width='20%'>" . _AM_NEWBB_TYPE_ORDER . '</th>';
@@ -299,6 +304,7 @@ switch ($op) {
         echo '<legend style="font-weight: bold; color: #900;">' . _AM_NEWBB_TYPE_ORDER_DESC . '</legend>';
         echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo "<form name='template' method='post' action='" . xoops_getenv('SCRIPT_NAME') . "'>";
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
         echo "<tr align='center'>";
         echo "<th class='bg3' width='20%'>" . _AM_NEWBB_TYPE_ORDER . '</th>';
@@ -369,6 +375,7 @@ switch ($op) {
         echo _AM_NEWBB_TYPE_HELP;
         echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo "<form name='list' method='post' action='" . xoops_getenv('SCRIPT_NAME') . "'>";
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
         echo "<tr align='center'>";
         if ('add' !== $op) {

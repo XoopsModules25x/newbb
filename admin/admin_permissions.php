@@ -103,6 +103,7 @@ switch ($action) {
         }
         $tray = new \XoopsFormElementTray('');
         $tray->addElement(new \XoopsFormHidden('action', 'template_save'));
+        $tray->addElement(new \XoopsFormHiddenToken());
         $tray->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
         $tray->addElement(new \XoopsFormButton('', 'reset', _CANCEL, 'reset'));
         $ret = '<br><strong>' . _AM_NEWBB_PERM_TEMPLATE . '</strong><br>' . _AM_NEWBB_PERM_TEMPLATE_DESC . '<br>';
@@ -117,7 +118,21 @@ switch ($action) {
         break;
     case 'template_save':
         //        $res = $permissionHandler->setTemplate($_POST['perms'], $groupid = 0);
-        $res = $permissionHandler->setTemplate(Request::getArray('perms', '', 'POST'), $groupid = 0);
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('admin_permissions.php?action=template', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
+        $templatePerms = [];
+        foreach (Request::getArray('perms', [], 'POST') as $groupId => $groupPerms) {
+            if (!is_array($groupPerms) || (int)$groupId < 1) {
+                continue;
+            }
+            foreach (array_keys($groupPerms) as $permName) {
+                if (1 === preg_match('/^forum_[a-z_]+$/', (string)$permName)) {
+                    $templatePerms[(int)$groupId][(string)$permName] = 1;
+                }
+            }
+        }
+        $res = $permissionHandler->setTemplate($templatePerms, $groupid = 0);
         if ($res) {
             redirect_header('admin_permissions.php', 2, _AM_NEWBB_PERM_TEMPLATE_CREATED);
         } else {
@@ -176,10 +191,13 @@ switch ($action) {
         require_once __DIR__ . '/admin_footer.php';
         break;
     case 'apply_save':
-        if (!Request::getArray('forums', '', 'POST')) {
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('admin_permissions.php?action=apply', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
+        if (!Request::getArray('forums', [], 'POST')) {
             break;
         }
-        foreach (Request::getArray('forums', '', 'POST') as $forum) {
+        foreach (array_map('intval', Request::getArray('forums', [], 'POST')) as $forum) {
             if ($forum < 1) {
                 continue;
             }
