@@ -55,6 +55,7 @@ class Uploader extends \XoopsMediaUploader
                 $_allowedMimeTypes[] = $type;
             }
         }
+        parent::__construct($uploadDir, $_allowedMimeTypes, $maxFileSize, $maxWidth ?: null, $maxHeight ?: null);
     }
 
     /**
