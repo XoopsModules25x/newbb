@@ -54,4 +54,16 @@ class Utility extends Common\SysUtility
 
         return $newbbIsAdmin;
     }
+
+    /**
+     * Whether the configured poll module can be used: installed, active and XoopsPoll
+     * 2.0.1 or later. Module versions are compared as XOOPS version strings such as
+     * "2.1.0".
+     */
+    public static function isPollModuleSupported($module): bool
+    {
+        return $module instanceof \XoopsModule
+               && (bool)$module->getVar('isactive')
+               && \version_compare((string)$module->getVar('version'), '2.0.1', '>=');
+    }
 }

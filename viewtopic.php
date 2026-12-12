@@ -190,7 +190,6 @@ if (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
     );
 }
 
-
 if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
     $onlineHandler = Helper::getInstance()->getHandler('Online');
     $onlineHandler->init($forumObject, $topicObject);
@@ -508,7 +507,7 @@ if ($PollModule && $PollModule->getVar('isactive')) {
 */
 //irmtfan remove
 $pollModuleHandler = $moduleHandler->getByDirname($GLOBALS['xoopsModuleConfig']['poll_module']);
-if (is_object($pollModuleHandler) && $pollModuleHandler->getVar('isactive')) {
+if (\XoopsModules\Newbb\Utility::isPollModuleSupported($pollModuleHandler)) {
     $poll_id = $topicObject->getVar('poll_id');
     // can vote in poll
     $pollVote = ($topicObject->getVar('topic_haspoll') && $poll_id > 0
@@ -517,121 +516,54 @@ if (is_object($pollModuleHandler) && $pollModuleHandler->getVar('isactive')) {
     $pollAdd = $topicHandler->getPermission($forumObject, $topicObject->getVar('topic_status'), 'addpoll');
     if ($pollVote || $pollAdd) {
         $pollModuleHandler = $moduleHandler->getByDirname($GLOBALS['xoopsModuleConfig']['poll_module']);
-        // new xoopspoll module
-        if ($pollModuleHandler->getVar('version') >= 201) {
-            $pollObject = new Poll();
-        } elseif ($pollModuleHandler->getVar('version') >= 140) {
-            //            xoops_load('renderer', $GLOBALS['xoopsModuleConfig']['poll_module']);
-            xoops_loadLanguage('main', $GLOBALS['xoopsModuleConfig']['poll_module']);
-            // old xoopspoll or umfrage or any clone from them
-        } else {
-            $pollObject = $topicObject->loadOldPoll();
-        }
+        $pollObject = new Poll();
     }
     // START can vote in poll
     if ($pollVote) {
         $xoopsTpl->assign('topic_poll', 1);
         $uid = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
-        // new xoopspoll module
-        if ($pollModuleHandler->getVar('version') >= 201) {
-            $xpollHandler = PollHelper::getInstance()->getHandler('Poll');
-            $pollObject   = $xpollHandler->get($poll_id);
-            if (is_object($pollObject)) {
-                /* check to see if user has rights to view the results */
-                $vis_return = $pollObject->isResultVisible();
-                $isVisible  = $vis_return;
-                $visibleMsg = $isVisible ? '' : $vis_return;
+        $xpollHandler = PollHelper::getInstance()->getHandler('Poll');
+        $pollObject   = $xpollHandler->get($poll_id);
+        if (is_object($pollObject)) {
+            /* check to see if user has rights to view the results */
+            $vis_return = $pollObject->isResultVisible();
+            $isVisible  = $vis_return;
+            $visibleMsg = $isVisible ? '' : $vis_return;
 
-                /* setup the module config handler */
-                /** @var \XoopsConfigHandler $configHandler */
-                $configHandler = xoops_getHandler('config');
-                $xp_config     = $configHandler->getConfigsByCat(0, $pollModuleHandler->getVar('mid'));
+            /* setup the module config handler */
+            /** @var \XoopsConfigHandler $configHandler */
+            $configHandler = xoops_getHandler('config');
+            $xp_config     = $configHandler->getConfigsByCat(0, $pollModuleHandler->getVar('mid'));
 
-                $GLOBALS['xoopsTpl']->assign(
-                    [
-                        'is_visible'      => $isVisible,
-                        'visible_message' => $visibleMsg,
-                        'disp_votes'      => $xp_config['disp_vote_nums'],
-                        'lang_vote'       => constant('_MD_' . \mb_strtoupper((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . '_VOTE'),
-                        'lang_results'    => constant('_MD_' . \mb_strtoupper((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . '_RESULTS'),
-                        'back_link'       => '',
-                    ]
-                );
+            $GLOBALS['xoopsTpl']->assign(
+                [
+                    'is_visible'      => $isVisible,
+                    'visible_message' => $visibleMsg,
+                    'disp_votes'      => $xp_config['disp_vote_nums'],
+                    'lang_vote'       => constant('_MD_' . \mb_strtoupper((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . '_VOTE'),
+                    'lang_results'    => constant('_MD_' . \mb_strtoupper((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . '_RESULTS'),
+                    'back_link'       => '',
+                ]
+            );
 //                $classRenderer = ucfirst($GLOBALS['xoopsModuleConfig']['poll_module']) . 'Renderer';
-                $renderer      = new PollRenderer($pollObject);
-                // check to see if user has voted, show form if not, otherwise get results for form
+            $renderer      = new PollRenderer($pollObject);
+            // check to see if user has voted, show form if not, otherwise get results for form
 
-                $logHandler = PollHelper::getInstance()->getHandler('Log');
-                if ($pollObject->isAllowedToVote()
-                    && (!$logHandler->hasVoted($poll_id, xoops_getenv('REMOTE_ADDR'), $uid))) {
-                    $myTpl = new \XoopsTpl();
-                    $renderer->assignForm($myTpl);
-                    $myTpl->assign('action', $GLOBALS['xoops']->url("modules/newbb/votepolls.php?topic_id={$topic_id}&amp;poll_id={$poll_id}"));
-                    $topic_pollform = $myTpl->fetch($GLOBALS['xoops']->path('modules/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '/templates/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '_view.tpl'));
-                    $GLOBALS['xoopsTpl']->assign('topic_pollform', $topic_pollform);
-                } else {
-                    $GLOBALS['xoopsTpl']->assign('can_vote', false);
-                    $xoopsTpl->assign('topic_pollresult', 1);
-                    $GLOBALS['xoopsTpl']->assign('topic_resultform', $renderer->renderResults());
-                }
-            }
-            // old xoopspoll or umfrage or any clone from them
-        } else {
-//            $pollObject = new Poll($poll_id);
-            $pollHandler = PollHelper::getInstance()->getHandler('Poll');
-            $pollObject = $pollHandler->get($poll_id);
-            // \Xmf\Debug::dump($poll_id, $pollHandler, $pollObject);
-            //TODO check if $pollObject exists
-            //            $classRenderer = $classPoll . 'Renderer';
-            $renderer = new PollRenderer($pollObject);
-            $xoopsTpl->assign('lang_alreadyvoted2', _PL_ALREADYVOTED2);
-            $xoopsTpl->assign('has_ended', $pollObject->getVar('end_time') < time() ? 1 : 0);
-            // umfrage has polltype
-            $polltype = $pollObject->getVar('polltype');
-            if (!empty($polltype)) {
-                $xoopsTpl->assign('polltype', $polltype);
-                switch ($polltype) {
-                    case 1:
-                        $xoopsTpl->assign('polltypecomment', '');
-                        break;
-                    case 2:
-                        $xoopsTpl->assign('polltypecomment', _PL_FULLBLIND);
-                        break;
-                    case 3:
-                        $xoopsTpl->assign('polltypecomment', _PL_HALFBLIND);
-                        break;
-                }
-            }
-//            $classLog = $classPoll . 'Log';
-//            $classLog = PollLog::class;
             $logHandler = PollHelper::getInstance()->getHandler('Log');
-
-            $hasvoted = 0;
-            if ($GLOBALS['xoopsUser']) {
-//                if ($classLog::hasVoted($poll_id, Request::getString('REMOTE_ADDR', '', 'SERVER'), $uid)) {
-//                    $hasvoted = 1;
-//                }
-                if ($logHandler->hasVoted($poll_id, Request::getString('REMOTE_ADDR', '', 'SERVER'), $uid)) {
-                    $hasvoted = 1;
-                }
+            if ($pollObject->isAllowedToVote()
+                && (!$logHandler->hasVoted((int)$poll_id, (string)xoops_getenv('REMOTE_ADDR'), (int)$uid))) {
+                $myTpl = new \XoopsTpl();
+                $renderer->assignForm($myTpl);
+                $myTpl->assign('action', $GLOBALS['xoops']->url("modules/newbb/votepolls.php?topic_id={$topic_id}&amp;poll_id={$poll_id}"));
+                $topic_pollform = $myTpl->fetch($GLOBALS['xoops']->path('modules/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '/templates/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '_view.tpl'));
+                $GLOBALS['xoopsTpl']->assign('topic_pollform', $topic_pollform);
             } else {
-                $hasvoted = 1;
-            }
-            $xoopsTpl->assign('hasVoted', $hasvoted);
-            $xoopsTpl->assign('lang_vote', _PL_VOTE);
-            $xoopsTpl->assign('lang_results', $pollObject->getVar('end_time') < time() ? _PL_RESULTS : _PL_STANDINGS);
-            // irmtfan - if the poll is expired show the result
-            if ($hasvoted || $pollObject->hasExpired()) {
-                $renderer->assignResults($xoopsTpl);
+                $GLOBALS['xoopsTpl']->assign('can_vote', false);
                 $xoopsTpl->assign('topic_pollresult', 1);
-                \xoops_setcookie('newbb_polls[' . $poll_id . ']', '1');
-            } else {
-                $renderer->assignForm($xoopsTpl);
-                $xoopsTpl->assign('lang_vote', _PL_VOTE);
-                $xoopsTpl->assign('lang_results', _PL_RESULTS);
-                \xoops_setcookie('newbb_polls[' . $poll_id . ']', '1');
+                $GLOBALS['xoopsTpl']->assign('topic_resultform', $renderer->renderResults());
             }
         }
+
     }
     // END can vote in poll
     // START can add poll

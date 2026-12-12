@@ -95,43 +95,6 @@ class Topic extends \XoopsObject
         return \getTopicTitle($topic_title, $typeObject->getVar('type_name'), $typeObject->getVar('type_color'));
     }
 
-    // START irmtfan loadOldPoll function
-
-    /**
-     * Load functions needed for old xoopspoll (older than version 1.4 by zyspec) and umfrage modules
-     *
-     * @param string $pollModule dirname of the poll module
-     * @return string|false = the name of the old poll class eg: "XoopsPoll" | "Umfrage"
-     * @deprecated since Xoopspoll 1.40, please use PollHandler & Poll
-     */
-    public function loadOldPoll($pollModule = null)
-    {
-        static $classPoll = false;
-        if ($classPoll && null === $pollModule) {
-            return $classPoll;
-        }
-        $newbbConfig = \newbbLoadConfig();
-        if (null !== $pollModule) {
-            $newbbConfig['poll_module'] = $pollModule;
-        }
-        //        $relPath = $GLOBALS['xoops']->path('modules/' . $newbbConfig['poll_module'] . '/class/' . $newbbConfig['poll_module']);
-        //        require_once $relPath . '.php';
-        //        require_once $relPath . 'option.php';
-        //        require_once $relPath . 'log.php';
-        //        require_once $relPath . 'renderer.php';
-        $classes = \get_declared_classes();
-        foreach (\array_reverse($classes) as $class) {
-            if (mb_strtolower($class) == $newbbConfig['poll_module']) {
-                $classPoll = $class;
-
-                return $classPoll;
-            }
-        }
-
-        return false;
-    }
-
-    // END irmtfan loadOldPoll function
     // START irmtfan add deletePoll function
 
     /**
@@ -149,35 +112,20 @@ class Topic extends \XoopsObject
         $moduleHandler     = xoops_getHandler('module');
         $newbbConfig       = \newbbLoadConfig();
         $pollModuleHandler = $moduleHandler->getByDirname($newbbConfig['poll_module']);
-        if (!\is_object($pollModuleHandler) || !$pollModuleHandler->getVar('isactive')) {
+        if (!Utility::isPollModuleSupported($pollModuleHandler)) {
             return false;
         }
-        // new xoopspoll module
-        if ($pollModuleHandler->getVar('version') >= 140) {
-            /** @var \XoopsModules\Xoopspoll\PollHandler $pollHandler */
-            $pollHandler = Xoopspoll\Helper::getInstance()->getHandler('Poll');
-            if (false !== $pollHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='))) {
-                /** @var \XoopsModules\Xoopspoll\OptionHandler $optionHandler */
-                $optionHandler = \XoopsModules\Xoopspoll\Helper::getInstance()->getHandler('Option');
-                $optionHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='));
-                /** @var \XoopsModules\Xoopspoll\LogHandler $logHandler */
-                $logHandler = \XoopsModules\Xoopspoll\Helper::getInstance()->getHandler('Log');
-                $logHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='));
-                \xoops_comment_delete($GLOBALS['xoopsModule']->getVar('mid'), $poll_id);
-            }
-            // old Xoopspoll or Umfrage or any clone from them
-        } else {
-            $classPoll = $this->loadOldPoll();
-            /** @var \XoopsPoll $poll */
-            $poll = new $classPoll($poll_id);
-            if (false !== $poll->delete()) {
-                $classOption = $classPoll . 'Option';
-                $classOption::deleteByPollId($poll->getVar('poll_id'));
-                $classLog = $classPoll . 'Log';
-                $classLog::deleteByPollId($poll->getVar('poll_id'));
-                \xoops_comment_delete($GLOBALS['xoopsModule']->getVar('mid'), $poll->getVar('poll_id'));
-            }
-        } // end poll_module new or old
+        /** @var \XoopsModules\Xoopspoll\PollHandler $pollHandler */
+        $pollHandler = Xoopspoll\Helper::getInstance()->getHandler('Poll');
+        if (false !== $pollHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='))) {
+            /** @var \XoopsModules\Xoopspoll\OptionHandler $optionHandler */
+            $optionHandler = \XoopsModules\Xoopspoll\Helper::getInstance()->getHandler('Option');
+            $optionHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='));
+            /** @var \XoopsModules\Xoopspoll\LogHandler $logHandler */
+            $logHandler = \XoopsModules\Xoopspoll\Helper::getInstance()->getHandler('Log');
+            $logHandler->deleteAll(new \Criteria('poll_id', $poll_id, '='));
+            \xoops_comment_delete($GLOBALS['xoopsModule']->getVar('mid'), $poll_id);
+        }
 
         return true;
     }
@@ -206,18 +154,11 @@ class Topic extends \XoopsObject
         }
 
         $pollModuleHandler = $moduleHandler->getByDirname($newbbConfig['poll_module']);
-        if (!\is_object($pollModuleHandler) || !$pollModuleHandler->getVar('isactive')) {
+        if (!Utility::isPollModuleSupported($pollModuleHandler)) {
             return false;
         }
-        // new xoopspoll module
-        if ($pollModuleHandler->getVar('version') >= 140) {
-            $pollHandler = Xoopspoll\Helper::getInstance()->getHandler('Poll');
-            $pollObject  = $pollHandler->get($poll_id);
-            // old xoopspoll or umfrage or any clone from them
-        } else {
-            $classPoll  = $this->loadOldPoll($newbbConfig['poll_module']);
-            $pollObject = new $classPoll($poll_id);
-        } // end poll_module new or old
+        $pollHandler = Xoopspoll\Helper::getInstance()->getHandler('Poll');
+        $pollObject  = $pollHandler->get($poll_id);
 
         return $pollObject;
     }
