@@ -165,10 +165,10 @@ function exportSchema(): void
  *                       Each element of the outer array represents a single table row.
  *                       Each row is an associative array in 'column' => 'value' format.
  * @param string $search name of column for which the value should be replaced
- * @param int $mid
+ * @param int $replace Module ID written into the $search column.
  * @return int number of rows inserted
  */
-function loadTableFromArrayWithReplace(string $table, array $data, string $search, int $mid): int
+function loadTableFromArrayWithReplace(string $table, array $data, string $search, int $replace): int
 {
     /** @var \XoopsMySQLDatabase $db */
     $db = \XoopsDatabaseFactory::getDatabaseConnection();
