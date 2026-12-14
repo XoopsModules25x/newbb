@@ -2,6 +2,10 @@ name: NewBB bug report
 description: Report a reproducible problem in NewBB.
 labels: [bug]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        For security concerns, [report privately through GitHub Security Advisories](https://github.com/mambax7/newbb/security/advisories/new).
   - type: textarea
     id: what-happened
     attributes:
