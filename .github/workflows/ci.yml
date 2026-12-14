@@ -32,9 +32,11 @@ jobs:
 
       - name: Check installable archive
         run: |
+          cmp CHANGELOG.md docs/changelog.txt
           mkdir "$RUNNER_TEMP/module"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/module"
           cd "$RUNNER_TEMP/module"
+          cmp CHANGELOG.md docs/changelog.txt
           for file in xoops_version.php sql/mysql.sql docs/changelog.txt docs/readme.txt testdata/index.php LICENSE; do
             test -s "$file"
           done

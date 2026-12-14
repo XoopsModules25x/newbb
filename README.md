@@ -8,7 +8,7 @@ Create discussion forums with group permissions, moderated topics, attachments a
 
 Extract the source ZIP and rename the directory containing `xoops_version.php` to `newbb`. Place it in `htdocs/modules/` and install or update **NewBB** in System → Modules. Back up your database and uploads before updating. Import sample data only on a disposable site because it can replace existing data.
 
-[Installation and configuration](docs/readme.txt) · [Release history](docs/changelog.txt) · [License](LICENSE)
+[Installation and configuration](docs/readme.txt) · [Release history](CHANGELOG.md) · [License](LICENSE)
 
 ## Changes in RC1
 
@@ -22,6 +22,8 @@ Extract the source ZIP and rename the directory containing `xoops_version.php` t
 
 Tested on XOOPS 2.7.5 RC1 with PHP 8.2. Live forum permission and attachment checks passed. The PHPUnit suite remains mostly incomplete and has outstanding errors and one failure. Separate testing on XOOPS 2.5.11.5 is pending.
 
-[Report a problem](https://github.com/mambax7/newbb/issues) with your module, XOOPS, PHP and database versions, the affected user group, and steps to reproduce it.
+[Report a security concern privately](https://github.com/mambax7/newbb/security/advisories/new). Keep sensitive details out of public issues.
+
+[Report a bug](https://github.com/mambax7/newbb/issues) with your module, XOOPS, PHP and database versions, the affected user group, and steps to reproduce it.
 
 [Module tutorial](https://xoops.gitbook.io/newbb-tutorial/) · [Translations](https://github.com/XoopsLanguages) · [XOOPS](https://xoops.org/)
