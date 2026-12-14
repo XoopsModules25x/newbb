@@ -30,8 +30,8 @@ use XoopsModules\Newbb\Helper;
 class TestdataButtons
 {
     /** Button status constants */
-    private const int SHOW_BUTTONS = 1;
-    private const int HIDE_BUTTONS = 0;
+    private const SHOW_BUTTONS = 1;
+    private const HIDE_BUTTONS = 0;
 
     /**
      * Load the test button configuration

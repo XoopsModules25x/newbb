@@ -2,48 +2,21 @@
 
 namespace Tests\Unit\XoopsModules\Newbb;
 
-
-use Mockery;
-use Mockery\Mock;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use XoopsDatabase;
 use XoopsModules\Newbb\ReadHandler;
 
-/**
- * Class ReadHandlerTest.
- *
- * @covers \XoopsModules\Newbb\ReadHandler
- */
+#[CoversClass(ReadHandler::class)]
 final class ReadHandlerTest extends TestCase
 {
     private ReadHandler $readHandler;
 
-    private XoopsDatabase|Mock $db;
-
-    private |Mock $type;
-
-    /**
-     * {@inheritdoc}
-     */
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->db = Mockery::mock(XoopsDatabase::class);
-        $this->type = Mockery::mock(::class);
-        $this->readHandler = new ReadHandler($this->db, $this->type);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-
-        unset($this->readHandler);
-        unset($this->db);
-        unset($this->type);
+        $this->readHandler = new ReadHandler($this->createStub(XoopsDatabase::class), 'forum');
     }
 
     public function testClearGarbage(): void

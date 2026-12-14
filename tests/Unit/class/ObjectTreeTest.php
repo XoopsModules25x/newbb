@@ -2,47 +2,20 @@
 
 namespace Tests\Unit\XoopsModules\Newbb;
 
-
-use Mockery;
-use Mockery\Mock;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use XoopsModules\Newbb\ObjectTree;
 
-/**
- * Class ObjectTreeTest.
- *
- * @covers \XoopsModules\Newbb\ObjectTree
- */
+#[CoversClass(ObjectTree::class)]
 final class ObjectTreeTest extends TestCase
 {
     private ObjectTree $objectTree;
 
-    private |Mock $objectArr;
-
-    private mixed $rootId;
-
-    /**
-     * {@inheritdoc}
-     */
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->objectArr = Mockery::mock(::class);
-        $this->rootId = null;
-        $this->objectTree = new ObjectTree($this->objectArr, $this->rootId);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-
-        unset($this->objectTree);
-        unset($this->objectArr);
-        unset($this->rootId);
+        $this->objectTree = new ObjectTree([]);
     }
 
     public function testMakeTree(): void

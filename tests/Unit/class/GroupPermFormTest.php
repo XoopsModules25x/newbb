@@ -2,59 +2,20 @@
 
 namespace Tests\Unit\XoopsModules\Newbb;
 
-
-use Mockery;
-use Mockery\Mock;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use XoopsModules\Newbb\GroupPermForm;
 
-/**
- * Class GroupPermFormTest.
- *
- * @covers \XoopsModules\Newbb\GroupPermForm
- */
+#[CoversClass(GroupPermForm::class)]
 final class GroupPermFormTest extends TestCase
 {
     private GroupPermForm $groupPermForm;
 
-    private |Mock $title;
-
-    private |Mock $modid;
-
-    private |Mock $permname;
-
-    private |Mock $permdesc;
-
-    private string $url;
-
-    /**
-     * {@inheritdoc}
-     */
     protected function setUp(): void
     {
         parent::setUp();
 
-        $this->title = Mockery::mock(::class);
-        $this->modid = Mockery::mock(::class);
-        $this->permname = Mockery::mock(::class);
-        $this->permdesc = Mockery::mock(::class);
-        $this->url = '42';
-        $this->groupPermForm = new GroupPermForm($this->title, $this->modid, $this->permname, $this->permdesc, $this->url);
-    }
-
-    /**
-     * {@inheritdoc}
-     */
-    protected function tearDown(): void
-    {
-        parent::tearDown();
-
-        unset($this->groupPermForm);
-        unset($this->title);
-        unset($this->modid);
-        unset($this->permname);
-        unset($this->permdesc);
-        unset($this->url);
+        $this->groupPermForm = new GroupPermForm('Forum permissions', 1, 'forum_view', 'View topics');
     }
 
     public function testRender(): void

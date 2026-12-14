@@ -26,8 +26,7 @@ final class userlogTest extends TestCase
     {
         parent::setUp();
 
-        /** @todo Correctly instantiate tested object to use it. */
-        $this->userlog = new userlog();
+        $this->userlog = new userlog('newbb');
     }
 
     /**
