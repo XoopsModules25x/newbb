@@ -182,6 +182,12 @@ define('_AM_NEWBB_CAN_HTML', 'Can use and disable/enable HTML in posts'); //irmt
 define('_AM_NEWBB_CAN_SIGNATURE', 'Can use and disable/enable signature. Default is set in profile module.'); //irmtfan revised
 define('_AM_NEWBB_ACTION', 'Action');
 define('_AM_NEWBB_PERM_TEMPLATE', 'Set default permission template');
+define(
+    '_AM_NEWBB_PERM_TEMPLATE_UNSET',
+    'The default permission template has not been set. Under the built-in template, Webmasters have all forum rights. '
+    . 'Registered Users can access forums, view topics, start topics, reply, post without approval, edit their own posts, vote, print, use signatures and use attachments. '
+    . 'Guests have no access to new forums by default. They can read the starter forum created at installation. Save a template to choose permissions for new forums.'
+);
 define('_AM_NEWBB_PERM_TEMPLATE_DESC', 'Edit the following permission template so that it can be applied to a forum or a couple of forums');
 define('_AM_NEWBB_PERM_FORUMS', 'Select forums');
 define('_AM_NEWBB_PERM_TEMPLATE_CREATED', 'Permission template has been created');

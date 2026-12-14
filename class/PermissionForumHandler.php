@@ -257,15 +257,56 @@ class PermissionForumHandler extends PermissionHandler
         return true;
     }
 
+    private function hasSavedTemplate(): bool
+    {
+        return \file_exists($this->templateFilename) || \is_link($this->templateFilename);
+    }
+
+    public function grantStarterGuestAccess(int $forumId, int $moduleId): void
+    {
+        if ($this->hasSavedTemplate()) {
+            return;
+        }
+
+        foreach (['forum_access', 'forum_view'] as $right) {
+            $this->validateRight($right, $forumId, XOOPS_GROUP_ANONYMOUS, $moduleId);
+        }
+    }
+
+    public function getTemplateNotice(): ?string
+    {
+        if ($this->hasSavedTemplate()) {
+            return null;
+        }
+
+        $url  = XOOPS_URL . '/modules/newbb/admin/admin_permissions.php?action=template';
+        $link = '<a href="' . \htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">'
+            . \htmlspecialchars(_AM_NEWBB_PERM_TEMPLATE, ENT_QUOTES, 'UTF-8') . '</a>';
+
+        // Older translations still offer the template link.
+        return \defined('_AM_NEWBB_PERM_TEMPLATE_UNSET')
+            ? \htmlspecialchars(_AM_NEWBB_PERM_TEMPLATE_UNSET, ENT_QUOTES, 'UTF-8') . ' ' . $link
+            : $link;
+    }
+
     /**
      * @return array|false
      */
     #[\Override]
     public function getTemplate()
     {
-        $perms = Yaml::readWrapped($this->templateFilename);
+        // A saved template replaces all defaults, including groups it omits.
+        if ($this->hasSavedTemplate()) {
+            return Yaml::readWrapped($this->templateFilename);
+        }
 
-        return $perms;
+        return [
+            XOOPS_GROUP_ADMIN => \array_fill_keys($this->getValidPerms(true), 1),
+            XOOPS_GROUP_USERS => \array_fill_keys([
+                'forum_access', 'forum_view', 'forum_post', 'forum_reply', 'forum_edit',
+                'forum_vote', 'forum_attach', 'forum_signature', 'forum_print', 'forum_noapprove',
+            ], 1),
+        ];
     }
 
     /**

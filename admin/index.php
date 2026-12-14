@@ -136,6 +136,11 @@ if ($postmaxsize_iniphp < $memlimit_iniphp) {
 }
 
 $adminObject->addInfoBox(_AM_NEWBB_PREFERENCES);
+$templateNotice = $helper->getHandler('PermissionForum')->getTemplateNotice();
+if (null !== $templateNotice) {
+    $adminObject->addInfoBoxLine($templateNotice, 'information');
+}
+
 // START irmtfan better poll module display link and version - check if xoops poll module is available
 if ($isOK) {
     $pollLink = _AM_NEWBB_AVAILABLE . ': ';

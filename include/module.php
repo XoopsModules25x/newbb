@@ -114,23 +114,28 @@ function xoops_module_pre_install_newbb(\XoopsModule $module)
 
 /**
  * @param XoopsModule $module
- * @return bool
+ * @return bool|string
  */
 function xoops_module_install_newbb(\XoopsModule $module)
 {
+    $helper = Helper::getInstance();
+    $helper->loadLanguage('admin');
+    $permissionHandler = $helper->getHandler('PermissionForum');
+    $installMessage    = $permissionHandler->getTemplateNotice() ?? true;
+
     /* Create a test category */
-    $categoryHandler = Helper::getInstance()->getHandler('Category');
+    $categoryHandler = $helper->getHandler('Category');
     $category        = $categoryHandler->create();
     $category->setVar('cat_title', _MI_NEWBB_INSTALL_CAT_TITLE, true);
     $category->setVar('cat_image', '', true);
     $category->setVar('cat_description', _MI_NEWBB_INSTALL_CAT_DESC, true);
     $category->setVar('cat_url', 'https://xoops.org XOOPS Project', true);
     if (!$cat_id = $categoryHandler->insert($category)) {
-        return true;
+        return $installMessage;
     }
 
     /* Create a forum for test */
-    $forumHandler = Helper::getInstance()->getHandler('Forum');
+    $forumHandler = $helper->getHandler('Forum');
     $forum        = $forumHandler->create();
     $forum->setVar('forum_name', _MI_NEWBB_INSTALL_FORUM_NAME, true);
     $forum->setVar('forum_desc', _MI_NEWBB_INSTALL_FORUM_DESC, true);
@@ -140,44 +145,21 @@ function xoops_module_install_newbb(\XoopsModule $module)
     $forum->setVar('attach_maxkb', 100);
     $forum->setVar('attach_ext', 'zip|jpg|gif|png');
     $forum->setVar('hot_threshold', 20);
-    $forum_id = $forumHandler->insert($forum);
+    if (!$forum_id = $forumHandler->insert($forum)) {
+        return $installMessage;
+    }
 
-    /* Set corresponding permissions for the category and the forum */
     $module_id = $module->getVar('mid');
+    $permissionHandler->grantStarterGuestAccess((int)$forum_id, (int)$module_id);
     /** @var \XoopsGroupPermHandler $grouppermHandler */
     $grouppermHandler = xoops_getHandler('groupperm');
-    $groups_view      = [XOOPS_GROUP_ADMIN, XOOPS_GROUP_USERS, XOOPS_GROUP_ANONYMOUS];
-    $groups_post      = [XOOPS_GROUP_ADMIN, XOOPS_GROUP_USERS];
-    // irmtfan bug fix: html and signature permissions, add: pdf and print permissions
-    $post_items = [
-        'post',
-        'reply',
-        'edit',
-        'delete',
-        'addpoll',
-        'vote',
-        'attach',
-        'noapprove',
-        'type',
-        'html',
-        'signature',
-        'pdf',
-        'print',
-    ];
-    foreach ($groups_view as $group_id) {
+    foreach ([XOOPS_GROUP_ADMIN, XOOPS_GROUP_USERS, XOOPS_GROUP_ANONYMOUS] as $group_id) {
         $grouppermHandler->addRight('category_access', $cat_id, $group_id, $module_id);
-        $grouppermHandler->addRight('forum_access', $forum_id, $group_id, $module_id);
-        $grouppermHandler->addRight('forum_view', $forum_id, $group_id, $module_id);
-    }
-    foreach ($groups_post as $group_id) {
-        foreach ($post_items as $item) {
-            $grouppermHandler->addRight('forum_' . $item, $forum_id, $group_id, $module_id);
-        }
     }
 
     /* Create a test post */
     require_once __DIR__ . '/functions.user.php';
-    $postHandler = Helper::getInstance()->getHandler('Post');
+    $postHandler = $helper->getHandler('Post');
     /** @var $forumpost */
     $forumpost = $postHandler->create();
     $forumpost->setVar('poster_ip', IPAddress::fromRequest()->asReadable());
@@ -195,5 +177,5 @@ function xoops_module_install_newbb(\XoopsModule $module)
     $forumpost->setVar('post_text', _MI_NEWBB_INSTALL_POST_TEXT, true);
     $postid = $postHandler->insert($forumpost);
 
-    return true;
+    return $installMessage;
 }
