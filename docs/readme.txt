@@ -4,7 +4,7 @@ NewBB 5.1.0 RC1
 
 Create discussion forums with group permissions, moderated topics, attachments and optional polls.
 
-Requires PHP 8.2 or later and XOOPS 2.5.11 or later.
+Requires PHP 8.2 or later and XOOPS 2.7.5 or later.
 Use a database supported by your XOOPS installation.
 
 Installation and updates

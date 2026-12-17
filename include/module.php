@@ -32,7 +32,7 @@ if (defined('XOOPS_MODULE_NEWBB_FUCTIONS')) {
 }
 define('XOOPS_MODULE_NEWBB_FUCTIONS', 1);
 
-require_once $GLOBALS['xoops']->path('modules/newbb/include/functions.ini.php');
+require_once __DIR__ . '/functions.ini.php';
 
 /**
  * @param XoopsModule $module
@@ -104,6 +104,12 @@ function xoops_module_pre_update_newbb(\XoopsModule $module)
  */
 function xoops_module_pre_install_newbb(\XoopsModule $module)
 {
+    $minimum = (string) $module->getInfo('min_xoops');
+    if (!preg_match('/\b\d+\.\d+\.\d+/', XOOPS_VERSION, $version) || version_compare($version[0], $minimum, '<')) {
+        $module->setErrors(sprintf('NewBB requires XOOPS %s or later (%s installed).', $minimum, XOOPS_VERSION));
+        return false;
+    }
+
     $mod_tables = $module->getInfo('tables');
     foreach ($mod_tables as $table) {
         $GLOBALS['xoopsDB']->exec('DROP TABLE IF EXISTS ' . $GLOBALS['xoopsDB']->prefix($table) . ';');

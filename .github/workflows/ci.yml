@@ -30,6 +30,13 @@ jobs:
       - name: Check tracked PHP files
         run: git ls-files -z -- '*.php' | xargs -0 -n 1 php -n -l
 
+      - name: Check the XOOPS minimum before installation
+        run: |
+          php tests/check-install.php 'XOOPS 2.5.11.5'
+          php tests/check-install.php 'XOOPS 2.7.4.2'
+          php tests/check-install.php 'XOOPS 2.7.5-RC2' accept
+          php tests/check-install.php 'XOOPS 2.7.5' accept
+
       - name: Check installable archive
         run: |
           cmp CHANGELOG.md docs/changelog.txt

@@ -2,7 +2,7 @@
 
 Create discussion forums with group permissions, moderated topics, attachments and optional polls.
 
-**Requires PHP 8.2 or later and XOOPS 2.5.11 or later.** This release candidate is intended for testing.
+**Requires PHP 8.2 or later and XOOPS 2.7.5 or later.** This release candidate is intended for testing.
 
 ## Installation
 
@@ -20,7 +20,7 @@ Extract the source ZIP and rename the directory containing `xoops_version.php` t
 
 ## Testing
 
-Tested on XOOPS 2.7.5 RC1 with PHP 8.2. Live forum permission and attachment checks passed. The PHPUnit suite remains mostly incomplete and has outstanding errors and one failure. Separate testing on XOOPS 2.5.11.5 is pending.
+Tested on XOOPS 2.7.5 RC1 with PHP 8.2. Live forum permission and attachment checks passed. The PHPUnit suite remains mostly incomplete and has outstanding errors and one failure.
 
 [Report a security concern privately](https://github.com/mambax7/newbb/security/advisories/new). Keep sensitive details out of public issues.
 

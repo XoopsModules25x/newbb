@@ -7,7 +7,7 @@
     </p>
 
     <h4 class="odd">INSTALLATION</h4>
-    <p class="even">Requires PHP 8.2 or later and XOOPS 2.5.11 or later.
+    <p class="even">Requires PHP 8.2 or later and XOOPS 2.7.5 or later.
         Install or update <code>modules/newbb</code> through System &gt; Modules.
         See <code>docs/readme.txt</code> for details.</p>
 
