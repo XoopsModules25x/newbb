@@ -62,7 +62,7 @@ class ModerateHandler extends \XoopsPersistableObjectHandler
         $criteria      = new \CriteriaCompo(new \Criteria('uid', (int)$uid));
         $forumCriteria = new \CriteriaCompo(new \Criteria('forum_id', 0), 'OR');
         if (!empty($forum)) {
-            $forumCriteria->add(new \Criteria('forum_id', (int)$forum));
+            $forumCriteria->add(new \Criteria('forum_id', (int)$forum), 'OR');
         }
         $criteria->add($forumCriteria);
         $criteria->add(new \Criteria('mod_end', \time(), '>'));
