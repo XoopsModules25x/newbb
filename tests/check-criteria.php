@@ -157,3 +157,11 @@ $unreadCount = (int) $xoopsDB->query(
 checkResult([7, 15], $unreadIds, 'Unread post query excludes already-read and unapproved posts');
 checkResult(2, $unreadCount, 'Unread count matches unread post rows');
 echo "Since, topic and unread join contracts passed.\n";
+
+$forumHandlerSrc = file_get_contents(dirname(__DIR__) . '/class/ForumHandler.php');
+$topicHandlerSrc = file_get_contents(dirname(__DIR__) . '/class/TopicHandler.php');
+$postHandlerSrc = file_get_contents(dirname(__DIR__) . '/class/PostHandler.php');
+checkResult(true, str_contains($forumHandlerSrc, "\$topicHandler->deleteAll(new \Criteria('forum_id', \$forum->getVar('forum_id')), true, true);"), 'ForumHandler::delete() passes $asObject = true');
+checkResult(true, str_contains($topicHandlerSrc, "\$this->deleteAll(new \Criteria('topic_time', 0), true, true);"), 'TopicHandler::cleanOrphan() passes $asObject = true');
+checkResult(true, str_contains($postHandlerSrc, "\$this->deleteAll(new \Criteria('post_time', 0), true, true);"), 'PostHandler::cleanOrphan() passes $asObject = true');
+echo "Cascading deleteAll contracts passed.\n";

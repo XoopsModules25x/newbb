@@ -549,7 +549,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
      */
     public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
-        $this->deleteAll(new \Criteria('post_time', 0));
+        $this->deleteAll(new \Criteria('post_time', 0), true, true);
 
         $sql = 'DELETE FROM ' . $this->db->prefix('newbb_posts_text') . ' WHERE (post_id NOT IN ( SELECT DISTINCT post_id FROM ' . $this->table . ') )';
         if (!$result = $this->db->exec($sql)) {

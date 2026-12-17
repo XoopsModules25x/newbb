@@ -451,7 +451,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
      */
     public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
-        $this->deleteAll(new \Criteria('topic_time', 0));
+        $this->deleteAll(new \Criteria('topic_time', 0), true, true);
 
         return true;
     }

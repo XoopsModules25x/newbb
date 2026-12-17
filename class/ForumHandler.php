@@ -68,7 +68,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         // Get list of all topics in forum, to delete them too
         /** @var Newbb\TopicHandler $topicHandler */
         $topicHandler = Helper::getInstance()->getHandler('Topic');
-        $topicHandler->deleteAll(new \Criteria('forum_id', $forum->getVar('forum_id')));
+        $topicHandler->deleteAll(new \Criteria('forum_id', $forum->getVar('forum_id')), true, true);
         $this->updateAll('parent_forum', $forum->getVar('parent_forum'), new \Criteria('parent_forum', $forum->getVar('forum_id')));
         $this->deletePermission($forum);
 
