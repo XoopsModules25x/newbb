@@ -74,11 +74,11 @@ function newbb_search(
 
     if (is_numeric($userid) && 0 !== $userid) {
         $criteriaUser = new \CriteriaCompo();
-        $criteriaUser->add(new \Criteria('p.uid', $userid));
+        $criteriaUser->add(new \Criteria('p.uid', $userid), 'OR');
     } elseif ($userid && \is_array($userid)) {
         $userid       = array_map('\intval', $userid);
         $criteriaUser = new \CriteriaCompo();
-        $criteriaUser->add(new \Criteria('p.uid', '(' . implode(',', $userid) . ')', 'IN'));
+        $criteriaUser->add(new \Criteria('p.uid', '(' . implode(',', $userid) . ')', 'IN'), 'OR');
     }
 
     $count = 0;
@@ -92,12 +92,12 @@ function newbb_search(
             $termCriteria  = new \CriteriaCompo();
             $queryTermLike = '%' . $xoopsDB->escape($queryTerm) . '%';
             if ('title' === $searchin || 'both' === $searchin) {
-                $termCriteria->add(new \Criteria('p.subject', $queryTermLike, 'LIKE'));
+                $termCriteria->add(new \Criteria('p.subject', $queryTermLike, 'LIKE'), 'OR');
             }
             if ('text' === $searchin || 'both' === $searchin) {
-                $termCriteria->add(new \Criteria('t.post_text', $queryTermLike, 'LIKE'));
+                $termCriteria->add(new \Criteria('t.post_text', $queryTermLike, 'LIKE'), 'OR');
             }
-            $criteriaKeywords->add($termCriteria);
+            $criteriaKeywords->add($termCriteria, $andor);
         }
         // add highlight keywords to post links
         $highlightKey = '&amp;keywords=' . implode(' ', $queryarray);

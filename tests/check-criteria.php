@@ -19,6 +19,10 @@ require XOOPS_ROOT_PATH . '/class/criteria.php';
 
 class XoopsDatabase extends PDO
 {
+    public function escape(string $term): string
+    {
+        return str_replace("'", "''", $term);
+    }
 }
 
 function checkResult(mixed $expected, mixed $actual, string $scenario): void
@@ -56,3 +60,64 @@ foreach ([3, 4, 5] as $forum) {
     checkResult(true, $handler->verifyUser(9, '', $forum), 'Expired ban');
 }
 echo "Moderation filters passed.\n";
+
+class SearchFixture
+{
+    public static array $ids = [];
+
+    public static function getInstance(): self
+    {
+        return new self();
+    }
+
+    public function getHandler(string $name): self
+    {
+        return $this;
+    }
+
+    public function getIdsByValues(int $forum): array
+    {
+        return [3, 4];
+    }
+
+    public function getAll(): array
+    {
+        return [];
+    }
+
+    public function getPostsByLimit(CriteriaCompo $criteria): array
+    {
+        global $xoopsDB;
+        $sql = 'SELECT p.id FROM posts p JOIN bodies t ON t.id = p.id '
+            . $criteria->renderWhere($xoopsDB) . ' ORDER BY p.id';
+        self::$ids = $xoopsDB->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+        return [];
+    }
+
+    public function path(string $path): string
+    {
+        return dirname(__DIR__) . '/include/functions.ini.php';
+    }
+}
+
+class_alias(SearchFixture::class, 'XoopsModules\Newbb\Helper');
+define('NEWBB_FUNCTIONS_INI', true);
+$xoops = new SearchFixture();
+$xoopsModule = new stdClass();
+$xoopsModuleConfig = [];
+require dirname(__DIR__) . '/include/search.inc.php';
+$xoopsDB->exec('CREATE TABLE posts (id INTEGER, approved INTEGER, forum_id INTEGER, uid INTEGER, subject TEXT)');
+$xoopsDB->exec("INSERT INTO posts VALUES (1,1,3,7,'alpha'),(2,1,4,8,'other'),(3,1,3,9,'alpha'),
+    (4,0,3,7,'alpha'),(5,1,5,8,'alpha')");
+$xoopsDB->exec('CREATE TABLE bodies (id INTEGER, post_text TEXT)');
+$xoopsDB->exec("INSERT INTO bodies VALUES (1,'beta'),(2,'beta'),(3,'other'),(4,'beta'),(5,'beta')");
+
+foreach (['AND' => [1], 'OR' => [1, 2, 3]] as $mode => $expected) {
+    newbb_search(['alpha', 'beta'], $mode, 10, 0, 0);
+    checkResult($expected, SearchFixture::$ids, 'Subject or body with ' . $mode);
+}
+newbb_search([], 'AND', 10, 0, 8);
+checkResult([2], SearchFixture::$ids, 'One author');
+newbb_search([], 'AND', 10, 0, [7, 9]);
+checkResult([1, 3], SearchFixture::$ids, 'Multiple authors');
+echo "Keyword and author searches passed.\n";
