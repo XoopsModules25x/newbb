@@ -127,10 +127,33 @@ $search = file_get_contents(dirname(__DIR__) . '/search.php');
 checkResult(2, preg_match_all('/\$criteriaExtra->add\([^\n]+, \'OR\'\);/', $search), 'Since and topic alternatives');
 
 $unread = file_get_contents(dirname(__DIR__) . '/viewpost.php');
+checkResult(true, str_contains($unread, 'AND r.post_id >= p.post_id'), 'Unread join excludes posts at or below last read marker');
+checkResult(false, str_contains($unread, 'r.`post_id`'), 'Unread filter does not pass unescaped column reference to Criteria');
 $missingMarker = <<<'PHP'
-$criteria_status_post->add(new \Criteria('r.read_id', null, 'IS NULL'), 'OR');
+$criteria_status_post->add(new \Criteria('r.read_id', null, 'IS NULL'));
 PHP;
-checkResult(true, str_contains($unread, $missingMarker), 'Unread posts without a read marker');
+checkResult(true, str_contains($unread, $missingMarker), 'Unread posts without a matching read marker remain included');
 checkResult(true, str_contains($unread, '$criteria_post->add($criteria_status_post);'), 'Unread group applied to posts');
 checkResult(true, str_contains($unread, '$criteria_count = $criteria_post;'), 'Unread count uses the same filter');
+
+$xoopsDB->exec('CREATE TABLE unread_posts (post_id INTEGER, topic_id INTEGER, approved INTEGER)');
+$xoopsDB->exec('INSERT INTO unread_posts VALUES (5, 100, 1), (10, 100, 1), (15, 100, 1), (16, 100, 0), (7, 200, 1)');
+$xoopsDB->exec('CREATE TABLE reads_topic (read_id INTEGER, read_item INTEGER, uid INTEGER, post_id INTEGER)');
+$xoopsDB->exec('INSERT INTO reads_topic VALUES (1, 100, 7, 10), (2, 200, 99, 20)');
+$readUid = 7;
+$join = ' LEFT JOIN reads_topic AS r ON r.read_item = p.topic_id AND r.uid = ' . $readUid . ' AND r.post_id >= p.post_id ';
+$criteriaPost = new CriteriaCompo();
+$criteriaPost->add(new Criteria('p.approved', 1));
+$criteriaStatusPost = new CriteriaCompo();
+$criteriaStatusPost->add(new Criteria('r.read_id', null, 'IS NULL'));
+$criteriaPost->add($criteriaStatusPost);
+$criteriaCount = $criteriaPost;
+$unreadIds = $xoopsDB->query(
+    'SELECT p.post_id FROM unread_posts AS p' . $join . $criteriaPost->renderWhere($xoopsDB) . ' ORDER BY p.post_id'
+)->fetchAll(PDO::FETCH_COLUMN);
+$unreadCount = (int) $xoopsDB->query(
+    'SELECT COUNT(*) FROM unread_posts AS p' . $join . $criteriaCount->renderWhere($xoopsDB)
+)->fetchColumn();
+checkResult([7, 15], $unreadIds, 'Unread post query excludes already-read and unapproved posts');
+checkResult(2, $unreadCount, 'Unread count matches unread post rows');
 echo "Since, topic and unread join contracts passed.\n";
