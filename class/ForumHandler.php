@@ -702,7 +702,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         */
         $criteria = new \CriteriaCompo();
         $criteria->add(new \Criteria('parent_forum', '(' . \implode(', ', $forum_ids) . ')', 'NOT IN'));
-        $criteria->add(new \Criteria('parent_forum', '`forum_id`', '='));
+        $criteria->add(new \Criteria('parent_forum', '`forum_id`', '='), 'OR');
         $b1 = $this->updateAll('parent_forum', 0, $criteria, true);
         // check cat_id orphan forums
         $categoryHandler = Helper::getInstance()->getHandler('Category');
