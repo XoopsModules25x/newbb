@@ -121,3 +121,7 @@ checkResult([2], SearchFixture::$ids, 'One author');
 newbb_search([], 'AND', 10, 0, [7, 9]);
 checkResult([1, 3], SearchFixture::$ids, 'Multiple authors');
 echo "Keyword and author searches passed.\n";
+
+// These entry points build their criteria inline before rendering the whole page.
+$search = file_get_contents(dirname(__DIR__) . '/search.php');
+checkResult(2, preg_match_all('/\$criteriaExtra->add\([^\n]+, \'OR\'\);/', $search), 'Since and topic alternatives');

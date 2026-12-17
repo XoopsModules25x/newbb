@@ -152,10 +152,10 @@ if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
     $next_search['searchin'] = $searchin;
     // START irmtfan use criteria - add since and topic search
     if (!empty($since)) {
-        $criteriaExtra->add(new \Criteria('p.post_time', time() - newbbGetSinceTime($since), '>='));
+        $criteriaExtra->add(new \Criteria('p.post_time', time() - newbbGetSinceTime($since), '>='), 'OR');
     }
     if (is_numeric($topic) && !empty($topic)) {
-        $criteriaExtra->add(new \Criteria('p.topic_id', $topic));
+        $criteriaExtra->add(new \Criteria('p.topic_id', $topic), 'OR');
     }
     // END irmtfan use criteria -  add since and topic search
 
