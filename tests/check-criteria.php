@@ -125,3 +125,12 @@ echo "Keyword and author searches passed.\n";
 // These entry points build their criteria inline before rendering the whole page.
 $search = file_get_contents(dirname(__DIR__) . '/search.php');
 checkResult(2, preg_match_all('/\$criteriaExtra->add\([^\n]+, \'OR\'\);/', $search), 'Since and topic alternatives');
+
+$unread = file_get_contents(dirname(__DIR__) . '/viewpost.php');
+$missingMarker = <<<'PHP'
+$criteria_status_post->add(new \Criteria('r.read_id', null, 'IS NULL'), 'OR');
+PHP;
+checkResult(true, str_contains($unread, $missingMarker), 'Unread posts without a read marker');
+checkResult(true, str_contains($unread, '$criteria_post->add($criteria_status_post);'), 'Unread group applied to posts');
+checkResult(true, str_contains($unread, '$criteria_count = $criteria_post;'), 'Unread count uses the same filter');
+echo "Since, topic and unread join contracts passed.\n";

@@ -1,5 +1,9 @@
 <h1>NewBB changelog</h1>
 
+<h2>5.1.0 RC2 [Unreleased]</h2>
+
+- Restore keyword and author search, since and topic alternatives, global and forum-specific moderation, unread posts without a read marker, and orphan forum repair.
+
 <h2>5.1.0 RC1 [2026-12-14]</h2>
 
 XOOPS 2.5.11+, PHP 8.2+
