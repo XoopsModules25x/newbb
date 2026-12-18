@@ -145,7 +145,7 @@ switch ($op) {
                     $forums = array_map(
                         static fn($v): int => safeInt($v), array_values($subforums)
                     );
-                    $forumHandler->updateAll('cat_id', $cid, new \Criteria('forum_id', '(' . implode(', ', $forums) . ')', 'IN'));
+                    $forumHandler->updateAll('cat_id', $cid, new \Criteria('forum_id', $forums, 'IN'));
                 }
                 redirectAndExit('admin_forum_manager.php?op=manage', 2, _AM_NEWBB_MSG_FORUM_MOVED);
             } else {
@@ -207,7 +207,7 @@ switch ($op) {
                     static fn($v): int => safeInt($v), array_values($subforums)
                 );
                 if ($cid !== safeInt($forumObject->getVar('cat_id'))) {
-                    $forumHandler->updateAll('cat_id', $cid, new \Criteria('forum_id', '(' . implode(', ', $forums) . ')', 'IN'));
+                    $forumHandler->updateAll('cat_id', $cid, new \Criteria('forum_id', $forums, 'IN'));
                 }
             }
 

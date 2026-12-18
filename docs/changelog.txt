@@ -2,6 +2,7 @@
 
 <h2>5.1.0 RC3 [2026-12-18]</h2>
 
+- Pass ID lists as arrays to avoid legacy Criteria notices when debugging is enabled.
 - Let the browser detect text direction in forums, topics and replies independently of the site language.
 - Use the configured attachment folder under uploads for sample import, restore and clear.
 - Add the Arabic Harbor Photo Club sample with Arabic guest names, the same dates, photos and guide as in English.

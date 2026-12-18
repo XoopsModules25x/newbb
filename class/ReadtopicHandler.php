@@ -160,7 +160,7 @@ class ReadtopicHandler extends Newbb\ReadHandler
             $sticky_id = $itemHandler->getIds($criteria_sticky);
             $items     = $items_id + $sticky_id;
             $criteria  = new \CriteriaCompo(new \Criteria('uid', $uid));
-            $criteria->add(new \Criteria('read_item', '(' . \implode(', ', $items) . ')', 'IN'));
+            $criteria->add(new \Criteria('read_item', array_unique(array_map('intval', $items)), 'IN'));
             $this->deleteAll($criteria);
 
             return true;

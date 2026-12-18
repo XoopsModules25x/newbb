@@ -154,7 +154,7 @@ $parentforum = $forumHandler->getParents($forumObject);
 $xoopsTpl->assignByRef('parentforum', $parentforum);
 
 $criteria = new \CriteriaCompo(new \Criteria('parent_forum', $forum_id));
-$criteria->add(new \Criteria('forum_id', '(' . implode(', ', $forumHandler->getIdsByPermission('access')) . ')', 'IN'));
+$criteria->add(new \Criteria('forum_id', array_map('intval', $forumHandler->getIdsByPermission('access')), 'IN'));
 $criteria->setSort('forum_order');
 
 $forums = $forumHandler->getAll($criteria, null, false);

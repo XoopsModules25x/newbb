@@ -151,7 +151,7 @@ function b_newbb_show($options)
 
     if (count($types) > 0) {
         $typeHandler = Helper::getInstance()->getHandler('Type');
-        $type_list   = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', array_keys($types)) . ')', 'IN'));
+        $type_list   = $typeHandler->getList(new \Criteria('type_id', array_map('intval', array_keys($types)), 'IN'));
     }
 
     foreach ($rows as $arr) {
@@ -320,7 +320,7 @@ function b_newbb_topic_show($options)
     $author_name = newbbGetUnameFromIds(array_keys($author), $newbbConfig['show_realname'], true);
     if (count($types) > 0) {
         $typeHandler = Helper::getInstance()->getHandler('Type');
-        $type_list   = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', array_keys($types)) . ')', 'IN'));
+        $type_list   = $typeHandler->getList(new \Criteria('type_id', array_map('intval', array_keys($types)), 'IN'));
     }
 
     foreach ($rows as $arr) {

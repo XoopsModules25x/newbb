@@ -92,15 +92,15 @@ $forumHandler = Helper::getInstance()->getHandler('Forum');
 //$postHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Post');
 
 /* Allowed forums */
-$forums_allowed = $forumHandler->getIdsByPermission();
+$forums_allowed = array_map('intval', $forumHandler->getIdsByPermission());
 
 /* fetch top forums */
 $forums_top = [];
 
 if (!empty($forums_allowed)) {
     $crit_top = new \CriteriaCompo(new \Criteria('parent_forum', 0));
-    $crit_top->add(new \Criteria('cat_id', '(' . implode(', ', array_keys($categories)) . ')', 'IN'));
-    $crit_top->add(new \Criteria('forum_id', '(' . implode(', ', $forums_allowed) . ')', 'IN'));
+    $crit_top->add(new \Criteria('cat_id', array_map('intval', array_keys($categories)), 'IN'));
+    $crit_top->add(new \Criteria('forum_id', $forums_allowed, 'IN'));
     $forums_top = $forumHandler->getIds($crit_top);
 }
 
@@ -108,30 +108,30 @@ if (!empty($forums_allowed)) {
 if ('hidden' === $GLOBALS['xoopsModuleConfig']['subforum_display'] || 0 === count($forums_top)) {
     $forums_sub = [];
 } else {
-    $crit_sub = new \CriteriaCompo(new \Criteria('parent_forum', '(' . implode(', ', $forums_top) . ')', 'IN'));
-    $crit_sub->add(new \Criteria('forum_id', '(' . implode(', ', $forums_allowed) . ')', 'IN'));
+    $crit_sub = new \CriteriaCompo(new \Criteria('parent_forum', array_map('intval', $forums_top), 'IN'));
+    $crit_sub->add(new \Criteria('forum_id', $forums_allowed, 'IN'));
     $forums_sub = $forumHandler->getIds($crit_sub);
 }
 
 /* Fetch forum data */
-$forums_available = array_merge($forums_top, $forums_sub);
+$forums_available = array_unique(array_map('intval', array_merge($forums_top, $forums_sub)));
 $forums_array     = [];
 $newtopics        = 0;
 $deletetopics     = 0;
 $newposts         = 0;
 $deleteposts      = 0;
 if (0 !== count($forums_available)) {
-    $crit_forum = new \Criteria('forum_id', '(' . implode(', ', $forums_available) . ')', 'IN');
+    $crit_forum = new \Criteria('forum_id', $forums_available, 'IN');
     $crit_forum->setSort('cat_id ASC, parent_forum ASC, forum_order');
     $crit_forum->setOrder('ASC');
     $forums       = $forumHandler->getAll($crit_forum, null, false);
     $newtopics    = $forumHandler->getTopicCount($forums, 0, 'pending');
     $deletetopics = $forumHandler->getTopicCount($forums, 0, 'deleted');
     $forums_array = $forumHandler->display($forums, $GLOBALS['xoopsModuleConfig']['length_title_index'], $GLOBALS['xoopsModuleConfig']['count_subforum']);
-    $crit         = new \CriteriaCompo(new \Criteria('forum_id', '(' . implode(', ', $forums_available) . ')', 'IN'));
+    $crit         = new \CriteriaCompo(new \Criteria('forum_id', $forums_available, 'IN'));
     $crit->add(new \Criteria('approved', '-1'));
     $deleteposts = $postHandler->getCount($crit);
-    $crit        = new \CriteriaCompo(new \Criteria('forum_id', '(' . implode(', ', $forums_available) . ')', 'IN'));
+    $crit        = new \CriteriaCompo(new \Criteria('forum_id', $forums_available, 'IN'));
     $crit->add(new \Criteria('approved', '0'));
     $newposts = $postHandler->getCount($crit);
 }

@@ -88,7 +88,7 @@ switch ($op) {
             unset($typeObject);
         }
         if (count($type_del) > 0) {
-            $type_list = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', $type_del) . ')', 'IN'));
+            $type_list = $typeHandler->getList(new \Criteria('type_id', array_map('intval', $type_del), 'IN'));
             xoops_confirm(['op' => 'delete', 'type_del' => serialize($type_del)], xoops_getenv('SCRIPT_NAME'), sprintf(_AM_NEWBB_TODEL_TYPE, implode(', ', array_values($type_list))), '');
         } else {
             redirect_header(xoops_getenv('SCRIPT_NAME'), 2, _MD_NEWBB_DBUPDATED);
@@ -212,7 +212,7 @@ switch ($op) {
         echo "<th class='bg3'>" . _AM_NEWBB_TYPE_DESCRIPTION . '</th>';
         echo '</tr>';
 
-        $typesObject = $typeHandler->getAll(new \Criteria('type_id', '(' . implode(', ', array_values($templates)) . ')', 'IN'));
+        $typesObject = $typeHandler->getAll(new \Criteria('type_id', array_map('intval', $templates), 'IN'));
         arsort($templates);
         foreach ($templates as $order => $key) {
             if (!isset($typesObject[$key])) {

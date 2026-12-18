@@ -68,8 +68,9 @@ function newbb_search(
     $forum_list = []; // get forum lists just for forum names
     if (count($validForums) > 0) {
         $criteriaPermissions = new \CriteriaCompo();
-        $criteriaPermissions->add(new \Criteria('p.forum_id', '(' . implode(',', $validForums) . ')', 'IN'));
-        $forum_list = $forumHandler->getAll(new \Criteria('forum_id', '(' . implode(', ', $validForums) . ')', 'IN'), ['forum_name'], false);
+        $validForums = array_map('intval', $validForums);
+        $criteriaPermissions->add(new \Criteria('p.forum_id', $validForums, 'IN'));
+        $forum_list = $forumHandler->getAll(new \Criteria('forum_id', $validForums, 'IN'), ['forum_name'], false);
     }
 
     if (is_numeric($userid) && 0 !== $userid) {
@@ -78,7 +79,7 @@ function newbb_search(
     } elseif ($userid && \is_array($userid)) {
         $userid       = array_map('\intval', $userid);
         $criteriaUser = new \CriteriaCompo();
-        $criteriaUser->add(new \Criteria('p.uid', '(' . implode(',', $userid) . ')', 'IN'), 'OR');
+        $criteriaUser->add(new \Criteria('p.uid', $userid, 'IN'), 'OR');
     }
 
     $count = 0;
