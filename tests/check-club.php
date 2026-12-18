@@ -81,6 +81,26 @@ try {
     foreach ($manifest['assets'] as $file => $hash) {
         copy(dirname(__DIR__) . '/testdata/uploads/' . $file, $uploads . '/' . $file);
     }
+    define('XOOPS_UPLOAD_PATH', $uploads);
+    $xoops = new class {
+        public function path(string $value): string
+        {
+            return str_replace('uploads/', XOOPS_UPLOAD_PATH . '/', $value);
+        }
+    };
+    $xoopsModuleConfig['dir_attachments'] = 'uploads/club';
+    if (ClubSample::attachmentDirectory() !== str_replace('\\', '/', $uploads) . '/club') {
+        throw new RuntimeException('The configured attachment folder was ignored.');
+    }
+    foreach (['outside', 'uploads/../elsewhere', 'uploads/newbb-sample-harbor-walk.zip'] as $invalid) {
+        $xoopsModuleConfig['dir_attachments'] = $invalid;
+        try {
+            ClubSample::attachmentDirectory();
+        } catch (RuntimeException) {
+            continue;
+        }
+        throw new RuntimeException('Invalid attachment directory accepted.');
+    }
     $used = ClubSample::referencedFiles($posts);
     if (count($used) !== 7 || ClubSample::removeUnused($uploads, $used)) {
         throw new RuntimeException('Referenced files must stay.');
