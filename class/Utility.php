@@ -13,6 +13,20 @@ class Utility extends Common\SysUtility
 {
     //--------------- Custom module methods -----------------------------
 
+    /** Keep short legacy color names as well as the picker’s hex values. */
+    public static function topicColor(mixed $color): ?string
+    {
+        if (!is_string($color) || strlen($color) > 10) {
+            return null;
+        }
+        if ($color === '' || preg_match('/^#(?:[a-f0-9]{3,4}|[a-f0-9]{6}|[a-f0-9]{8})\z/i', $color)) {
+            return $color;
+        }
+        static $keywords;
+        $keywords ??= \HTMLPurifier_Config::createDefault()->get('Core.ColorKeywords');
+        return isset($keywords[strtolower($color)]) ? $color : null;
+    }
+
     public static function requireFormToken(): void
     {
         $token = $_POST['XOOPS_TOKEN_REQUEST'] ?? null;
