@@ -60,7 +60,7 @@ function newbb_search(
     }
 
     $forumHandler = Helper::getInstance()->getHandler('Forum');
-    $validForums  = $forumHandler->getIdsByValues($forums);
+    $validForums = array_intersect($forumHandler->getIdsByValues($forums), $forumHandler->getIdsByPermission('view'));
     if (!$validForums) {
         return [];
     }
