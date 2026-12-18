@@ -23,6 +23,7 @@
         <{if $mode >= 1}>
         <!-- irmtfan mistype forum_posts_admin => form_posts_admin  -->
         <form name="form_posts_admin" action="action.post.php" method="POST" onsubmit="if(window.document.form_posts_admin.op.value &lt; 1){return false;}">
+            <{securityToken}>
             <{$smarty.const._ALL}>:
                 <input type="checkbox" name="post_check" id="post_check" value="1" onclick="xoopsCheckAll('form_posts_admin', 'post_check');">
             <select name="op">

@@ -36,6 +36,7 @@ xoops_cp_header();
 
 switch ($op) {
     case 'save':
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $reportArray = Request::getArray('report_id', '', 'POST');
         //        $reportArray = Request::getInt('report_id', 0, 'POST'); //$_POST['report_id'];
         // irmtfan add error redirect header
@@ -56,6 +57,7 @@ switch ($op) {
         redirect_header("admin_report.php?item={$item}" . (empty($start) ? '' : "&start={$start}"), 1, _AM_NEWBB_REPORTSAVE);
         break;
     case 'delete':
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $reportArray = Request::getArray('report_id', [], 'POST'); // $_POST['report_id'];
         // irmtfan add error redirect header
         if (0 === count($reportArray)) {
@@ -101,6 +103,7 @@ switch ($op) {
         echo _AM_NEWBB_REPORTADMIN_HELP;
         echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo '<form action="' . xoops_getenv('SCRIPT_NAME') . '" method="post">';
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
         echo "<tr align='center'>";
         echo "<th class='bg3' width='80%'>" . _AM_NEWBB_REPORTTITLE . '</th>';

@@ -13,6 +13,17 @@ class Utility extends Common\SysUtility
 {
     //--------------- Custom module methods -----------------------------
 
+    public static function requireFormToken(): void
+    {
+        $token = $_POST['XOOPS_TOKEN_REQUEST'] ?? null;
+        if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST' || !is_string($token) || $token === ''
+            || !$GLOBALS['xoopsSecurity']->check(true, $token)) {
+            \redirect_header('index.php', 3, \_NOPERM);
+            exit;
+        }
+    }
+
+
     public static function cleanCache(): void
     {
         $cacheHelper = new Cache('newbb');

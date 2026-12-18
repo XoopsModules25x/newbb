@@ -31,6 +31,7 @@ use XoopsModules\Newbb\{
 /** @var StatsHandler $statsHandler */
 require_once __DIR__ . '/header.php';
 
+\XoopsModules\Newbb\Utility::requireFormToken();
 $forum_id = Request::getInt('forum_id', 0, 'POST');
 $topic_id = Request::getArray('topic_id', [], 'POST');
 
@@ -177,6 +178,7 @@ switch ($op) {
             unset($forums, $categories);
 
             echo "<form action='" . Request::getString('SCRIPT_NAME', '', 'SERVER') . "' method='post'>";
+            echo $GLOBALS['xoopsSecurity']->getTokenHTML();
             echo "<table border='0' cellpadding='1' cellspacing='0' align='center' width='95%'>";
             echo "<tr><td class='bg2'>";
             echo "<table border='0' cellpadding='1' cellspacing='1' width='100%'>";

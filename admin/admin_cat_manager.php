@@ -123,6 +123,7 @@ switch ($op) {
             xoops_confirm(['op' => 'del', 'cat_id' => Request::getInt('cat_id', 0, 'GET'), 'confirm' => 1], 'admin_cat_manager.php', _AM_NEWBB_WAYSYWTDTTAL);
             break;
         }
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $categoryObject = $categoryHandler->create(false);
         $categoryObject->setVar('cat_id', Request::getInt('cat_id', 0, 'POST'));
         $categoryHandler->delete($categoryObject);
@@ -131,6 +132,8 @@ switch ($op) {
 
         break;
     case 'save':
+        \XoopsModules\Newbb\Utility::requireFormToken();
+        $cat_id = Request::getInt('cat_id', 0, 'POST');
         $cacheHelper = new Cache('newbb');
         $cacheHelper->delete('permission_category');
         if ($cat_id) {
