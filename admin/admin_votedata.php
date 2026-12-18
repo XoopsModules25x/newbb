@@ -24,28 +24,16 @@ use XoopsModules\Newbb\{
 
 require_once __DIR__ . '/admin_header.php';
 
-$op = $op = Request::getString('op', Request::getCmd('op', '', 'POST'), 'GET'); //!empty($_GET['op'])? $_GET['op'] : (!empty($_POST['op'])?$_POST['op']:"");
+$op = Request::getCmd('op', '', 'POST');
 
 switch ($op) {
     case 'delvotes':
-        $rid      = Request::getInt('rid', 0, 'GET');
-        $topic_id = Request::getInt('topic_id', 0, 'GET');
-        $sql      = $GLOBALS['xoopsDB']->exec('DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_votedata') . " WHERE ratingid = $rid");
-        $GLOBALS['xoopsDB']->exec($sql);
-
-        $query       = 'SELECT rating FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_votedata') . ' WHERE topic_id = ' . $topic_id . ' ';
-        $voteresult  = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
-        $votesDB     = (($GLOBALS['xoopsDB']->isResultSet($voteresult) && ($voteresult instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->getRowsNum($voteresult) : 0);
-        $totalrating = 0;
-        while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($voteresult) && ($voteresult instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($voteresult) : false)) && ([$rating] = $_xfRow)) {
-            $totalrating += $rating;
-        }
-        $finalrating = $totalrating / $votesDB;
-        $finalrating = number_format((float)$finalrating, 4);
-        $sql         = sprintf('UPDATE `%s` SET rating = %u, votes = %u WHERE topic_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_topics'), $finalrating, $votesDB, $topic_id);
-        $GLOBALS['xoopsDB']->exec($sql);
-
-        redirect_header('admin_votedata.php', 1, _AM_NEWBB_VOTEDELETED);
+        Utility::requireFormToken();
+        $deleted = $helper->getHandler('Rate')->deleteVote(
+            Request::getInt('rid', 0, 'POST'),
+            Request::getInt('topic_id', 0, 'POST')
+        );
+        redirect_header('admin_votedata.php', 1, $deleted ? _AM_NEWBB_VOTEDELETED : _AM_NEWBB_DATABASEERROR);
         break;
     case 'main':
     default:
@@ -110,7 +98,15 @@ switch ($op) {
         <td class='even' align='left'><a href='" . XOOPS_URL . '/modules/newbb/viewtopic.php?topic_id=' . $topic_id . "' target='topic'>" . htmlspecialchars($down_array['topic_title'] ?? '', ENT_QUOTES | ENT_HTML5) . "</a></td>\n
         <td class='even' align='center'>$rating</td>\n
         <td class='even' align='center'>$formatted_date</td>\n
-        <td class='even' align='center'><strong><a href='admin_votedata.php?op=delvotes&amp;topic_id=$topic_id&amp;rid=$ratingid'>" . newbbDisplayImage('p_delete', _DELETE) . "</a></strong></td>\n
+        <td class='even' align='center'>
+            <form method='post' action='admin_votedata.php'>
+                " . $GLOBALS['xoopsSecurity']->getTokenHTML() . "
+                <input type='hidden' name='op' value='delvotes'>
+                <input type='hidden' name='topic_id' value='" . (int) $topic_id . "'>
+                <input type='hidden' name='rid' value='" . (int) $ratingid . "'>
+                <button type='submit'>" . _DELETE . "</button>
+            </form>
+        </td>\n
         </tr>\n";
         }
         echo '</table>';

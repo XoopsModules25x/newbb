@@ -32,6 +32,33 @@ class RateHandler extends \XoopsPersistableObjectHandler
         parent::__construct($db, 'newbb_votedata', Rate::class, 'ratingid', '');
     }
 
+    public function deleteVote(int $ratingId, int $topicId): bool
+    {
+        if ($ratingId < 1 || $topicId < 1) {
+            return false;
+        }
+        $votes = $this->db->prefix('newbb_votedata');
+        $topics = $this->db->prefix('newbb_topics');
+        $conn = $this->db->conn;
+        try {
+            if (!$conn->execute_query("DELETE FROM $votes WHERE ratingid = ? AND topic_id = ?", [$ratingId, $topicId])
+                || $conn->affected_rows !== 1) {
+                return false;
+            }
+
+            return $conn->execute_query(
+                "UPDATE $topics t JOIN (
+                    SELECT COUNT(*) AS total, COALESCE(AVG(rating), 0) AS average_rating
+                    FROM $votes WHERE topic_id = ?
+                ) v SET t.votes = v.total, t.rating = v.average_rating WHERE t.topic_id = ?",
+                [$topicId, $topicId]
+            );
+        } catch (\mysqli_sql_exception $error) {
+            error_log('NewBB vote update failed: ' . $error->getMessage());
+            return false;
+        }
+    }
+
     /**
      * @return void
      */
