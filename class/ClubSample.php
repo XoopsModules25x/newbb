@@ -37,8 +37,11 @@ final class ClubSample
     }
 
     /** Stage dated rows privately so the shipped set and its checksums never change. */
-    public static function load(SampleDataStore $store, string $root): void
+    public static function load(SampleDataStore $store, string $root, string $language): void
     {
+        if (!in_array($language, ['english', 'arabic'], true)) {
+            throw new RuntimeException('Unknown club sample.');
+        }
         $today = new DateTimeImmutable('today');
         $directory = XOOPS_VAR_PATH . '/data/newbb-' . bin2hex(random_bytes(12));
         if (!mkdir($directory, 0700)) {
@@ -46,7 +49,7 @@ final class ClubSample
         }
         try {
             $columns = ['newbb_posts' => 'post_time', 'newbb_topics' => 'topic_time', 'newbb_stats' => 'time_update'];
-            $files = SampleSets::fixtureFiles($root . '/english');
+            $files = SampleSets::fixtureFiles($root . '/' . $language);
             // Resolve dated rows before counting this week's and this month's activity.
             $periods = [2 => $today->modify('monday this week'), 3 => $today->modify('first day of this month')];
             $counts = [];

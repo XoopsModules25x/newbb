@@ -79,10 +79,10 @@ if ('datasets' !== $op) {
     return;
 }
 
-// Only the shipped set has offsets. Restoring a local export preserves its timestamps.
+// Both shipped sets have offsets. Restoring a local export preserves its timestamps.
 if ('POST' === $_SERVER['REQUEST_METHOD'] && ($_POST['task'] ?? '') === 'import'
     && is_string($_POST['dataset'] ?? null) && isset($_POST['confirm'])
-    && ($_POST['dataset'] === 'english' || str_starts_with($_POST['dataset'], 'english/Exports-'))) {
+    && in_array(explode('/', $_POST['dataset'], 2)[0], ['english', 'arabic'], true)) {
     try {
         $module = $helper->getModule();
         $mid = (int) $module->getVar('mid');
@@ -95,8 +95,8 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && ($_POST['task'] ?? '') === 'import'
             $catalog = SampleDataStore::catalog(__DIR__);
             $id = $_POST['dataset'];
             $form->confirm($catalog, $id, 'import', (string) $module->getVar('version'), $_POST);
-            if ($id === 'english') {
-                ClubSample::load($store, __DIR__);
+            if (!str_contains($id, '/')) {
+                ClubSample::load($store, __DIR__, $id);
             } else {
                 ClubSample::restore($store, __DIR__, $catalog->resolve($id)['path']);
             }

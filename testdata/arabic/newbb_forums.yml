@@ -1,0 +1,150 @@
+-
+    forum_id: 1
+    forum_name: 'رواق الميناء'
+    forum_desc: 'انشروا صورة واحدة وسؤالا واحدا. وعند الرد، اذكروا التفصيل الذي استوقفكم.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 5
+    forum_posts: 15
+    forum_last_post_id: 92
+    cat_id: '2'
+    hot_threshold: 20
+    forum_order: '1'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 2
+    forum_name: 'جولات التصوير'
+    forum_desc: 'خطط الجولات ونقاط اللقاء واللقطة الواحدة التي عدتم بها.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 3
+    forum_posts: 17
+    forum_last_post_id: 108
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '3'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 3
+    forum_name: 'بعد حلول الظلام'
+    forum_desc: 'الساعة الزرقاء وطلوع القمر والأضواء على الماء.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 3
+    forum_posts: 10
+    forum_last_post_id: 116
+    cat_id: '2'
+    hot_threshold: 20
+    forum_order: '3'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 4
+    forum_name: الترحيب
+    forum_desc: 'جديد هنا؟ ألقوا التحية وأخبرونا بما تحبون تصويره.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 2
+    forum_posts: 16
+    forum_last_post_id: 36
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '2'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 5
+    forum_name: 'أخبار النادي والتقويم'
+    forum_desc: 'مواعيد الجولات وأمسيات النادي وقواعد المنتدى.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 2
+    forum_posts: 6
+    forum_last_post_id: 18
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '1'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 6
+    forum_name: المعرض
+    forum_desc: 'التسجيل ومقاسات الطباعة وكل ما يخص معرض هذا العام في قاعة الانتظار.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 4
+    forum_posts: 27
+    forum_last_post_id: 76
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '4'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 7
+    forum_name: 'موضوع الشهر'
+    forum_desc: 'موضوع هذا الشهر، وحصيلة الشهر الماضي، وما يأتي بعده.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 3
+    forum_posts: 12
+    forum_last_post_id: 88
+    cat_id: '2'
+    hot_threshold: 20
+    forum_order: '2'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 8
+    forum_name: 'الخطوات الأولى'
+    forum_desc: 'لا يوجد سؤال صغير جدا. الهواتف مرحب بها.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 2
+    forum_posts: 6
+    forum_last_post_id: 122
+    cat_id: '3'
+    hot_threshold: 20
+    forum_order: '1'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 9
+    forum_name: 'المعدات وطاولة التبادل'
+    forum_desc: 'نصائح عن المستعمل، وأشياء يتخلى عنها الأعضاء. بلا حروب بين العلامات التجارية.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 2
+    forum_posts: 7
+    forum_last_post_id: 128
+    cat_id: '3'
+    hot_threshold: 20
+    forum_order: '2'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 10
+    forum_name: 'أفكار واقتراحات'
+    forum_desc: 'كيف يصبح النادي أفضل؟ قولوها هنا.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 1
+    forum_posts: 13
+    forum_last_post_id: 49
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '5'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
