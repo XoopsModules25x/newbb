@@ -52,7 +52,7 @@
             <{if  !empty($block.headers.read)}><{$topic.topic_folder}><{/if}>
             <{if  !empty($block.headers.topic)}>
                 <a href="<{$xoops_url}>/modules/newbb/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>">
-                    <{if  !empty($block.headers.type)}><{$topic.topic_title}><{else}><{$topic.topic_title_excerpt}><{/if}>
+                    <{if  !empty($block.headers.type)}><bdi dir="auto"><{$topic.topic_title}></bdi><{else}><bdi dir="auto"><{$topic.topic_title_excerpt}></bdi><{/if}>
                 </a>
                 <{if  !empty($block.headers.pagenav)}><{$topic.topic_page_jump}><{/if}>
                 <br>
@@ -78,12 +78,12 @@
             <{if  !empty($block.headers.poster)}>
                 <br>
                 <span class="xx-small">
-<{$block.headers.poster}>: <{$topic.topic_poster}>
+<{$block.headers.poster}>: <bdi dir="auto"><{$topic.topic_poster}></bdi>
 </span>
             <{/if}>
         </div>
         <{if  !empty($block.headers.forum)}>
-            <div class="<{$block_forum}> floatleft left"><{$topic.topic_forum_link}></div>
+            <div class="<{$block_forum}> floatleft left" dir="auto"><{$topic.topic_forum_link}></div>
         <{/if}>
         <{if  !empty($block.headers.replies)}>
             <div class="<{$block_reply}> floatleft center"><{$topic.topic_replies}></div>
@@ -95,7 +95,7 @@
             <{if  !empty($block.headers.lastpostmsgicon)}><{$topic.topic_icon}><{/if}>
             <{if  !empty($block.headers.lastposttime)}><{$topic.topic_last_posttime}><{/if}>
             <br>
-            <{if  !empty($block.headers.lastposter)}><{$topic.topic_last_poster}><{/if}>
+            <{if  !empty($block.headers.lastposter)}><bdi dir="auto"><{$topic.topic_last_poster}></bdi><{/if}>
             &nbsp;
             <{if  !empty($block.headers.lastpost)}><{$topic.topic_page_jump_icon}><{/if}>
         </div>

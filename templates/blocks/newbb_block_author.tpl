@@ -7,7 +7,7 @@
         </tr>
         <{foreach item=author from=$block.authors|default:null key=uid }>
         <tr class="<{cycle values="even,odd"}>">
-            <td><a href="<{$xoops_url}>/userinfo.php?uid=<{$uid}>"><{$author.name}></a></td>
+            <td><a href="<{$xoops_url}>/userinfo.php?uid=<{$uid}>" dir="auto"><{$author.name}></a></td>
             <td align="center"><{$author.count}></td>
         </tr>
     <{/foreach}>
@@ -16,7 +16,7 @@
 
         <{foreach item=author from=$block.authors|default:null key=uid }>
         <tr class="<{cycle values="even,odd"}>">
-            <td><a href="<{$xoops_url}>/userinfo.php?uid=<{$uid}>"><{$author.name}></a> <{$author.count}></td>
+            <td><a href="<{$xoops_url}>/userinfo.php?uid=<{$uid}>" dir="auto"><{$author.name}></a> <{$author.count}></td>
         </tr>
     <{/foreach}>
 

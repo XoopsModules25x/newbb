@@ -13,11 +13,11 @@
     <tr>
         <{* irmtfan hardcode removed align="left" *}>
         <th width="20%" class="left">
-            <div class="ThreadUserName"><{$topic_post.poster.link}></div>
+            <div class="ThreadUserName" dir="auto"><{$topic_post.poster.link}></div>
         </th>
         <{* irmtfan hardcode removed align="left" *}>
         <th width="75%" class="left">
-            <div class="comTitle"><{$topic_post.post_title}></div>
+            <div class="comTitle" dir="auto"><{$topic_post.post_title}></div>
         </th>
         <{* irmtfan hardcode removed align="right" *}>
         <th class="right">
@@ -88,7 +88,7 @@
                     </div>
                 <{/if}>
             <{else}>
-                <div class="comUserRankText"><{$anonymous_prefix}><{$topic_post.poster.name}></div>
+                <div class="comUserRankText"><{$anonymous_prefix}><bdi dir="auto"><{$topic_post.poster.name}></bdi></div>
             <{/if}>
         </td>
 
@@ -96,7 +96,7 @@
             <{else}>
         <td colspan="3" class="even">
             <{/if}>
-            <div class="comText"><{$topic_post.post_text}></div>
+            <div class="comText" dir="auto"><{$topic_post.post_text|replace:'<blockquote>':'<blockquote dir="auto">'}></div>
             <{if $topic_post.post_attachment}>
                 <div class="comText"><{$topic_post.post_attachment}></div>
             <{/if}>
@@ -133,7 +133,7 @@
             <{if $topic_post.post_signature}>
                 <div class="signature">
                     <{* irmtfan hardcode removed hardcode ____________________<br> *}>
-                    <{$topic_post.post_signature}>
+                    <bdi dir="auto"><{$topic_post.post_signature}></bdi>
                 </div>
             <{/if}>
         </td>
