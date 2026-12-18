@@ -196,7 +196,7 @@
                 <{/if}>
             </td>
             <{* irmtfan hardcode removed align="left" *}>
-            <td class="align_left" valign="middle" dir="auto"><{$topic.topic_forum_link}></td>
+            <td class="align_left" valign="middle" dir="auto"><bdi dir="auto"><{$topic.topic_forum_link}></bdi></td>
             <td align="center" valign="middle"><{$topic.topic_replies}></td>
             <td align="center" valign="middle" dir="auto"><{$topic.topic_poster}></td>
             <td align="center" valign="middle"><{$topic.topic_views}></td>

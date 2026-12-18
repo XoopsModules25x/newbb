@@ -47,7 +47,7 @@
                     <a href="<{$topic.seo_forum_url}>" dir="auto"><{$topic.forum_name}></a> |
                     <bdi dir="auto"><{$topic.topic_poster}></bdi> | <{$topic.time}>
                 </div>
-                <div style="padding: 5px 0 10px 0;" dir="auto"><{$topic.post_text|replace:'<blockquote>':'<blockquote dir="auto">'}></div>
+                <div style="padding: 5px 0 10px 0;" dir="auto"><{$topic.post_text|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></div>
                 <{/foreach}>
             </td>
         </tr>

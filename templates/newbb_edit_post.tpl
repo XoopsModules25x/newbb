@@ -41,7 +41,7 @@
         </tr>
         <tr valign="top">
             <td><{$post_preview.meta}><br><br>
-                <div dir="auto"><{$post_preview.content|replace:'<blockquote>':'<blockquote dir="auto">'}></div>
+                <div dir="auto"><{$post_preview.content|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></div>
             </td>
         </tr>
     </table>
@@ -83,7 +83,7 @@
         </tr>
         <tr valign="top">
             <td><{$post.meta}><br><br>
-                <div dir="auto"><{$post.content|replace:'<blockquote>':'<blockquote dir="auto">'}></div>
+                <div dir="auto"><{$post.content|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></div>
             </td>
         </tr>
         <{/foreach}>
