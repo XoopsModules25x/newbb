@@ -49,5 +49,13 @@ function checkVotes(mysqli $conn): void
     if ((int) $conn->query('SELECT COUNT(*) FROM newbb_votedata WHERE topic_id = 2')->fetch_row()[0] !== 1) {
         throw new RuntimeException('Other topic changed.');
     }
+    $conn->query('INSERT INTO newbb_votedata VALUES (5,2,5)');
+    if (!$handler->updateRating(2)) {
+        throw new RuntimeException('Could not count new vote.');
+    }
+    $row = $conn->query('SELECT votes, rating FROM newbb_topics WHERE topic_id = 2')->fetch_assoc();
+    if ((int) $row['votes'] !== 2 || (float) $row['rating'] !== 6.5) {
+        throw new RuntimeException('Wrong average after insertion.');
+    }
     echo "Vote totals and final vote passed.\n";
 }

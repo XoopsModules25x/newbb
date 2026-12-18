@@ -16,6 +16,7 @@
 
 use Xmf\IPAddress;
 use Xmf\Request;
+use XoopsModules\Newbb\Utility;
 use XoopsModules\Newbb\{
     Helper,
     ForumHandler,
@@ -29,15 +30,16 @@ use XoopsModules\Newbb\{
 /** @var OnlineHandler $onlineHandler */
 require_once __DIR__ . '/header.php';
 
-$GPC = '_GET';
-if (Request::getString('submit', '', 'POST')) {
-    $GPC = '_POST';
+$submitted = Request::hasVar('submit', 'POST');
+if ($submitted) {
+    Utility::requireFormToken();
 }
-
-foreach (['post_id', 'order', 'forum', 'topic_id'] as $getint) {
-    ${$getint} = (int)(@${$GPC}[$getint]);
-}
-$viewmode = (isset(${$GPC}['viewmode']) && 'flat' !== ${$GPC}['viewmode']) ? 'thread' : 'flat';
+$source = $submitted ? 'POST' : 'GET';
+$post_id = Request::getInt('post_id', 0, $source);
+$order = Request::getInt('order', 0, $source);
+$forum = Request::getInt('forum', 0, $source);
+$topic_id = Request::getInt('topic_id', 0, $source);
+$viewmode = Request::getString('viewmode', 'flat', $source) === 'flat' ? 'flat' : 'thread';
 
 if (empty($post_id)) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_ERRORPOST);
@@ -54,7 +56,7 @@ $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
 require_once XOOPS_ROOT_PATH . '/header.php';
 require_once $GLOBALS['xoops']->path('class/xoopsformloader.php');
 
-if (Request::hasVar('submit', 'POST')) {
+if ($submitted) {
     $error_message = '';
     if (!is_object($GLOBALS['xoopsUser'])) {
         xoops_load('xoopscaptcha');
@@ -114,7 +116,7 @@ if (Request::hasVar('submit', 'POST')) {
     }
 }
 
-$report_form = new \XoopsThemeForm('', 'reportform', 'report.php');
+$report_form = new \XoopsThemeForm('', 'reportform', 'report.php', 'post', true);
 $report_form->addElement(new \XoopsFormText(_MD_NEWBB_REPORT_TEXT, 'report_text', 80, 255, Request::getString('report_text', '', 'POST')), true);
 if (!is_object($GLOBALS['xoopsUser'])) {
     $report_form->addElement(new \XoopsFormCaptcha());

@@ -38,7 +38,6 @@ class RateHandler extends \XoopsPersistableObjectHandler
             return false;
         }
         $votes = $this->db->prefix('newbb_votedata');
-        $topics = $this->db->prefix('newbb_topics');
         $conn = $this->db->conn;
         try {
             if (!$conn->execute_query("DELETE FROM $votes WHERE ratingid = ? AND topic_id = ?", [$ratingId, $topicId])
@@ -46,7 +45,19 @@ class RateHandler extends \XoopsPersistableObjectHandler
                 return false;
             }
 
-            return $conn->execute_query(
+            return $this->updateRating($topicId);
+        } catch (\mysqli_sql_exception $error) {
+            error_log('NewBB vote removal failed: ' . $error->getMessage());
+            return false;
+        }
+    }
+
+    public function updateRating(int $topicId): bool
+    {
+        $votes = $this->db->prefix('newbb_votedata');
+        $topics = $this->db->prefix('newbb_topics');
+        try {
+            return $this->db->conn->execute_query(
                 "UPDATE $topics t JOIN (
                     SELECT COUNT(*) AS total, COALESCE(AVG(rating), 0) AS average_rating
                     FROM $votes WHERE topic_id = ?
