@@ -5,6 +5,7 @@
 # Normalize line endings.
 * text=auto
 *.php text eol=lf
+/testdata/*/*.yml text eol=lf
 
 # Keep development & CI files OUT of the release archive (git archive / GitHub release ZIP).
 /.github                export-ignore

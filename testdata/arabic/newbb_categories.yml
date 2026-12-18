@@ -1,0 +1,21 @@
+-
+    cat_id: 1
+    cat_image: ''
+    cat_title: النادي
+    cat_description: 'أخبار النادي والجولات والمعرض، وتحية للأعضاء الجدد.'
+    cat_order: '1'
+    cat_url: ''
+-
+    cat_id: 2
+    cat_image: ''
+    cat_title: الصور
+    cat_description: 'انشروا لقطة واحدة واسألوا سؤالا واحدا.'
+    cat_order: '2'
+    cat_url: ''
+-
+    cat_id: 3
+    cat_image: ''
+    cat_title: التعلم
+    cat_description: 'أسئلة المبتدئين والنصائح وطاولة التبادل.'
+    cat_order: '3'
+    cat_url: ''

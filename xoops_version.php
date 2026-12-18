@@ -15,8 +15,9 @@ $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
 
 $modversion = [
     'version'             => '5.1.0',
-    'module_status'       => 'RC2',
-    'release_date'        => '2026/12/17',
+    'module_status'       => 'RC3',
+    'release_date'        => '2026/12/18',
+    'testdata_sets'       => true,
     'release_file'        => XOOPS_URL . '/modules/' . $moduleDirName . '/docs/changelog.txt',
     'name'                => _MI_NEWBB_NAME,
     'description'         => _MI_NEWBB_DESC,
