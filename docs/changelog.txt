@@ -1,6 +1,6 @@
 <h1>NewBB changelog</h1>
 
-<h2>5.1.0 RC2 [Unreleased]</h2>
+<h2>5.1.0 RC2 [2026-12-17]</h2>
 
 - Require XOOPS 2.7.5 or later and stop installation on older versions before any database changes.
 

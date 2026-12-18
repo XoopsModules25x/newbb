@@ -1,11 +1,18 @@
-NewBB 5.1.0 RC1
+NewBB 5.1.0 RC2
 ===============
-14 December 2026
+17 December 2026
 
 Create discussion forums with group permissions, moderated topics, attachments and optional polls.
 
 Requires PHP 8.2 or later and XOOPS 2.7.5 or later.
 Use a database supported by your XOOPS installation.
+
+Changes in RC2
+--------------
+Installation stops before changing any tables on XOOPS versions older
+than 2.7.5. RC2 corrects keyword and author searches, date and topic
+filters, moderation and unread posts without a read marker. It also
+repairs invalid forum parents and restores cascading cleanup.
 
 Installation and updates
 ------------------------
