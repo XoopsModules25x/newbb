@@ -1,7 +1,21 @@
 -
-    cat_id: '1'
+    cat_id: 1
     cat_image: ''
-    cat_title: 'Category Test'
-    cat_description: 'Category for test.'
-    cat_order: '99'
-    cat_url: 'https://xoops.org XOOPS Project'
+    cat_title: 'The club'
+    cat_description: 'Club news, walks, the exhibition and a hello for new members.'
+    cat_order: '1'
+    cat_url: ''
+-
+    cat_id: 2
+    cat_image: ''
+    cat_title: Pictures
+    cat_description: 'Post one frame and ask one question.'
+    cat_order: '2'
+    cat_url: ''
+-
+    cat_id: 3
+    cat_image: ''
+    cat_title: Learning
+    cat_description: 'Beginner questions, tips and the swap table.'
+    cat_order: '3'
+    cat_url: ''

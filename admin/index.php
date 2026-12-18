@@ -17,9 +17,9 @@
  */
 
 use Xmf\Request;
+use Xoops\ModuleTools\Common\TestdataButtons;
 use Xmf\Module\Admin;
 use XoopsModules\Newbb\{
-    Common\TestdataButtons,
     Helper,
     Utility
 };
@@ -111,6 +111,12 @@ function newbb_getImageLibs()
 }
 
 
+$op = Request::getString('op', '', 'GET');
+if ($op === 'hide_buttons') {
+    TestdataButtons::hideButtons($helper);
+} elseif ($op === 'show_buttons') {
+    TestdataButtons::showButtons($helper);
+}
 xoops_cp_header();
 
 $imageLibs = newbb_getImageLibs();
@@ -178,17 +184,7 @@ $adminObject->displayNavigation(basename(__FILE__));
 
 //------------- Test Data Buttons ----------------------------
 if ($helper->getConfig('displaySampleButton')) {
-    TestdataButtons::loadButtonConfig($adminObject);
-    $adminObject->displayButton('left', '');
-}
-$op = Request::getString('op', 0, 'GET');
-switch ($op) {
-    case 'hide_buttons':
-        TestdataButtons::hideButtons();
-        break;
-    case 'show_buttons':
-        TestdataButtons::showButtons();
-        break;
+    echo TestdataButtons::renderHtml($helper);
 }
 //------------- End Test Data Buttons ----------------------------
 
