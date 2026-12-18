@@ -14,7 +14,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB module for xoops
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           5.0.0
  * @author          XOOPS Development Team <https://xoops.org>
@@ -26,15 +26,10 @@ namespace XoopsModules\Newbb;
 class Helper extends \Xmf\Module\Helper
 {
     /**
-     * @var bool
-     */
-    public $debug = false;
-    /**
      * @param bool $debug
      */
-    public function __construct($debug = false)
+    public function __construct(public $debug = false)
     {
-        $this->debug = $debug;
         $moduleDirName = \basename(\dirname(__DIR__));
         parent::__construct($moduleDirName);
     }
@@ -55,12 +50,12 @@ class Helper extends \Xmf\Module\Helper
     }
 
     /**
-     * @param string|null $name
-     * @param string|null $value
+     * @param null|string $name
+     * @param null|string $value
      *
      * @return string|null
      */
-    public function setConfig(string $name = null, string $value = null): ?string
+    public function setConfig($name = null, $value = null)
     {
         if (null === $this->configs) {
             $this->initConfig();
@@ -74,7 +69,7 @@ class Helper extends \Xmf\Module\Helper
     /**
      * @return string
      */
-    public function getDirname(): string
+    public function getDirname()
     {
         return $this->dirname;
     }
@@ -84,11 +79,11 @@ class Helper extends \Xmf\Module\Helper
      *
      * @param string $name name of handler to load
      *
-     * @return \XoopsObjectHandler|\XoopsPersistableObjectHandler
+     * @return bool|\XoopsObjectHandler|\XoopsPersistableObjectHandler
      */
     public function getHandler($name)
     {
-//        $ret = null;
+        $ret = false;
 
         $class = __NAMESPACE__ . '\\' . \ucfirst($name) . 'Handler';
         if (!\class_exists($class)) {

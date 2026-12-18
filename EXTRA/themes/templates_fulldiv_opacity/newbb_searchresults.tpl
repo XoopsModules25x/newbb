@@ -1,6 +1,6 @@
 <div class="resultMsg"> <{$search_info}> </div>
 <br>
-<{if $results}>
+<{if isset($results)}>
     <div class="outer">
         <div class="head align_center">
             <div class="topic_forumname floatleft"><{$smarty.const._MD_NEWBB_FORUMC}></div>

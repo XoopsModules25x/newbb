@@ -11,7 +11,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, https://xoops.org/, http://jp.xoops.org/
  * @author       XOOPS Development Team
@@ -19,8 +19,7 @@
 
 use Xmf\Module\Admin;
 use Xmf\Request;
-use XoopsModules\Newbb\{
-    Helper,
+use XoopsModules\Newbb\{Helper,
     CategoryHandler,
     ForumHandler
 };
@@ -29,26 +28,28 @@ use XoopsModules\Newbb\{
 /** @var Helper $helper */
 /** @var CategoryHandler $categoryHandler */
 /** @var ForumHandler $forumHandler */
-
 require_once __DIR__ . '/admin_header.php';
 
-$cat_orders = Request::getArray('cat_orders', null, 'POST');
-$orders     = Request::getArray('orders', null, 'POST');
-$cat        = Request::getArray('cat', null, 'POST');
-$forum      = Request::getArray('forum', null, 'POST');
+$cat_orders = array_map('intval', Request::getArray('cat_orders', [], 'POST'));
+$orders     = array_map('intval', Request::getArray('orders', [], 'POST'));
+$cat        = array_map('intval', Request::getArray('cat', [], 'POST'));
+$forum      = array_map('intval', Request::getArray('forum', [], 'POST'));
 
 if (Request::getString('submit', '', 'POST')) {
-    $catOrdersCount = is_countable($cat_orders) ? count($cat_orders) : 0;
+    if (!$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('admin_forum_reorder.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
+    $catOrdersCount = count($cat_orders);
     for ($i = 0; $i < $catOrdersCount; ++$i) {
-        $sql = 'update ' . $GLOBALS['xoopsDB']->prefix('newbb_categories') . ' set cat_order = ' . $cat_orders[$i] . " WHERE cat_id=$cat[$i]";
-        if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+        $sql = 'update ' . $GLOBALS['xoopsDB']->prefix('newbb_categories') . ' set cat_order = ' . $cat_orders[$i] . ' WHERE cat_id=' . ($cat[$i] ?? 0);
+        if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
             redirect_header('admin_forum_reorder.php', 1, _AM_NEWBB_FORUM_ERROR);
         }
     }
-    $ordersCount = is_countable($orders) ? count($orders) : 0;
+    $ordersCount = count($orders);
     for ($i = 0; $i < $ordersCount; ++$i) {
-        $sql = 'update ' . $GLOBALS['xoopsDB']->prefix('newbb_forums') . ' set forum_order = ' . $orders[$i] . ' WHERE forum_id=' . $forum[$i];
-        if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+        $sql = 'update ' . $GLOBALS['xoopsDB']->prefix('newbb_forums') . ' set forum_order = ' . $orders[$i] . ' WHERE forum_id=' . ($forum[$i] ?? 0);
+        if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
             redirect_header('admin_forum_reorder.php', 1, _AM_NEWBB_FORUM_ERROR);
         }
     }
@@ -64,27 +65,28 @@ if (Request::getString('submit', '', 'POST')) {
 
     $adminObject->displayNavigation(basename(__FILE__));
 
-    echo "<table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>" . "<tr><td class='odd'>";
+    echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
     $tform = new \XoopsThemeForm(_AM_NEWBB_SETFORUMORDER, '', '');
     $tform->display();
     echo "<form name='reorder' method='post'>";
-    echo "<table class='outer' style='border: 0; padding: 2px; border-collapse: separate; border-spacing: 1px; width: 100%;'>";
+    echo $GLOBALS['xoopsSecurity']->getTokenHTML();
+    echo "<table border='0' width='100%' cellpadding='2' cellspacing='1' class='outer'>";
     echo '<tr>';
-    echo "<td class='head' style='text-align:left;' width='60%'><strong>" . _AM_NEWBB_REORDERTITLE . '</strong></td>';
-    echo "<td class='head' style='text-align:center;'><strong>" . _AM_NEWBB_REORDERWEIGHT . '</strong></td>';
+    echo "<td class='head' align='left' width='60%'><strong>" . _AM_NEWBB_REORDERTITLE . '</strong></td>';
+    echo "<td class='head' align='center'><strong>" . _AM_NEWBB_REORDERWEIGHT . '</strong></td>';
     echo '</tr>';
 
     //    $forumHandler     = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
-    // /** @var CategoryHandler $categoryHandler */
-    //    $categoryHandler  = Helper::getInstance()->getHandler('Category');
+    // /** @var Newbb\CategoryHandler $categoryHandler */
+    //    $categoryHandler  = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
     $criteriaCategory = new \CriteriaCompo(new \Criteria('cat_id'));
     $criteriaCategory->setSort('cat_order');
     $categories = $categoryHandler->getAll($criteriaCategory, ['cat_id', 'cat_order', 'cat_title']);
     $forums     = $forumHandler->getTree(array_keys($categories), 0, 'all', '&nbsp;&nbsp;&nbsp;&nbsp;');
     foreach (array_keys($categories) as $c) {
         echo '<tr>';
-        echo "<td style='text-align:left;' nowrap='nowrap' class='head' >" . $categories[$c]->getVar('cat_title') . '</td>';
-        echo "<td style='text-align:right;' class='head'>";
+        echo "<td align='left' nowrap='nowrap' class='head' >" . $categories[$c]->getVar('cat_title') . '</td>';
+        echo "<td align='right' class='head'>";
         echo "<input type='text' name='cat_orders[]' value='" . $categories[$c]->getVar('cat_order') . "' size='5' maxlength='5' >";
         echo "<input type='hidden' name='cat[]' value='" . $c . "' >";
         echo '</td>';
@@ -97,15 +99,15 @@ if (Request::getString('submit', '', 'POST')) {
         foreach ($forums[$c] as $key => $forum) {
             echo '<tr>';
             $class = ((++$i) % 2) ? 'odd' : 'even';
-            echo "<td style='text-align:left;' nowrap='nowrap' class='" . $class . "'>" . $forum['prefix'] . $forum['forum_name'] . '</td>';
-            echo "<td style='text-align:left;' class='" . $class . "'>";
+            echo "<td align='left' nowrap='nowrap' class='" . $class . "'>" . $forum['prefix'] . $forum['forum_name'] . '</td>';
+            echo "<td align='left' class='" . $class . "'>";
             echo $forum['prefix'] . "<input type='text' name='orders[]' value='" . $forum['forum_order'] . "' size='5' maxlength='5' >";
             echo "<input type='hidden' name='forum[]' value='" . $key . "' >";
             echo '</td>';
             echo '</tr>';
         }
     }
-    echo "<tr><td class='even' style='text-align:center;' colspan='6'>";
+    echo "<tr><td class='even' align='center' colspan='6'>";
 
     echo "<input type='submit' name='submit' value='" . _SUBMIT . "' >";
     echo '</td></tr>';

@@ -39,14 +39,13 @@ class ReadtopicHandler extends Newbb\ReadHandler
      * assigned from $GLOBALS['xoopsModuleConfig']["read_items"]
      *
      * @var int
-     * @readonly
      */
-    private int $items_per_forum;
+    private $items_per_forum;
 
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'topic');
         $newbbConfig           = \newbbLoadConfig();
@@ -61,10 +60,8 @@ class ReadtopicHandler extends Newbb\ReadHandler
      * @param string $field_object
      * @return bool   true on success
      */
-    public function cleanOrphan($table_link = '', $field_link = '', $field_object = ''): bool //cleanOrphan()
+    public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
-        parent::cleanOrphan($this->db->prefix('newbb_posts'), 'post_id');
-
         return parent::cleanOrphan($this->db->prefix('newbb_topics'), 'topic_id', 'read_item');
     }
 
@@ -73,7 +70,8 @@ class ReadtopicHandler extends Newbb\ReadHandler
      *
      * Delete all expired and duplicated records
      */
-    public function clearGarbage(): bool
+    #[\Override]
+    public function clearGarbage()
     {
         parent::clearGarbage();
 
@@ -82,12 +80,12 @@ class ReadtopicHandler extends Newbb\ReadHandler
     }
 
     /**
-     * @param int      $status
-     * @param int      $forum_id
-     * @param int|null $uid
+     * @param int  $status
+     * @param int  $forum_id
+     * @param null $uid
      * @return bool
      */
-    public function setReadItems(int $status = 0, int $forum_id = 0, int $uid = null): bool
+    public function setReadItems($status = 0, $forum_id = 0, $uid = null)
     {
         if (empty($this->mode)) {
             return true;
@@ -101,16 +99,16 @@ class ReadtopicHandler extends Newbb\ReadHandler
     }
 
     /**
-     * @param int $status
-     * @param int $forum_id
+     * @param $status
+     * @param $forum_id
      * @return bool
      */
-    public function setReadItemsCookie(int $status, int $forum_id): bool
+    public function setReadItemsCookie($status, $forum_id)
     {
         $cookie_name = 'LT';
         $cookie_vars = \newbbGetCookie($cookie_name, true);
 
-        /** @var TopicHandler $itemHandler */
+        /** @var Newbb\TopicHandler $itemHandler */
         $itemHandler = Helper::getInstance()->getHandler('Topic');
         $criteria    = new \CriteriaCompo(new \Criteria('forum_id', $forum_id));
         $criteria->setSort('topic_last_post_id');
@@ -133,12 +131,12 @@ class ReadtopicHandler extends Newbb\ReadHandler
     }
 
     /**
-     * @param int $status
-     * @param int $forum_id
-     * @param int $uid
+     * @param $status
+     * @param $forum_id
+     * @param $uid
      * @return bool
      */
-    public function setReadItemsDb(int $status, int $forum_id, int $uid): bool
+    public function setReadItemsDb($status, $forum_id, $uid)
     {
         if (empty($uid)) {
             if (\is_object($GLOBALS['xoopsUser'])) {
@@ -148,14 +146,14 @@ class ReadtopicHandler extends Newbb\ReadHandler
             }
         }
 
-        /** @var TopicHandler $itemHandler */
+        /** @var Newbb\TopicHandler $itemHandler */
         $itemHandler    = Helper::getInstance()->getHandler('Topic');
         $criteria_topic = new \CriteriaCompo(new \Criteria('forum_id', $forum_id));
         $criteria_topic->setSort('topic_last_post_id');
         $criteria_topic->setOrder('DESC');
         $criteria_topic->setLimit($this->items_per_forum);
         $criteria_sticky = new \CriteriaCompo(new \Criteria('forum_id', $forum_id));
-        $criteria_sticky->add(new \Criteria('topic_sticky', '1'));
+        $criteria_sticky->add(new \Criteria('topic_sticky', 1));
 
         if (empty($status)) {
             $items_id  = $itemHandler->getIds($criteria_topic);
@@ -163,7 +161,7 @@ class ReadtopicHandler extends Newbb\ReadHandler
             $items     = $items_id + $sticky_id;
             $criteria  = new \CriteriaCompo(new \Criteria('uid', $uid));
             $criteria->add(new \Criteria('read_item', '(' . \implode(', ', $items) . ')', 'IN'));
-            $this->deleteAll($criteria, true);
+            $this->deleteAll($criteria);
 
             return true;
         }

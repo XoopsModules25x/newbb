@@ -1,4 +1,4 @@
-<?xml version="<{$rss.xml_version}>" encoding="<{$rss.xml_encoding}>">
+<xml version="<{$rss.xml_version}>" encoding="<{$rss.xml_encoding}>">
     <rss version="<{$rss.rss_version}>">
         <channel>
             <title><{$rss.channel_title}></title>
@@ -20,7 +20,7 @@
                     <height><{$rss.image_height}></height>
                 </image>
             <{/if}>
-            <{foreach item=item from=$rss.items}>
+            <{foreach item=item from=$rss.items|default:null}>
             <item>
                 <title><{$item.title}></title>
                 <link><{$item.link}></link>

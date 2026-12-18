@@ -2,12 +2,12 @@
     <div class="forum_title">
         <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$lang_forum_index}></a></h2>
         <{* irmtfan hardcode removed align="left" *}>
-        <hr class="align_left" style="width:50%; height:1px;">
+        <hr class="align_left" width="50%" size="1">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <span class="delimiter">&raquo;</span>
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
-        <{if $parentforum}>
-            <{foreach item=forum from=$parentforum}>
+        <{if isset($parentforum)}>
+            <{foreach item=forum from=$parentforum|default:null}>
                 <span class="delimiter">&raquo;</span>
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
             <{/foreach}>
@@ -15,7 +15,7 @@
         <span class="delimiter">&raquo;</span>
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
         <span class="delimiter">&raquo;</span>
-        <strong><{$topic_title}></strong> <{if $topicstatus}><{$topicstatus}><{/if}>
+        <strong><{$topic_title}></strong> <{if isset($topicstatus)}><{$topicstatus}><{/if}>
     </div>
 </div>
 <div class="clear"></div>
@@ -28,14 +28,14 @@
 
 <br>
 
-<{if $online}>
+<{if isset($online)}>
     <div class="left" style="padding: 5px;">
         <{$smarty.const._MD_NEWBB_BROWSING}>&nbsp;
         <{foreach item=user from=$online.users|default:null}>
             <a href="<{$user.link}>">
-                <{if $user.level eq 2}>
+                <{if $user.level == 2}>
                     <span class="online_admin"><{$user.uname}></span>
-                <{elseif $user.level eq 1}>
+                <{elseif $user.level == 1}>
                     <span class="online_moderator"><{$user.uname}></span>
                 <{else}>
                     <{$user.uname}>
@@ -50,45 +50,41 @@
     <br>
 <{/if}>
 <{* only for login user // *}>
-<{if $viewer_level gt 0}>
+<{if $viewer_level >= 0}>
 
     <{* modal for rate // *}>
-    <{if $rating_enable}>
     <div class="modal fade bs-example-modal-sm container" id="replyrate" tabindex="-1" role="dialog" aria-labelledby="replyrate">
         <div class="modal-dialog btn-bottom" role="document">
             <div class="modal-content btn-group" role="group">
-                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=5';"><i class="fa fa-thumbs-o-up fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE5}></button>
-                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=4';"><i class="fa fa-smile-o fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE4}></button>
-                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=3';"><i class="fa fa-meh-o fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE3}></button>
-                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=2';"><i class="fa fa-frown-o fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE2}></button>
-                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=1';"><i class="fa fa-thumbs-o-down fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE1}></button>
+                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=5';"><i class="fa-solid fa-thumbs-up fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE5}></button>
+                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=4';"><i class="fa-solid fa-face-smile fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE4}></button>
+                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=3';"><i class="fa-solid fa-face-meh fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE3}></button>
+                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=2';"><i class="fa-solid fa-face-frown fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE2}></button>
+                <button type="button" class="btn btn-default" onclick="location.href='/modules/<{$xoops_dirname}>/ratethread.php?topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;rate=1';"><i class="fa-solid fa-thumbs-down fa-2x" aria-hidden="true"></i><br><{$smarty.const._MD_NEWBB_RATE1}></button>
             </div>
         </div>
     </div>
-    <{/if}>
 
     <{* modal for quickreply // *}>
-    <{if $quickreply.show}>
     <div class="modal fade bs-example-modal-sm container" id="replyquick" tabindex="-1" role="dialog" aria-labelledby="replyquick">
         <div class="modal-dialog btn-bottom" role="document">
-            <div class="modal-content modal-body"><button type="button" class="btn btn-default" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            <div class="modal-content modal-body"><button type="button btn-default" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&amp;times;</span></button>
                 <{$quickreply.form|default:''}>
             </div>
         </div>
     </div>
-    <{/if}>
 
     <{* fix bottom navbar // *}>
     <div class="navbar-fixed-bottom container" id="postnav" style="bottom:12px;">
 
         <{* rate button // *}>
-        <{if $rating_enable}>
-            <a class="btn btn-default btn-lg" style="box-shadow: 0 0 15px 0 #808080" data-toggle="modal" data-target="#replyrate"><i class="fa fa-thumbs-o-up" aria-hidden="true"></i><{$smarty.const.THEME_LIKE}></a>&nbsp;
+        <{if isset($rating_enable)}>
+            <a class="btn btn-default btn-lg" style="box-shadow: 0 0 15px 0 #808080" data-toggle="modal" data-target="#replyrate"><i class="fa-solid fa-thumbs-up" aria-hidden="true"></i><{$smarty.const.THEME_LIKE}></a>&nbsp;
         <{/if}>
 
         <{* reply button // *}>
         <{if $quickreply.show}>
-            <a class="btn btn-default btn-lg" style="box-shadow: 0 0 15px 0 #808080" data-toggle="modal" data-target="#replyquick"><i class="fa fa-comment-o" aria-hidden="true"></i><{$smarty.const.THEME_FORUM_REPLY}></a>&nbsp;
+            <a class="btn btn-default btn-lg" style="box-shadow: 0 0 15px 0 #808080" data-toggle="modal" data-target="#replyquick"><i class="fa-solid fa-comment" aria-hidden="true"></i><{$smarty.const.THEME_FORUM_REPLY}></a>&nbsp;
         <{/if}>
 
         <{* modal-dialog move to bottom // *}>
@@ -141,7 +137,7 @@
 </span>
     <{* irmtfan hardcode removed style="float: right; text-align:right;"" *}>
     <span class="icon_right">
-<{$forum_reply|default:''}>&nbsp;<{$forum_addpoll|default:''}>&nbsp;<{$forum_post_or_register}>
+<{$forum_reply}>&nbsp;<{$forum_addpoll|default:''}>&nbsp;<{$forum_post_or_register}>
 </span>
 </div>
 <div class="clear"></div>
@@ -149,24 +145,23 @@
 
 <div>
     <div class="dropdown">
-        <label for="topicoption"></label><select name="topicoption" id="topicoption" onchange="if(this.options[this.selectedIndex].value.length >0 ) { window.document.location=this.options[this.selectedIndex].value;}">
+        <select name="topicoption" id="topicoption" onchange="if(this.options[this.selectedIndex].value.length >0 ) { window.document.location=this.options[this.selectedIndex].value;}">
             <option value=""><{$smarty.const._MD_NEWBB_TOPICOPTION}></option>
             <{if $viewer_level > 1}>
-                <{foreach item=act from=$admin_actions}>
+                <{foreach item=act from=$admin_actions|default:null}>
                     <option value="<{$act.link}>"><{$act.name}></option>
                 <{/foreach}>
             <{/if}>
             <{if $adminpoll_actions|default:''|is_array && count($adminpoll_actions) > 0 }>
                 <option value="">--------</option>
                 <option value=""><{$smarty.const._MD_NEWBB_POLLOPTIONADMIN}></option>
-                <{foreach item=actpoll from=$adminpoll_actions}>
+                <{foreach item=actpoll from=$adminpoll_actions|default:null}>
                     <option value="<{$actpoll.link}>"><{$actpoll.name}></option>
                 <{/foreach}>
             <{/if}>
         </select>
         <{* irmtfan user should not see rating if he dont have permission *}>
-        <{if $rating_enable|default:'' && $forum_post|default:'' && $forum_reply|default:''}>
-            <label for="rate"></label>
+        <{if $rating_enable && $forum_post && $forum_reply}>
             <select
                     name="rate" id="rate"
                     onchange="if(this.options[this.selectedIndex].value.length >0 ) { window.document.location=this.options[this.selectedIndex].value;}">
@@ -179,11 +174,11 @@
             </select>
         <{/if}>
 
-        <label for="viewmode"></label><select
+        <select
                 name="viewmode" id="viewmode"
                 onchange="if(this.options[this.selectedIndex].value.length >0 ) { window.location=this.options[this.selectedIndex].value;}">
             <option value=""><{$smarty.const._MD_NEWBB_VIEWMODE}></option>
-            <{foreach item=act from=$viewmode_options}>
+            <{foreach item=act from=$viewmode_options|default:null}>
                 <option value="<{$act.link}>"><{$act.title}></option>
             <{/foreach}>
         </select>
@@ -191,8 +186,8 @@
         <{if $mode lte 1}>
             <form id="search-topic" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get">
                 <fieldset>
-                    <label for="term"></label><input name="term" id="term" type="text" size="15" value="<{$smarty.const._MD_NEWBB_SEARCHTOPIC}>..." onBlur="if(this.value==='') this.value='<{$smarty.const._MD_NEWBB_SEARCHTOPIC}>...'"
-                                                     onFocus="if(this.value =='<{$smarty.const._MD_NEWBB_SEARCHTOPIC}>...' ) this.value=''">
+                    <input name="term" id="term" type="text" size="15" value="<{$smarty.const._MD_NEWBB_SEARCHTOPIC}>..." onBlur="if(this.value==='') this.value='<{$smarty.const._MD_NEWBB_SEARCHTOPIC}>...'"
+                           onFocus="if(this.value =='<{$smarty.const._MD_NEWBB_SEARCHTOPIC}>...' ) this.value=''">
                     <input type="hidden" name="forum" id="forum" value="<{$forum_id}>">
                     <input type="hidden" name="sortby" id="sortby" value="p.post_time desc">
                     <input type="hidden" name="topic" id="topic" value="<{$topic_id}>">
@@ -214,7 +209,7 @@
 <br>
 <br>
 
-<{if $viewer_level gt 1 && $topic_status == 1}>
+<{if $viewer_level >= 1 && $topic_status == 1}>
     <div class="resultMsg"><{$smarty.const._MD_NEWBB_TOPICLOCK}></div>
     <br>
 <{/if}>
@@ -229,7 +224,7 @@
     <div style="text-align: center;width:100%;font-size:1.5em;padding:5px;"><{$smarty.const._MD_NEWBB_ERRORPOST}></div>
 <{/foreach}>
 
-<{if $mode gt 1}>
+<{if $mode >= 1}>
     </form>
 <{/if}>
 
@@ -239,8 +234,8 @@
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <span class="delimiter">&raquo;</span>
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
-        <{if $parentforum}>
-            <{foreach item=forum from=$parentforum}>
+        <{if isset($parentforum)}>
+            <{foreach item=forum from=$parentforum|default:null}>
                 <span class="delimiter">&raquo;</span>
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
             <{/foreach}>
@@ -248,7 +243,7 @@
         <span class="delimiter">&raquo;</span>
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
         <span class="delimiter">&raquo;</span>
-        <strong><{$topic_title}></strong> <{if $topicstatus}><{$topicstatus}><{/if}>
+        <strong><{$topic_title}></strong> <{if isset($topicstatus)}><{$topicstatus}><{/if}>
     </div>
 </div>
 <div class="clear"></div>
@@ -270,7 +265,7 @@
 <br>
 
 <div class="left" style="padding: 5px;">
-    <{$forum_reply|default:''}>&nbsp;<{$forum_addpoll|default:''}>&nbsp;<{$forum_post_or_register}>
+    <{$forum_reply}>&nbsp;<{$forum_addpoll|default:''}>&nbsp;<{$forum_post_or_register}>
 </div>
 <div class="clear"></div>
 <br>
@@ -295,14 +290,14 @@
 <div>
     <{* irmtfan hardcode removed style="float: left; text-align: left;" *}>
     <div class="icon_left">
-        <{foreach item=perm from=$permission_table|default:''}>
+        <{foreach item=perm from=$permission_table|default:null}>
             <div style="font-size:x-small;"><{$perm}></div>
         <{/foreach}>
     </div>
     <{* irmtfan hardcode removed style="float: right; text-align: right;" *}>
     <div class="icon_right">
         <form action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get">
-            <label for="term"></label><input name="term" id="term" type="text" size="15">
+            <input name="term" id="term" type="text" size="15">
             <input type="hidden" name="forum" id="forum" value="<{$forum_id}>">
             <input type="hidden" name="sortby" id="sortby" value="p.post_time desc">
             <input type="hidden" name="since" id="since" value="<{$forum_since|default:''}>">
@@ -328,11 +323,10 @@ xoopsGetElementById('aktuell').scrollIntoView(true);
 <{* START irmtfan add scroll js function to scroll down to current post or top of the topic *}>
 <script type="text/javascript">
     if (document.body.scrollIntoView && window.location.href.indexOf('#') == -1) {
-        let el = xoopsGetElementById('<{$forum_post_prefix|default:''}><{$post_id}>');
+        var el = xoopsGetElementById('<{$forum_post_prefix|default:''}><{$post_id}>');
         if (el) {
             el.scrollIntoView(true);
         }
     }
 </script>
 <{* END irmtfan add scroll js function to scroll down to current post or top of the topic *}>
-

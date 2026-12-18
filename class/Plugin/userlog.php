@@ -13,24 +13,22 @@ namespace XoopsModules\Newbb\Plugin;
 */
 
 use Xmf\Request;
-use XoopsModules\Newbb\{
-    Helper,
-    TopicHandler
-};
-//use XoopsModules\Userlog;
+use XoopsModules\Newbb\Helper;
+use XoopsModules\Userlog\Plugin\PluginAbstract;
+use XoopsModules\Userlog\Plugin\PluginInterface;
 
 /** @var Helper $helper */
 
 /**
  *  userlog module
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
  * @since           4.31
  * @author          irmtfan (irmtfan@yahoo.com)
  * @author          XOOPS Project <www.xoops.org> <www.xoops.ir>
  */
-class Userlog extends Userlog\Plugin\PluginAbstract implements Userlog\Plugin\PluginInterface
+class userlog extends PluginAbstract implements PluginInterface
 {
     /**
      * @param string $subscribe_from Name of the script
@@ -56,7 +54,7 @@ class Userlog extends Userlog\Plugin\PluginAbstract implements Userlog\Plugin\Pl
      * !empty($subscribe_from):
      * @return bool|array $item["item_name"] name of the item, $item["item_id"] id of the item
      */
-    public function item(string $subscribe_from)
+    public function item($subscribe_from)
     {
         if (empty($subscribe_from)) {
             $script_arr             = [];
@@ -68,9 +66,9 @@ class Userlog extends Userlog\Plugin\PluginAbstract implements Userlog\Plugin\Pl
 
         switch ($subscribe_from) {
             case 'viewtopic.php':
-                /** @var TopicHandler $topicHandler */ $topicHandler = Helper::getInstance()->getHandler('Topic');
+                /** @var Newbb\TopicHandler $topicHandler */ $topicHandler = Helper::getInstance()->getHandler('Topic');
                 $post_id                                                   = Request::getInt('post_id', 0); // !empty($_REQUEST["post_id"]) ? (int)($_REQUEST["post_id"]) : 0;
-                $move                                                      = \mb_strtolower((string) Request::getString('move', '', 'GET')); // isset($_GET['move'])? strtolower($_GET['move']) : '';
+                $move                                                      = \mb_strtolower(Request::getString('move', '', 'GET')); // isset($_GET['move'])? strtolower($_GET['move']) : '';
                 $topic_id                                                  = Request::getInt('topic_id', 0); // !empty($_REQUEST["topic_id"]) ? (int)($_REQUEST["topic_id"]) : 0;
                 if (!empty($post_id)) {
                     $topicObject = $topicHandler->getByPost($post_id);

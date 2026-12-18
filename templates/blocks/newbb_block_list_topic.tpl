@@ -4,22 +4,22 @@
 <{assign var=minwidth value=200}> <{* minimum block minwidth property *}>
 <{assign var=topicwidth value=100}> <{* maximum topic width property *}>
 
-<{if $block.headers.forum}>
+<{if  !empty($block.headers.forum)}>
     <{assign var=minwidth value=$minwidth+50}>
     <{assign var=topicwidth value=$topicwidth-20}>
     <{assign var=block_forum value="width20"}>
 <{/if}>
-<{if $block.headers.views|default:''}>
+<{if  !empty($block.headers.views)}>
     <{assign var=minwidth value=$minwidth+25}>
     <{assign var=topicwidth value=$topicwidth-10}>
     <{assign var=block_view value="width10"}>
 <{/if}>
-<{if $block.headers.replies}>
+<{if  !empty($block.headers.replies)}>
     <{assign var=minwidth value=$minwidth+25}>
     <{assign var=topicwidth value=$topicwidth-10}>
     <{assign var=block_reply value="width10"}>
 <{/if}>
-<{if $block.headers.lastpost}>
+<{if  !empty($block.headers.lastpost)}>
     <{assign var=minwidth value=$minwidth+100}>
     <{assign var=topicwidth value=$topicwidth-20}>
 <{/if}>
@@ -33,7 +33,7 @@
         <{if $block.headers.replies}>
             <div class="<{$block_reply}> floatleft center"><{$block.headers.replies}></div>
         <{/if}>
-        <{if $block.headers.views|default:''}>
+        <{if  !empty($block.headers.views)}>
             <div class="<{$block_view}> floatleft center"><{$block.headers.views}></div>
         <{/if}>
         <div style="overflow: hidden;" class="center"><{$block.headers.lastpost}></div>
@@ -43,61 +43,61 @@
     <{foreach name=loop item=topic from=$block.topics}>
     <div class="<{cycle values="even,odd"}> border">
         <div class="<{$block_topic}> floatleft left">
-            <{if $block.headers.approve|default:''}>
-                <{if $topic.approve eq 1}><a href="<{$xoops_url}>/modules/newbb/<{$topic.topic_link}>&status=active#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>"><{$smarty.const._MD_NEWBB_TYPE_ADMIN}></a><{/if}>
-                <{if $topic.approve eq 0}><a href="<{$xoops_url}>/modules/newbb/<{$topic.topic_link}>&status=pending#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{$smarty.const._MD_NEWBB_TYPE_PENDING}></a><{/if}>
-                <{if $topic.approve eq -1}><a href="<{$xoops_url}>/modules/newbb/<{$topic.topic_link}>&status=deleted#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{$smarty.const._MD_NEWBB_TYPE_DELETED}></a><{/if}>
+            <{if !empty($block.headers.approve)}>
+                <{if $topic.approve == 1}><a href="<{$xoops_url}>/modules/newbb/<{$topic.topic_link}>&status=active#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>"><{$smarty.const._MD_NEWBB_TYPE_ADMIN}></a><{/if}>
+                <{if $topic.approve == 0}><a href="<{$xoops_url}>/modules/newbb/<{$topic.topic_link}>&status=pending#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{$smarty.const._MD_NEWBB_TYPE_PENDING}></a><{/if}>
+                <{if $topic.approve == -1}><a href="<{$xoops_url}>/modules/newbb/<{$topic.topic_link}>&status=deleted#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{$smarty.const._MD_NEWBB_TYPE_DELETED}></a><{/if}>
                 <br>
             <{/if}>
-            <{if $block.headers.read|default:''}><{$topic.topic_folder}><{/if}>
-            <{if $block.headers.topic}>
+            <{if  !empty($block.headers.read)}><{$topic.topic_folder}><{/if}>
+            <{if  !empty($block.headers.topic)}>
                 <a href="<{$xoops_url}>/modules/newbb/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>">
-                    <{if $block.headers.type|default:''}><{$topic.topic_title}><{else}><{$topic.topic_title_excerpt}><{/if}>
+                    <{if  !empty($block.headers.type)}><{$topic.topic_title}><{else}><{$topic.topic_title_excerpt}><{/if}>
                 </a>
-                <{if $block.headers.pagenav|default:''}><{$topic.topic_page_jump}><{/if}>
+                <{if  !empty($block.headers.pagenav)}><{$topic.topic_page_jump}><{/if}>
                 <br>
             <{/if}>
-            <{if $block.headers.attachment|default:''}><{$topic.attachment}><{/if}>
-            <{if $block.headers.lock|default:''}><{$topic.lock}><{/if}>
-            <{if $block.headers.sticky|default:''}><{$topic.sticky}><{/if}>
-            <{if $block.headers.digest|default:''}><{$topic.digest}><{/if}>
-            <{if $block.headers.poll|default:''}><{$topic.poll}><{/if}>
-            <{if $block.headers.publish|default:'' }>
+            <{if  !empty($block.headers.attachment)}><{$topic.attachment}><{/if}>
+            <{if  !empty($block.headers.lock)}><{$topic.lock}><{/if}>
+            <{if  !empty($block.headers.sticky)}><{$topic.sticky}><{/if}>
+            <{if  !empty($block.headers.digest)}><{$topic.digest}><{/if}>
+            <{if  !empty($block.headers.poll)}><{$topic.poll}><{/if}>
+            <{if  !empty($block.headers.publish)}>
                 <br>
                 <span class="xx-small">
 <{$block.headers.publish}>: <{$topic.topic_time}>
 </span>
             <{/if}>
-            <{if $topic.votes}>
+            <{if  !empty($topic.votes)}>
                 <br>
                 <span class="xx-small">
-<{if $block.headers.votes}><{$block.headers.votes}>: <{$topic.votes}><{/if}>
+<{if  !empty($block.headers.votes)}><{$block.headers.votes}>: <{$topic.votes}><{/if}>
                     <{if $block.headers.ratings}>&nbsp;<{$topic.rating_img}><{/if}>
 </span>
             <{/if}>
-            <{if $block.headers.poster|default:''}>
+            <{if  !empty($block.headers.poster)}>
                 <br>
                 <span class="xx-small">
 <{$block.headers.poster}>: <{$topic.topic_poster}>
 </span>
             <{/if}>
         </div>
-        <{if $block.headers.forum}>
+        <{if  !empty($block.headers.forum)}>
             <div class="<{$block_forum}> floatleft left"><{$topic.topic_forum_link}></div>
         <{/if}>
-        <{if $block.headers.replies}>
+        <{if  !empty($block.headers.replies)}>
             <div class="<{$block_reply}> floatleft center"><{$topic.topic_replies}></div>
         <{/if}>
-        <{if $block.headers.views|default:''}>
+        <{if  !empty($block.headers.views)}>
             <div class="<{$block_view}> floatleft center"><{$topic.topic_views}></div>
         <{/if}>
         <div style="overflow: hidden;" class="right">
-            <{if $block.headers.lastpostmsgicon}><{$topic.topic_icon}><{/if}>
-            <{if $block.headers.lastposttime}><{$topic.topic_last_posttime}><{/if}>
+            <{if  !empty($block.headers.lastpostmsgicon)}><{$topic.topic_icon}><{/if}>
+            <{if  !empty($block.headers.lastposttime)}><{$topic.topic_last_posttime}><{/if}>
             <br>
-            <{if $block.headers.lastposter}><{$topic.topic_last_poster}><{/if}>
+            <{if  !empty($block.headers.lastposter)}><{$topic.topic_last_poster}><{/if}>
             &nbsp;
-            <{if $block.headers.lastpost}><{$topic.topic_page_jump_icon}><{/if}>
+            <{if  !empty($block.headers.lastpost)}><{$topic.topic_page_jump_icon}><{/if}>
         </div>
         <div class="clear"></div>
     </div>
@@ -111,15 +111,15 @@
         <a href="<{$xoops_url}>/modules/newbb/viewpost.php"><{$smarty.const._MB_NEWBB_ALLPOSTS}></a> |
         <a href="<{$xoops_url}>/modules/newbb/list.topic.php"><{$smarty.const._MB_NEWBB_ALLTOPICS}></a> |
         <a href="<{$xoops_url}>/modules/newbb/list.topic.php?status=unread"><{$smarty.const._MD_NEWBB_UNREAD}></a> |
-        <{if $block.headers.replies}>
+        <{if  !empty($block.headers.replies)}>
             <a href="<{$xoops_url}>/modules/newbb/list.topic.php?status=unreplied"><{$smarty.const._MD_NEWBB_UNREPLIED}></a>
             |
         <{/if}>
-        <{if $block.headers.votes|default:''}>
+        <{if  !empty($block.headers.votes)}>
             <a href="<{$xoops_url}>/modules/newbb/list.topic.php?status=voted"><{$smarty.const._MD_NEWBB_VOTED}></a>
             |
         <{/if}>
-        <{if $block.headers.poll|default:''}>
+        <{if  !empty($block.headers.poll)}>
             <a href="<{$xoops_url}>/modules/newbb/list.topic.php?status=poll"><{$smarty.const._MD_NEWBB_POLL_POLL}></a>
             |
         <{/if}>

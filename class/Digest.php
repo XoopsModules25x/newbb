@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -21,7 +21,6 @@ class Digest extends \XoopsObject
 
     public function __construct()
     {
-        parent::__construct();
         $this->initVar('digest_id', \XOBJ_DTYPE_INT);
         $this->initVar('digest_time', \XOBJ_DTYPE_INT);
         $this->initVar('digest_content', \XOBJ_DTYPE_TXTAREA);
@@ -63,9 +62,9 @@ class Digest extends \XoopsObject
         global $myts;
 
         $clean = \stripslashes($text);
-        $clean = &$myts->displayTarea($clean, 1, 0, 1);
+        $clean = $myts->displayTarea($clean, 1, 0, 1);
         $clean = \strip_tags((string) $clean);
-        $clean = \htmlspecialchars($clean, \ENT_QUOTES);
+        $clean = \htmlspecialchars($clean, \ENT_QUOTES | \ENT_HTML5);
 
         return $clean;
     }

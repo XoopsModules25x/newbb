@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -21,27 +21,17 @@ use XoopsModules\Newbb;
 class UserHandler
 {
     /** @var array */
-    public array $users = [];
-    /**
-     * @readonly
-     */
-    private bool $enableGroup = true;
-    /**
-     * @readonly
-     */
-    private bool $enableOnline = true;
+    public $users = [];
     /** @var array */
-    private array $userlist = [];
-    public array $online;
+    private $userlist = [];
+    public $online;
 
     /**
      * @param bool $enableGroup
      * @param bool $enableOnline
      */
-    public function __construct(bool $enableGroup = true, bool $enableOnline = true)
+    public function __construct(private $enableGroup = true, private $enableOnline = true)
     {
-        $this->enableGroup = $enableGroup;
-        $this->enableOnline = $enableOnline;
     }
 
     public function loadUserInfo(): void
@@ -68,7 +58,7 @@ class UserHandler
         $image_online  = \newbbDisplayImage('online', \_MD_NEWBB_ONLINE);
         $image_offline = \newbbDisplayImage('offline', \_MD_NEWBB_OFFLINE);
 
-        /** @var OnlineHandler $onlineHandler */
+        /** @var Newbb\OnlineHandler $onlineHandler */
         $onlineHandler = Helper::getInstance()->getHandler('Online');
         $onlines       = $onlineHandler->checkStatus(\array_keys($this->users));
 
@@ -92,10 +82,8 @@ class UserHandler
 
         $sql    = 'SELECT user_digests, uid FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_user_stats') . ' WHERE uid IN( ' . \implode(', ', \array_keys($this->users)) . ')';
         $result = $GLOBALS['xoopsDB']->query($sql);
-        if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-            while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
-                $this->userlist[$myrow['uid']]['digests'] = (int)$myrow['user_digests'];
-            }
+        while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
+            $this->userlist[$myrow['uid']]['digests'] = (int)$myrow['user_digests'];
         }
     }
 
@@ -109,7 +97,7 @@ class UserHandler
     /**
      * @return array
      */
-    public function getUsers(): array
+    public function getUsers()
     {
         $this->loadUserInfo();
         $this->loadUserOnline();

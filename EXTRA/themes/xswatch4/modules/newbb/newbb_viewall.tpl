@@ -6,7 +6,7 @@
     <{elseif $forum_name|default:false}>
         <li class="breadcrumb-item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a></li>
     <{/if}>
-    <{if $current}>
+    <{if isset($current)}>
         <li class="breadcrumb-item active"><{$current.title}></li>
     <{/if}>
 </ol>
@@ -15,36 +15,33 @@
         <h3><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$forum_index_title}></a></h3>
     </div>
     <div class="col-md-6 col-xs-12 pull-right">
-        <{if $mode gt 1}>
+        <{if $mode >= 1}>
         <form name="form_topics_admin" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/action.topic.php" method="POST" onsubmit="if(window.document.form_topics_admin.op.value &lt; 1){return false;}">
         <{/if}>
-        <{if $viewer_level gt 1}>
+        <{if $viewer_level >= 1}>
             <!-- irmtfan hardcode removed style="padding: 5px;float: right; text-align:right;" -->
             <div class="pagenav" id="admin">
-                <{if $mode gt 1}>
+                <{if $mode >= 1}>
                     <{$smarty.const._ALL}>:
-                    <label for="topic_check1"></label>
                     <input type="checkbox" name="topic_check1" id="topic_check1" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check1');">
-                    <label>
-                        <select class="form-control" name="op">
-                            <option value="0"><{$smarty.const._SELECT}></option>
-                            <option value="delete"><{$smarty.const._DELETE}></option>
-                            <{if $status eq "pending"}>
-                                <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
-                                <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                            <{elseif $status eq "deleted"}>
-                                <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
-                            <{else}>
-                                <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                            <{/if}>
-                        </select>
-                    </label>
+                    <select class="form-control" name="op">
+                        <option value="0"><{$smarty.const._SELECT}></option>
+                        <option value="delete"><{$smarty.const._DELETE}></option>
+                        <{if $status == "pending"}>
+                            <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
+                            <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
+                        <{elseif $status == "deleted"}>
+                            <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
+                        <{else}>
+                            <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
+                        <{/if}>
+                    </select>
                     <input type="hidden" name="forum_id" value="<{$forum_id}>">
                     <input type="submit" name="submit" value="<{$smarty.const._SUBMIT}>">
                     |
                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php" target="_self"
                        title="<{$smarty.const._MD_NEWBB_TYPE_VIEW}>"><{$smarty.const._MD_NEWBB_TYPE_VIEW}></a>
-                    <!-- irmtfan remove < { elseif $mode eq 1} > to show all admin links in admin mode in the initial page loading -->
+                    <!-- irmtfan remove < { elseif $mode == 1} > to show all admin links in admin mode in the initial page loading -->
                 <{else}>
                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=active#admin" target="_self"
                        title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>"><{$smarty.const._MD_NEWBB_TYPE_ADMIN}></a>
@@ -71,8 +68,7 @@
 
         <div>
             <div>
-                <{if $menumode eq 0}>
-                    <label for="topicoption"></label>
+                <{if $menumode == 0}>
                     <select class="form-control menu" name="topicoption" id="topicoption" onchange="if(this.options[this.selectedIndex].value.length >0 )    { window.document.location=this.options[this.selectedIndex].value;}">
                         <option value=""><{$smarty.const._MD_NEWBB_TOPICOPTION}></option>
                         <option value="<{$post_link}>"><{$smarty.const._MD_NEWBB_VIEW}>
@@ -81,7 +77,7 @@
                             &nbsp;<{$smarty.const._MD_NEWBB_NEWPOSTS}></option>
                         <!-- irmtfan add a separator -->
                         <option value="">--------</option>
-                        <{foreach item=filter from=$filters}>
+                        <{foreach item=filter from=$filters|default:null}>
                             <option value="<{$filter.link}>"><{$filter.title}></option>
                         <{/foreach}>
                         <option value="">--------</option>
@@ -89,7 +85,7 @@
                             <option value="<{$filter.link}>"><{$filter.title}></option>
                         <{/foreach}>
                     </select>
-                <{elseif $menumode eq 1}>
+                <{elseif $menumode == 1}>
                     <div id="topicoption" class="menu">
                         <table>
                             <tr>
@@ -114,7 +110,7 @@
                     <script type="text/javascript">document.getElementById("topicoption").onmouseout = closeMenu;</script>
                     <div class="menubar"><a href="" onclick="openMenu(event, 'topicoption');return false;"><{$smarty.const._MD_NEWBB_TOPICOPTION|escape:'quotes'}></a>
                     </div>
-                <{elseif $menumode eq 2}>
+                <{elseif $menumode == 2}>
                     <div class="menu">
                         <ul>
                             <li>
@@ -157,31 +153,30 @@
         <div class="clear"></div>
         <br>
         <br>
-    <{if $mode gt 1}>
+    <{if $mode >= 1}>
     </form>
     <{/if}>
 
         </div> <!-- end column -->
     </div><!-- end row -->
-<table class="table table-responsive" style="width:100%;" style="text-align:center;">
+<table class="table table-responsive" width="100%" align="center">
     <!-- irmtfan hardcode removed align="left" -->
     <thead>
     <tr class="head" class="align_left">
-        <th style="width:5%;" colspan="2">
-            <{if $mode gt 1}>
+        <th width="5%" colspan="2">
+            <{if $mode >= 1}>
                 <{$smarty.const._ALL}>:
-                <label for="topic_check"></label>
                 <input type="checkbox" name="topic_check" id="topic_check" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check');">
             <{else}>
                 &nbsp;
             <{/if}>
-        </th>
-        <th><a href="<{$headers.topic.link}>"><{$headers.topic.title}></a></th>
-        <th style="text-align:center; width:15%;" nowrap="nowrap"><a href="<{$headers.forum.link}>"><{$headers.forum.title}></a></th>
-        <th style="text-align:center; width:5%;" nowrap="nowrap"> <a href="<{$headers.replies.link}>"><{$headers.replies.title}></a></th>
-        <th style="text-align:center; width:10%;" nowrap="nowrap"><a href="<{$headers.poster.link}>"><{$headers.poster.title}></a></th>
-        <th style="text-align:center; width:5%;" nowrap="nowrap"> <a href="<{$headers.views.link}>"><{$headers.views.title}></a></th>
-        <th style="text-align:center; width:15%;" nowrap="nowrap"><a href="<{$headers.lastpost.link}>"><{$headers.lastpost.title}></a></th>
+            </tth>
+            <th><a href="<{$headers.topic.link}>"><{$headers.topic.title}></a></th>
+            <th width="15%" align="center" nowrap="nowrap"><a href="<{$headers.forum.link}>"><{$headers.forum.title}></a></th>
+            <th width="5%" align="center" nowrap="nowrap"> <a href="<{$headers.replies.link}>"><{$headers.replies.title}></a></th>
+            <th width="10%" align="center" nowrap="nowrap"><a href="<{$headers.poster.link}>"><{$headers.poster.title}></a></td>
+            <th width="5%" align="center" nowrap="nowrap"> <a href="<{$headers.views.link}>"><{$headers.views.title}></a></th>
+            <th width="15%" align="center" nowrap="nowrap"><a href="<{$headers.lastpost.link}>"><{$headers.lastpost.title}></a></th>
         </tr>
     </thead>
     <tbody>
@@ -189,9 +184,8 @@
     <{foreach name=loop item=topic from=$topics}>
     <tr class="<{cycle values="even,odd"}>">
         <!-- irmtfan add topic-read/topic-new smarty variable  -->
-        <td style="width:4%;" style="text-align:center;" class="<{if $topic.topic_read eq 1 }>topic-read<{else}>topic-new<{/if}>">
-        <{if $mode gt 1}>
-            <label for="topic_id[<{$topic.topic_id}>]"></label>
+        <td width="4%" align="center" class="<{if $topic.topic_read == 1 }>topic-read<{else}>topic-new<{/if}>">
+        <{if $mode >= 1}>
             <input type="checkbox" name="topic_id[]" id="topic_id[<{$topic.topic_id}>]" value="<{$topic.topic_id}>">
         <{else}>
         <!-- irmtfan add lock -->
@@ -199,7 +193,7 @@
         <{/if}>
         </td>
         <!-- irmtfan add sticky, digest, poll -->
-        <td style="text-align:center; width:4%;"><{$topic.topic_icon}><{$topic.sticky}><br><{$topic.digest}><{$topic.poll}></td>
+        <td width="4%" align="center"><{$topic.topic_icon}><{$topic.sticky}><br><{$topic.digest}><{$topic.poll}></td>
         <!-- irmtfan remove topic_link hardcode and add topic_excerpt -->
         <td>&nbsp;<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>">
             <{$topic.topic_title}></a><{$topic.attachment|default:''}> <{$topic.topic_page_jump}>
@@ -212,19 +206,19 @@
             <{/if}>
         </td>
         <!-- irmtfan hardcode removed align="left" -->
-        <td class="align_left" style ="vertical-align: middle;"><{$topic.topic_forum_link}></td>
-        <td style="text-align:center; vertical-align: middle;"><{$topic.topic_replies}></td>
-        <td style="text-align:center; vertical-align: middle;"><{$topic.topic_poster}></td>
-        <td style="text-align:center; vertical-align: middle;"><{$topic.topic_views}></td>
+        <td class="align_left" valign="middle"><{$topic.topic_forum_link}></td>
+        <td align="center" valign="middle"><{$topic.topic_replies}></td>
+        <td align="center" valign="middle"><{$topic.topic_poster}></td>
+        <td align="center" valign="middle"><{$topic.topic_views}></td>
         <!-- irmtfan hardcode removed align="right" -->
-        <td class="align_right" style ="vertical-align: middle;"><{$topic.topic_last_posttime}><br>
+        <td class="align_right" valign="middle"><{$topic.topic_last_posttime}><br>
             <{$smarty.const._MD_NEWBB_BY}> <{$topic.topic_last_poster}>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
         </td>
     </tr>
     <{/foreach}>
     <!-- end forum topic -->
     <tr class="foot">
-    <td colspan="8" style="text-align:center;">
+    <td colspan="8" align="center">
         <{strip}>
             <form class="xoopsform" method="get" action="<{$selection.action}>">
                 <ul class="list-inline">
@@ -233,7 +227,7 @@
                     <li><{$selection.order|replace:'<select name':'<select class="form-control" name'}></li>
                     <li><{$selection.since}></li>
                 </ul>
-                <{foreach item=hidval key=hidvar from=$selection.vars}>
+                <{foreach item=hidval from=$selection.vars|default:null key=hidvar }>
                     <{if $hidval && $hidvar neq "sort" && $hidvar neq "order" && $hidvar neq "since"}>
                         <!-- irmtfan correct name="$hidvar" -->
                         <input type="hidden" name="<{$hidvar}>" value="<{$hidval}>">
@@ -249,7 +243,7 @@
 </table>
 <!-- end forum main table -->
 
-<{if $pagenav}>
+<{if isset($pagenav)}>
     <!-- irmtfan hardcode removed style="padding: 5px;float: right; text-align:right;" -->
     <div class="generic-pagination col text-right"><{$pagenav|replace:'form':'div'|replace:'id="xo-pagenav"':''|replace:' //':'/'}>
         <!-- irmtfan to solve nested forms and id="xo-pagenav" issue --></div>
@@ -269,8 +263,8 @@
     <!-- irmtfan hardcode removed style="float: right; text-align: right;" -->
     <div class="icon_right">
         <form action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get">
-            <label for="term"></label><input name="term" id="term" type="text" size="15">
-            <{foreach item=hidval key=hidvar from=$search}>
+            <input name="term" id="term" type="text" size="15">
+            <{foreach item=hidval from=$search|default:null key=hidvar }>
                 <{if $hidval }>
                     <!-- irmtfan correct name="$hidvar" -->
                     <input type="hidden" name="<{$hidvar}>" value="<{$hidval}>">
@@ -288,6 +282,6 @@
 <div class="clear"></div>
 <br>
 
-<{if $online}><{include file="db:newbb_online.tpl"}><{/if}>
+<{if isset($online)}><{include file="db:newbb_online.tpl"}><{/if}>
 <{include file='db:system_notification_select.tpl'}>
 <!-- end module contents -->

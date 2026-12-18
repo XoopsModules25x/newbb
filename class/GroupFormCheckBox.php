@@ -23,10 +23,10 @@ namespace XoopsModules\Newbb;
 class GroupFormCheckBox extends \XoopsGroupFormCheckBox
 {
     /**
-     * @param string     $caption
-     * @param string     $name
-     * @param int     $groupId
-     * @param array|null $values
+     * @param      $caption
+     * @param      $name
+     * @param      $groupId
+     * @param null $values
      */
     public function __construct($caption, $name, $groupId, $values = null)
     {
@@ -41,6 +41,7 @@ class GroupFormCheckBox extends \XoopsGroupFormCheckBox
      * @param string $prefix
      * @param array  $parentIds
      */
+    #[\Override]
     public function _renderOptionTree(&$tree, $option, $prefix, $parentIds = []): void
     {
         if ($option['id'] > 0) {
@@ -61,7 +62,7 @@ class GroupFormCheckBox extends \XoopsGroupFormCheckBox
                 $tree .= ' checked';
             }
             $tree .= ' >' . $option['name'] . '<input type="hidden" name="' . $this->getName() . '[parents][' . $option['id'] . ']" value="' . \implode(':', $parentIds) . '" ><input type="hidden" name="' . $this->getName() . '[itemname][' . $option['id'] . ']" value="' . \htmlspecialchars(
-                    (string)$option['name'],
+                    (string) $option['name'],
                     \ENT_QUOTES | \ENT_HTML5
                 ) . "\" ><br>\n";
         } else {

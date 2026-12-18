@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -21,14 +21,14 @@ require_once __DIR__ . '/header.php';
 //$xoopsOption['xoops_module_header']= $xoops_module_header;
 $GLOBALS['xoopsOption']['template_main'] = 'newbb_viewall.tpl';
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 // irmtfan new method
 if (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
     $xoopsTpl->assign(
         'xoops_module_header',
         '
     <link rel="alternate" type="application/xml+rss" title="' . $xoopsModule->getVar('name') . '" href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname', 'n') . '/rss.php" >
-    ' . @$xoopsTpl->get_template_vars('xoops_module_header')
+    ' . @$xoopsTpl->getTemplateVars('xoops_module_header')
     );
 }
 //$xoopsTpl->assign('xoops_module_header', $xoops_module_header);
@@ -38,27 +38,27 @@ require_once __DIR__ . '/include/functions.render.php';
 
 // irmtfan use require_once because it will redeclared in newbb/blocks/list_topic.php
 //require_once __DIR__ . '/./class/TopicRenderer.php';
-$topicRenderer            = TopicRenderer::getInstance();
-$topicRenderer->userlevel = $GLOBALS['xoopsUserIsAdmin'] ? 2 : (int)is_object($GLOBALS['xoopsUser']);
+$topic_renderer            = TopicRenderer::getInstance();
+$topic_renderer->userlevel = $GLOBALS['xoopsUserIsAdmin'] ? 2 : is_object($GLOBALS['xoopsUser']);
 // irmtfan if list topic block is in the page then force to parse
 if (defined('LIST_TOPIC_DEFINED')) {
-    $topicRenderer->force = true; // force against static vars
+    $topic_renderer->force = true; // force against static vars
 }
 
-$topicRenderer->is_multiple = true;
-$topicRenderer->config      = $GLOBALS['xoopsModuleConfig'];
-$topicRenderer->setVarsFromRequest('get');
+$topic_renderer->is_multiple = true;
+$topic_renderer->config      = $GLOBALS['xoopsModuleConfig'];
+$topic_renderer->setVarsFromRequest('get');
 
 $type   = Request::getInt('type', 0, 'GET');
-$status = explode(',', (string) $topicRenderer->vars['status']); // irmtfan to accept multiple status
+$status = explode(',', (string) $topic_renderer->vars['status']); // irmtfan to accept multiple status
 //irmtfan parse status for rendering topic correctly - remove here and move to TopicRenderer.php
-//$topicRenderer->parseVar('status',$status);
+//$topic_renderer->parseVar('status',$status);
 // irmtfan to accept multiple status
 $mode = count(array_intersect($status, ['active', 'pending', 'deleted'])) > 0 ? 2 : Request::getInt('mode', 0, 'GET');
 
 //$isAdmin = $GLOBALS["xoopsUserIsAdmin"];
 /* Only admin has access to admin mode */
-if ($topicRenderer->userlevel < 2) { // irmtfan use userlevel
+if ($topic_renderer->userlevel < 2) { // irmtfan use userlevel
     $mode = 0;
 }
 
@@ -68,14 +68,14 @@ if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
     $onlineHandler->render($xoopsTpl);
 }
 
-$topicRenderer->buildHeaders($xoopsTpl);
-$topicRenderer->buildFilters($xoopsTpl);
-$topicRenderer->buildTypes($xoopsTpl);
-$topicRenderer->buildCurrent($xoopsTpl);
-$topicRenderer->renderTopics($xoopsTpl);
-$topicRenderer->buildSearch($xoopsTpl);
-$topicRenderer->buildPagenav($xoopsTpl);
-$topicRenderer->buildSelection($xoopsTpl);
+$topic_renderer->buildHeaders($xoopsTpl);
+$topic_renderer->buildFilters($xoopsTpl);
+$topic_renderer->buildTypes($xoopsTpl);
+$topic_renderer->buildCurrent($xoopsTpl);
+$topic_renderer->renderTopics($xoopsTpl);
+$topic_renderer->buildSearch($xoopsTpl);
+$topic_renderer->buildPagenav($xoopsTpl);
+$topic_renderer->buildSelection($xoopsTpl);
 
 $xoopsTpl->assign('rating_enable', $GLOBALS['xoopsModuleConfig']['rating_enabled']);
 
@@ -101,12 +101,12 @@ $xoopsTpl->assign('menumode_other', $menumode_other);
 
 $xoopsTpl->assign('mode', $mode);
 $xoopsTpl->assign('status', $status);
-$xoopsTpl->assign('viewer_level', $topicRenderer->userlevel); // irmtfan use userlevel
+$xoopsTpl->assign('viewer_level', $topic_renderer->userlevel); // irmtfan use userlevel
 
-$pagetitle = sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES));
+$pagetitle = sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5));
 $xoopsTpl->assign('forum_index_title', $pagetitle);
 $xoopsTpl->assign('xoops_pagetitle', $pagetitle);
 
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

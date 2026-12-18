@@ -13,9 +13,9 @@
     </ol>
 </div>
 <div class="clear"></div>
-<{if $viewer_level gt 1}>
+<{if $viewer_level >= 1}>
     <div class="right" id="admin">
-        <{if $mode gt 1}>
+        <{if $mode >= 1}>
         <form class="form-inline" name="form_posts_admin" action="action.post.php" method="POST" onsubmit="if(window.document.form_posts_admin.op.value &lt; 1){return false;}">
             <div class="form-row align-items-center">
                 <div class="col-auto">
@@ -27,17 +27,15 @@
                     </div>
                 </div>
                 <div class="col-auto">
-                    <label>
-                        <select name="op" class="custom-select mb-2">
-                            <option value="0"><{$smarty.const._SELECT}></option>
-                            <option value="delete"><{$smarty.const._DELETE}></option>
-                            <{if $status eq "pending"}>
-                            <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
-                            <{elseif $status eq "deleted"}>
-                            <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
-                            <{/if}>
-                        </select>
-                    </label>
+                    <select name="op" class="custom-select mb-2">
+                        <option value="0"><{$smarty.const._SELECT}></option>
+                        <option value="delete"><{$smarty.const._DELETE}></option>
+                        <{if $status == "pending"}>
+                        <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
+                        <{elseif $status == "deleted"}>
+                        <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
+                        <{/if}>
+                    </select>
                 </div>
                 <input type="hidden" name="uid" value="<{$uid}>">
                 <div class="col-auto">
@@ -64,13 +62,13 @@
 <div class="clear"></div>
 <div class="text-right">
 <a id="threadtop"></a><a class="btn btn-info" href="#threadbottom" title="<{$smarty.const._MD_NEWBB_BOTTOM}>">
-    <span class="fa fa-arrow-circle-down"></span>
+    <span class="fa-solid fa-circle-arrow-down"></span>
 </a>
 </div>
 <div>
         <div class="form-row">
             <div class="col">
-                <label for="topicoption"></label><select
+                <select
                         name="topicoption" id="topicoption"
                         class="form-control  mb-2"
                         onchange="if(this.options[this.selectedIndex].value.length >0 )    { window.document.location=this.options[this.selectedIndex].value;}"
@@ -81,13 +79,13 @@
                 </select>
             </div>
             <div class="col">
-                <label for="viewmode"></label><select
+                <select
                         name="viewmode" id="viewmode"
                         class="form-control  mb-2"
                         onchange="if(this.options[this.selectedIndex].value.length >0 )    { window.document.location=this.options[this.selectedIndex].value;}"
                 >
                     <option value=""><{$smarty.const._MD_NEWBB_VIEWMODE}></option>
-                    <{foreach item=act from=$viewmode_options}>
+                    <{foreach item=act from=$viewmode_options|default:null}>
                     <option value="<{$act.link}>"><{$act.title}></option>
                     <{/foreach}>
                 </select>
@@ -102,7 +100,7 @@
 <div class="clear"></div>
 <br>
 
-<{foreach item=post from=$posts}>
+<{foreach item=post from=$posts|default:null}>
 <{include file="db:newbb_thread.tpl" topic_post=$post}>
 <!-- irmtfan hardcode removed style="padding: 5px;float: right; text-align:right;" -->
 <div class="pagenav">
@@ -117,7 +115,7 @@
 <br>
 <{/foreach}>
 
-<{if $mode gt 1}>
+<{if $mode >= 1}>
     </form>
 <{/if}>
 
@@ -125,7 +123,7 @@
 <div>
     <div class="text-right">
         <a id="threadbottom"></a><a class="btn btn-info" href="#threadtop" title="<{$smarty.const._MD_NEWBB_TOP}>">
-            <span class="fa fa-arrow-circle-up"></span>
+            <span class="fa-solid fa-circle-arrow-up"></span>
         </a>
     </div>
     <!-- irmtfan hardcode removed style="float: right; text-align:right;" -->
@@ -142,7 +140,7 @@
     </div>
     <div class="xoopsform col">
         <form action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get">
-            <label for="term"></label><input name="term" id="term" type="text" size="15">
+            <input name="term" id="term" type="text" size="15">
             <input type="hidden" name="sortby" id="sortby" value="p.post_time desc">
             <input type="hidden" name="action" id="action" value="yes">
             <input type="hidden" name="searchin" id="searchin" value="both">

@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -24,7 +24,7 @@ class XmlrssHandler
     /**
      * @return Xmlrss
      */
-    public function create(): Xmlrss
+    public function create()
     {
         $xmlrss = new Xmlrss();
 
@@ -32,13 +32,10 @@ class XmlrssHandler
     }
 
     /**
-     * @param \XoopsModules\Newbb\Xmlrss $rss
-     *
-     * @return (array|int|string)[]
-     *
-     * @psalm-return array{xml_version: string, xml_encoding: string, rss_version: string, channel_title: string, channel_link: string, channel_desc: string, channel_lastbuild: string, channel_webmaster: string, channel_editor: string, channel_category: string, channel_generator: string, channel_language: string, image_title: string, image_url: string, image_link: string, image_width: int, image_height: int, items: array}
+     * @param $rss
+     * @return array
      */
-    public function get(Xmlrss $rss): array
+    public function get(Xmlrss $rss)
     {
         $rss_array                      = [];
         $rss_array['xml_version']       = $rss->xml_version;

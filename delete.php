@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -11,18 +11,16 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
-    Forum,
     OnlineHandler,
     Post,
     StatsHandler
 };
-/** @var XoopsModules\Newbb\StatsHandler $statsHandler */
-/** @var XoopsModules\Newbb\OnlineHandler $onlineHandler */
-/** @var XoopsModules\Newbb\Post $postObject */
-/** @var XoopsModules\Newbb\ForumHandler $forumHandler */
-/** @var XoopsModules\Newbb\TopicHandler $topicHandler */
-/** @var XoopsModules\Newbb\PostHandler $postHandler */
-
+/** @var StatsHandler $statsHandler */
+/** @var OnlineHandler $onlineHandler */
+/** @var Post $postObject */
+/** @var ForumHandler $forumHandler */
+/** @var TopicHandler $topicHandler */
+/** @var PostHandler $postHandler */
 require_once __DIR__ . '/header.php';
 
 $ok = Request::getInt('ok', 0, 'POST');
@@ -40,11 +38,11 @@ foreach (['forum', 'topic_id', 'post_id', 'order', 'pid', 'act'] as $getint) {
 $viewmode = (Request::getString('viewmode', '', 'GET') && 'flat' !== Request::getString('viewmode', '', 'GET')) ? 'thread' : 'flat';
 $viewmode = $viewmode ?: (Request::getString('viewmode', '', 'POST') ?: 'flat');
 
-///** @var XoopsModules\Newbb\ForumHandler $forumHandler */
+///** @var Newbb\ForumHandler $forumHandler */
 //$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
-///** @var XoopsModules\Newbb\TopicHandler $topicHandler */
+///** @var Newbb\TopicHandler $topicHandler */
 //$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
-/** @var XoopsModules\Newbb\PostHandler $postHandler */
+///** @var Newbb\PostHandler $postHandler */
 //$postHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Post');
 
 if (!empty($post_id)) {
@@ -60,7 +58,6 @@ if (!$topic_id) {
 }
 
 $forum       = $topic->getVar('forum_id');
-/** @var Forum $forumObject */
 $forumObject = $forumHandler->get($forum);
 if (!$forumHandler->getPermission($forumObject)) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
@@ -121,7 +118,7 @@ if ($ok) {
                 $xoopsMailer->send();
             }
         }
-        $postHandler->myDelete($postObject, $isDeleteOne);
+        $postHandler->delete($postObject, $isDeleteOne);
         $forumHandler->synchronization($forum);
         $topicHandler->synchronization($topic_id);
         //        $statsHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Stats');
@@ -135,7 +132,7 @@ if ($ok) {
         redirect_header(XOOPS_URL . "/modules/newbb/viewforum.php?forum=$forum", 2, _MD_NEWBB_POSTSDELETED);
     }
 } else {
-    require_once $GLOBALS['xoops']->path('header.php');
+    require_once XOOPS_ROOT_PATH . '/header.php';
     //xoops_confirm(array('post_id' => $post_id, 'viewmode' => $viewmode, 'order' => $order, 'forum' => $forum, 'topic_id' => $topic_id, 'ok' => 1), 'delete.php', _MD_NEWBB_DEL_ONE);
     echo '<div class="confirmMsg">' . _MD_NEWBB_DEL_ONE . '<br>
           <form method="post" action="' . XOOPS_URL . '/modules/newbb/delete.php">';
@@ -165,5 +162,5 @@ if ($ok) {
             _MD_NEWBB_DEL_RELATED
         );
     }
-    require_once $GLOBALS['xoops']->path('footer.php');
+    require_once XOOPS_ROOT_PATH . '/footer.php';
 }

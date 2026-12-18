@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -13,10 +13,10 @@ namespace XoopsModules\Newbb;
 class KarmaHandler
 {
     /**
-     * @param \XoopsUser|null $user
+     * @param null $user
      * @return int
      */
-    public function getUserKarma(\XoopsUser $user = null): int
+    public function getUserKarma($user = null)
     {
         $user ??= $GLOBALS['xoopsUser'];
 
@@ -25,10 +25,10 @@ class KarmaHandler
 
     /**
      * Placeholder for calculating user karma
-     * @param \XoopsUser|string|null $user
+     * @param \XoopsUser $user
      * @return int
      */
-    public function calculateUserKarma($user = null): int
+    public function calculateUserKarma($user)
     {
         if (\is_object($user)) {
             $user_karma = $user->getVar('posts') * 50;

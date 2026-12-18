@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -22,7 +22,7 @@ class TypeHandler extends \XoopsPersistableObjectHandler
     /**
      * @param null|\XoopsDatabase $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'newbb_type', Type::class, 'type_id', 'type_name');
     }
@@ -33,7 +33,7 @@ class TypeHandler extends \XoopsPersistableObjectHandler
      * @param mixed $forums single forum ID or an array of forum IDs
      * @return array associative array of types (name, color, order)
      */
-    public function getByForum($forums = null): array
+    public function getByForum(mixed $forums = null)
     {
         $ret = [];
 
@@ -50,13 +50,13 @@ class TypeHandler extends \XoopsPersistableObjectHandler
                . '         ORDER BY l.type_order ASC';
 
         $result = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($myrow = $this->db->fetchArray($result))) {
+        if ($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) {
+            while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
                 $ret[$myrow[$this->keyName]] = [
                     'type_id'    => $myrow[$this->keyName],
                     'type_order' => $myrow['type_order'],
-                    'type_name'  => \htmlspecialchars((string)$myrow['type_name'], \ENT_QUOTES | \ENT_HTML5),
-                    'type_color' => \htmlspecialchars((string)$myrow['type_color'], \ENT_QUOTES | \ENT_HTML5),
+                    'type_name'  => \htmlspecialchars((string) $myrow['type_name'], \ENT_QUOTES | \ENT_HTML5),
+                    'type_color' => \htmlspecialchars((string) $myrow['type_color'], \ENT_QUOTES | \ENT_HTML5),
                 ];
             }
         }
@@ -71,7 +71,7 @@ class TypeHandler extends \XoopsPersistableObjectHandler
      * @param array $types
      * @return bool
      */
-    public function updateByForum(int $forum_id, array $types): bool
+    public function updateByForum($forum_id, $types)
     {
         $forum_id = (int)$forum_id;
         if (empty($forum_id)) {
@@ -103,7 +103,7 @@ class TypeHandler extends \XoopsPersistableObjectHandler
         if (!empty($types_valid)) {
             $sql = 'DELETE FROM ' . $this->db->prefix('newbb_type_forum') . ' WHERE ' . ' forum_id = ' . $forum_id . ' AND ' . // irmtfan bug fix: delete other forums types when update the type for a specific forum
                    "     {$this->keyName} NOT IN (" . \implode(', ', $types_valid) . ')';
-            if (false === ($result = $this->db->queryF($sql))) {
+            if (false === ($result = $this->db->exec($sql))) {
             }
         }
 
@@ -115,7 +115,7 @@ class TypeHandler extends \XoopsPersistableObjectHandler
                     continue;
                 }
                 $sql = 'UPDATE ' . $this->db->prefix('newbb_type_forum') . " SET type_order = {$order}" . " WHERE  {$this->keyName} = {$key} AND forum_id = {$forum_id}";
-                if (false === ($result = $this->db->queryF($sql))) {
+                if (false === ($result = $this->db->exec($sql))) {
                 }
             }
         }
@@ -128,7 +128,7 @@ class TypeHandler extends \XoopsPersistableObjectHandler
                 $type_query[] = "({$key}, {$forum_id}, {$order})";
             }
             $sql = 'INSERT INTO ' . $this->db->prefix('newbb_type_forum') . ' (type_id, forum_id, type_order) ' . ' VALUES ' . \implode(', ', $type_query);
-            if (false === ($result = $this->db->queryF($sql))) {
+            if (false === ($result = $this->db->exec($sql))) {
                 //xoops_error($this->db->error());
             }
         }
@@ -143,7 +143,8 @@ class TypeHandler extends \XoopsPersistableObjectHandler
      * @param bool              $force  flag to force the query execution despite security settings
      * @return bool
      */
-    public function delete(\XoopsObject $object, $force = true): bool
+    #[\Override]
+    public function delete(\XoopsObject $object, $force = true)
     {
         if (!\is_object($object) || !$object->getVar($this->keyName)) {
             return false;
@@ -177,15 +178,15 @@ class TypeHandler extends \XoopsPersistableObjectHandler
      * @param string $field_object
      * @return bool   true on success
      */
-    public function cleanOrphan($table_link = '', $field_link = '', $field_object = ''): bool //cleanOrphan()
+    public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
         /* clear forum-type links */
         $sql = 'DELETE FROM ' . $this->db->prefix('newbb_type_forum') . " WHERE ({$this->keyName} NOT IN ( SELECT DISTINCT {$this->keyName} FROM {$this->table}) )";
-        $this->db->queryF($sql);
+        $this->db->exec($sql);
 
         /* reconcile topic-type link */
         $sql = 'UPATE ' . $this->db->prefix('newbb_topics') . " SET {$this->keyName} = 0" . " WHERE ({$this->keyName} NOT IN ( SELECT DISTINCT {$this->keyName} FROM {$this->table}) )";
-        $this->db->queryF($sql);
+        $this->db->exec($sql);
 
         return true;
     }

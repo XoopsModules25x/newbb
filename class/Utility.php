@@ -4,6 +4,8 @@ namespace XoopsModules\Newbb;
 
 use Xmf\Module\Helper\Cache;
 
+/** @var Helper $helper */
+
 /**
  * Class Utility
  */
@@ -34,7 +36,7 @@ class Utility extends Common\SysUtility
      *
      * @return bool
      */
-    public static function userIsAdmin(): bool
+    public static function userIsAdmin()
     {
         $helper = Helper::getInstance();
 
@@ -45,12 +47,23 @@ class Utility extends Common\SysUtility
         }
 
         if ($GLOBALS['xoopsUser']) {
-//            $newbbIsAdmin = $GLOBALS['xoopsUser']->isAdmin($helper->getModule()->getVar('mid'));
-            $newbbIsAdmin = $helper->isUserAdmin();
+            $newbbIsAdmin = $GLOBALS['xoopsUser']->isAdmin($helper->getModule()->getVar('mid'));
         } else {
             $newbbIsAdmin = false;
         }
 
         return $newbbIsAdmin;
+    }
+
+    /**
+     * Whether the configured poll module can be used: installed, active and XoopsPoll
+     * 2.0.1 or later. Module versions are compared as XOOPS version strings such as
+     * "2.1.0".
+     */
+    public static function isPollModuleSupported($module): bool
+    {
+        return $module instanceof \XoopsModule
+               && (bool)$module->getVar('isactive')
+               && \version_compare((string)$module->getVar('version'), '2.0.1', '>=');
     }
 }

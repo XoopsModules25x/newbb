@@ -1,9 +1,9 @@
 <div class="alert alert-success"> <{$search_info}> </div>
 <br>
-<{if $results}>
-        <table class="table" style="border: 0; padding: 0; border-collapse: collapse; border-spacing: 0; width: 95%; text-align:center;">
+<{if isset($results)}>
+    <table class="table" border="0" cellpadding="0" cellspacing="0" align="center" width="95%">
         <thead>
-        <tr class="head" style="text-align:center;">
+        <tr class="head" align="center">
             <th><{$smarty.const._MD_NEWBB_FORUMC}></th>
             <th><{$smarty.const._MD_NEWBB_SUBJECT}></th>
             <th><{$smarty.const._MD_NEWBB_AUTHOR}></th>
@@ -14,7 +14,7 @@
         <!-- start search results -->
         <{section name=i loop=$results}>
         <!-- start each result -->
-        <tr style="text-align:center;">
+        <tr align="center">
             <td class="even"><a href="<{$results[i].forum_link}>"><{$results[i].forum_name}></a></td>
             <!-- irmtfan hardcode removed align="left" -->
             <td class="odd" id="align_left"><a href="<{$results[i].link}>"><{$results[i].title}></a></td>
@@ -23,7 +23,7 @@
         </tr>
         <!-- START irmtfan add show search -->
         <{if $results[i].post_text }>
-        <tr style="text-align:center;">
+        <tr align="center">
             <td class="even"></td>
             <td class="odd"><{$results[i].post_text}></td>
             <td class="even"></td>

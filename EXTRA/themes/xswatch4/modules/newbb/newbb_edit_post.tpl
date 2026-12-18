@@ -7,8 +7,8 @@
     <li class="breadcrumb-item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a></li>
 
     <!-- If is subforum-->
-    <{if $parentforum}>
-    <{foreach item=forum from=$parentforum}>
+    <{if isset($parentforum)}>
+    <{foreach item=forum from=$parentforum|default:null}>
     <li class="breadcrumb-item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a></li>
     <{/foreach}>
     <{/if}>
@@ -32,11 +32,11 @@
 <{/if}>
 
 <{if $post_preview|default:''}>
-    <table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>
-        <tr style="vertical-align: top;">
+    <table width='100%' class='outer' cellspacing='1'>
+        <tr valign="top">
             <td class="head"><{$post_preview.subject}></td>
         </tr>
-        <tr style="vertical-align: top;">
+        <tr valign="top">
             <td><{$post_preview.meta}><br><br>
                 <{$post_preview.content}>
             </td>
@@ -49,8 +49,8 @@
 <form name="<{$form_post.name}>" id="<{$form_post.name}>" action="<{$form_post.action}>"
       method="<{$form_post.method}>" <{$form_post.extra}> >
 	  <div class="form-group row">
-        <{foreach item=element from=$form_post.elements}>
-       <{if $element.hidden|default:false != true}>
+        <{foreach item=element from=$form_post.elements|default:null}>
+       <{if $element.hidden != true}>
 			<label class="col-xs-12 col-sm-2 col-form-label text-sm-right">
 				<{$element.caption|default:''}>
                 <{if $element.required|default:''}><span class="caption-required">*</span><{/if}>
@@ -64,8 +64,8 @@
         <{/if}>
         <{/foreach}>
 		</div>
-    <{foreach item=element from=$form_post.elements}>
-    <{if $element.hidden|default:false == true}>
+    <{foreach item=element from=$form_post.elements|default:null}>
+    <{if $element.hidden == true}>
         <{$element.body}>
     <{/if}>
     <{/foreach}>
@@ -75,12 +75,12 @@
 <br>
 
 <{if $posts_context|default:''}>
-    <table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>
-        <{foreach item=post from=$posts_context}>
-        <tr style="vertical-align: top;">
+    <table width='100%' class='outer' cellspacing='1'>
+        <{foreach item=post from=$posts_context|default:null}>
+        <tr valign="top">
             <td class="head"><{$post.subject}></td>
         </tr>
-        <tr style="vertical-align: top;">
+        <tr valign="top">
             <td><{$post.meta}><br><br>
                 <{$post.content}>
             </td>

@@ -1,19 +1,43 @@
+<h1>NewBB changelog</h1>
+
+<h2>5.1.0 RC2 [2026-12-17]</h2>
+
+- Require XOOPS 2.7.5 or later and stop installation on older versions before any database changes.
+
+- Restore keyword and author search, since and topic alternatives, global and forum-specific moderation, unread posts without a read marker, and orphan forum repair.
+
+<h2>5.1.0 RC1 [2026-12-14]</h2>
+
+XOOPS 2.5.11+, PHP 8.2+
+
+- Apply built-in forum permissions until an administrator saves a template. Registered users can post directly. Guests can read the starter forum only by default.
+- Show the effective defaults in administration and the installation log. Respect saved templates, including groups left out of the template.
+- Use the installed module ID for sample permissions. Keep temporary attachments available while a post is being written.
+- Support polls with XoopsPoll 2.0.1 or later and correct poll voting.
+- Restore PHP 8.2 compatibility and correct the Userlog integration signature.
+- Exclude historical theme examples and two development database snapshots from the release archive. Keep the installation schema, migrations and sample forums.
+- Add a private reporting link for NewBB through GitHub Security Advisories.
+
 <h5>5.1.0 Beta 7 [NOT RELEASED]</h5>  Dev: XOOPS 2.5.11-Beta2, PHP 7.4.32, PHP 8.2.0 RC5
 <hr>
-- string typecasting for htmlspecialchars() (mamba)
 
-<h5>5.1.0 Beta 6 [2022-10-27]</h5>  Dev: XOOPS 2.5.11-Beta2, PHP 7.4.32, PHP 8.2.0 RC5
+- PHP 8.2 updates (mamba)
+
+<h5>5.1.0 Beta 6 [NOT RELEASED]</h5>  Dev: XOOPS 2.5.11-Beta2, PHP 7.4.32, PHP 8.2.0 RC5
 <hr>
+
 - PHP 8.2 updates (mamba)
 
 
 <h5>5.1.0 Beta 5 [2022-02-22]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.22, PHP 8.0.8
 <hr>
+
 - index.html in /preloads (mamba)
 - semantic versioning (mamba)
 
 <h5>5.01 Beta 5 [NOT RELEASED]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.22, PHP 8.0.8
 <hr>
+
 - removed NEWBB_ADMIN_DEFINED from admin.php (JJDai)
 - fixed "Parameter must be an array or an object that implements Countable" (cesagonchu/mamba)
 - changed _MD_NEWBB_NEWBB_TYPE to _MD_NEWBB_TYPE (alain01/mamba)
@@ -25,6 +49,7 @@
 
 <h5>5.01 Beta 4 [2021-03-21]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.16, PHP 8.0.3
 <hr>
+
 - Update functions.image.php (BigKev73)
 - various cosmetics/updates (mamba)
 - add TestdataButtons.php (mamba)
@@ -32,6 +57,7 @@
 
 <h5>5.01 Beta 3 [2021-02-14]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.14, PHP 8.0.2
 <hr>
+
 - 'isset' replaced with coalesce (mamba)
 - rename $newbbpermHandler (mamba)
 - update  PHPDoc Return type (mamba)
@@ -47,6 +73,7 @@
 
 <h5>5.01 Beta 2 [2021-01-28]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.14, PHP 8.0.1
 <hr>
+
 - Added to make jump ICON, jump and scroll to the correct "last post" (BigKev73)
 - Added addition modifications to make "last post" links scroll to correct location on page (BigKev73)
 - Added additional changes for scrolling to last post (BigKev73)
@@ -55,6 +82,7 @@
 
 <h5>5.01 Beta 1 [2021-01-26]</h5>  Dev: XOOPS 2.5.11, PHP 7.4.14, PHP 8.0.1
 <hr>
+
 - Facebook UI Style Rating (xd9527/mamba)
 - fix $status (goffy/zyspec)
 - fix split bug (bioskop/mamba)
@@ -75,17 +103,20 @@
 
 <h5>5.00 Final (XOOPS 2.5.10) [2019-04-30]</h5>  Dev: Xoops 2.5.10, PHP 7.3.4
 <hr>
+
 - reversed to while (list()) (mamba)
 - reversed strict in_array (mamba)
 -
 
 <h5>5.00 RC1 (XOOPS 2.5.10) [2019-02-09]</h5>  Dev: Xoops 2.5.10, PHP 7.3.2
 <hr>
+
 - fix for Criteria('1', 1) (geekwright/mamba)
 
 
 <h5>5.00 Beta 2 (XOOPS 2.5.10) [NOT RELEASED]</h5>  Dev: Xoops 2.5.10, PHP 7.3.1
 <hr>
+
 - remove old configs (alfredsx)
 - cosmetics (mamba)
 - fix $isColorpicker (mamba)
@@ -93,6 +124,7 @@
 
 <h5>5.00 Beta 1 (XOOPS 2.5.10) [NOT RELEASED]</h5>  Dev: Xoops 2.5.10, PHP 7.3.1
 <hr>
+
 - RGB to HEX (mamba)
 - changed exit() to die() (mamba)
 - assignment in Condition (mamba)
@@ -107,6 +139,7 @@
 
 <h5>5.00 Alpha (XOOPS 2.5.9)  (NOT RELEASED)</h5>
 <hr>
+
 - Remove use of Art framework (geekwright)
 - standardize names of classes, tables and constants to include "newbb" (geekwright)
 - Use XMF whenever practical (geekwright)
@@ -120,11 +153,13 @@
 
 <h5>4.33 RC 13  (XOOPS 2.5.8)      (NOT RELEASED)</h5>
 <hr>
+
 - code cosmetics (mamba)
 - standardize br tags (mamba)
 
 <h5>4.33 RC 12  (XOOPS 2.5.8)      (2016-04-03)</h5>
 <hr>
+
 - removed @version (mamba)
 - added auto-creation of /upload folders (aitor/mamba)
 - added admin_footer.php (mamba)
@@ -132,12 +167,14 @@
 
 <h5>4.33 RC 11  (XOOPS 2.5.8)      (2016-03-14)</h5>
 <hr>
+
 - issue 14: SEO images (slider84/montuy337513)
 - issue 18: Array to string (cesagonchu/mamba)
 - PHP7 and XOOPS 2.5.8 updates (mamba)
 
 <h5>4.33 RC 10                   (2015-11-15)</h5>
 <hr>
+
 - moved all images, CSS, and JS files to /assets (mamba)
 - renamed .html Smarty templates to .tpl (mamba)
 - removed closing php tags (mamba)
@@ -161,6 +198,7 @@
 
 <h5>4.33         11/20/2012 (changes by Irmtfan)</h5>
 <hr>
+
 - fixed .htaccess (Trabis)
 - Changing TYPE to ENGINE (mamba)
 - bug fix: Prune function (mamba)
@@ -230,6 +268,7 @@
 
 <h5>4.3                         08/25/2012</h5>
 <hr>
+
  1 Fix Cache Config for SEO
  2 Fix Typos in templates
  3 Fix Nav for SEO
@@ -261,6 +300,7 @@
 
 <h5>4.2                         02/08/2012</h5>
 <hr>
+
  1 Fix Smilies are not displayed
  2 Fix View Avatars
  3 Fix Page Numbers views
@@ -273,6 +313,7 @@
 
 <h5>4.1                         11/26/2011</h5>
 <hr>
+
  1 Remove fpdf and add tcpdf in Framworks
  2 Fix view avatar und rank
  3 New cat resize
@@ -293,6 +334,7 @@
 
 <h5>4.03 beta3                  08/08/2010</h5>
 <hr>
+
  1 Fix error and change templates
  2 Fix BB-Code in description cat and forums
  3 enabe/disable Toolbar in threads
@@ -316,6 +358,7 @@
 
 <h5>4.02 beta2                  02/01/2010</h5>
 <hr>
+
 1 Bugfix width PHP5.3 is installed (dhcst)
 2 Bugfix width cache (dhcst)
 3 Bugfix add new categorie (dhcst)
@@ -328,6 +371,7 @@
 
 <h5>4.01 alpha              December 25th, 2009</h5>
 <hr>
+
 1 Remove dependence Frameworks (dhcst)
 2 delete xoopslogger views (dhcst)
 3 Adding Groupmoderation (dhcst)
@@ -336,6 +380,7 @@
 
 <h5>4.00 alpha              November 18th, 2007</h5>
 <hr>
+
 1 Code refactored, not finished yet (phppp)
 2 Added forum-specific topic type (phppp)
 3 Implemented tag functionality (phppp)
@@ -349,12 +394,14 @@
 
 <h5>3.08                    Jan 3rd, 2007</h5>
 <hr>
+
 1 Bugfix for user stats (jorff, agl)
 2 Bugfix for reading new posts
 
 
 <h5>3.07                October 29th, 2006</h5>
 <hr>
+
 1 Bugfix for permission template (js related)
 2 Added support for FCKeditor upload
 3 Added support for extended xcode which allows flash/wmplayer/...
@@ -363,11 +410,13 @@
 
 <h5>3.06   October 8th, 2006</h5>
 <hr>
+
 Bugfix version
 
 
 <h5>3.05                    July 22nd, 2006</h5>
 <hr>
+
 1 Bugfix for notifying new replies for a specific topic
 2 Bugfix for permission check when moving a post
 3 Removed inherition of view mode and post order from system-wide preference
@@ -379,12 +428,14 @@ Bugfix version
 
 <h5>3.04 Final              June 3rd, 2006</h5>
 <hr>
+
 1 MySQL syntax for data synchronization for different versions
 2 xhtml fixes
 3 bugfix for group permission check form (reported by Aries)
 
 <h5>3.04 RC4                    May 27th, 2006</h5>
 <hr>
+
 1 Bugfix for topic title transfered from post subject
 2 Added topic check before storing post (reported by marco)
 3 Removed unnecessary forum option 'allow_attachments'
@@ -392,6 +443,7 @@ Bugfix version
 
 <h5>3.04 RC3                May 20th, 2006</h5>
 <hr>
+
 1 Fixed bugs in print.php (reported by ideiafacil)
 2 Code correction for performance and cleaning up
 3 Partial improvement on permission precision
@@ -400,6 +452,7 @@ Bugfix version
 
 <h5>3.04 RC2                May 9th, 2006</h5>
 <hr>
+
 1 Fixed bugs reported on xoops.org
 2 Created object handler for post_text
 3 Changed fields in TABLE bb_forums
@@ -407,6 +460,7 @@ Bugfix version
 
 <h5>3.04 RC                 May 8th, 2006</h5>
 <hr>
+
 1 category, forum, topic, post, report, rate refactoring
 2 Added reading records options: cookie, database (inspired by Ajout Gizmhail)
 3 Added data synchronization
@@ -416,6 +470,7 @@ Bugfix version
 
 <h5>3.03                    Apr 26th, 2006</h5>
 <hr>
+
 1 Fixed rss+xml rel link (by CeBepuH)
 2 Fixed typo in "pm" path for "transfer" (by CeBepuH)
 3 Fixed clear property in newbb.css (by CeBepuH)
@@ -425,6 +480,7 @@ Bugfix version
 
 <h5>3.02                    Apr 23rd, 2006</h5>
 <hr>
+
 1 Fixed URL iteration for menumode (reported by genetailor)
 2 Skip cache for edit pages
 3 Charset completeness for PDF maker (reported by domecc)
@@ -436,32 +492,38 @@ Bugfix version
 
 <h5>3.01                Feb 22th, 2006</h5>
 <hr>
+
 Fixed bugs in permission management
 Fixed bugs in formloader
 
 <h5>3.0 RC2                 Feb 10th, 2006</h5>
 <hr>
+
 Fixed bugs in user select
 Fixed bugs in permission management
 
 <h5>3.0 RC1                 Jan 29th, 2006</h5>
 <hr>
+
 Compatible with XOOPS 2.0, 2.2, 2.3
 
 
 <h5>2.32</h5>
 <hr>
+
 1 DB query optimization
 
 
 <h5>2.31</h5>
 <hr>
+
 1 bugfixes
 2 speed improvement
 
 
 <h5>2.3</h5>
 <hr>
+
 1 moderator accessible distributed batch threads/posts management (approval, edit, move, delete, merge, split)
 2 moderator accessible distributed user/IP suspension management
 3 trashcan implemented
@@ -471,6 +533,7 @@ Compatible with XOOPS 2.0, 2.2, 2.3
 
 <h5>2.2</h5>
 <hr>
+
 1 block/profile/css/adminmenu/encoding related content upgraded to XOOPS 2.2
 2 XOOPS editor framework implemented
 3 permission management separated from forum/category and default permission set and management added
@@ -485,11 +548,13 @@ Compatible with XOOPS 2.0, 2.2, 2.3
 
 <h5>1.15</h5>
 <hr>
+
 1 fix for aged security problem (XSS)
 
 
 <h5>1.14</h5>
 <hr>
+
 1 bugfix for inactive user posting (Reported by Aries @ xoops.org.cn)
 2 bugfix for deleting topic with poll (Reported by gropius @ xoops.org.cn)
 3 change default value for displaying forum topic time duration (Reported by Zjerre @ xoops.org)
@@ -498,6 +563,7 @@ Compatible with XOOPS 2.0, 2.2, 2.3
 
 <h5>1.13</h5>
 <hr>
+
 1 bugfix for IP recording (Reported by alitan @ xoops.org)
 2 changing time display for "Today/yesterday ..." (Reported by alitan @ xoops.org)
 3 adding post link (Preliminary solution by ackbarr && Suggested by Peekay @ xoops.org)
@@ -516,6 +582,7 @@ Compatible with XOOPS 2.0, 2.2, 2.3
 
 <h5>1.12</h5>
 <hr>
+
 1 login on-fly in "quick reply" (requested by Rou4 @ XOOPS CHINA)
 2 sort order in viewpost.php (reported by kmac @ XOOPS CHINA)
 3 bugfix for time display (reported by kmac @ XOOPS CHINA)
@@ -528,6 +595,7 @@ Compatible with XOOPS 2.0, 2.2, 2.3
 
 <h5>1.11</h5>
 <hr>
+
 1 re-write user info renderer
 2 bugfix for poster display in thread mode (reported by iamtj @ XOOPS CHINA)
 3 correction of deleting post message (reported by iamtj @ XOOPS CHINA)
@@ -537,6 +605,7 @@ Compatible with XOOPS 2.0, 2.2, 2.3
 
 <h5>1.10</h5>
 <hr>
+
 1 bugfix and layout improvement (suggested by iamtj @ XOOPS CHINA, fast reply in thread mode, anonymous button, register to post ...)
 2 rolling back "RSS enable" (requested by Aries @ XOOPS CHINA, CeBepuH @ XOOPS)
 3 bugfix for template dir in rss.php (reported by jodn007 @ XOOPS CHINA)
@@ -554,6 +623,7 @@ Compatible with XOOPS 2.0, 2.2, 2.3
 
 <h5>1.00</h5>
 <hr>
+
 Changelog over NewBB 2.02:
 1 CBB uses the same DB stucture/data with NewBB 2, it is convenient to switch between current CBB and current NewBB 2.
 2 bugfixes for NewBB 2.02

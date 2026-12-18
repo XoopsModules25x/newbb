@@ -5,7 +5,7 @@
             <div class="_col_end"><{$smarty.const._MB_NEWBB_COUNT}></div>
             <div class="clear"></div>
         </div>
-        <{foreach item=author key=uid from=$block.authors}>
+        <{foreach item=author from=$block.authors|default:null key=uid }>
         <div class="align_center <{cycle values="even,odd"}>">
             <div class="block_compact_topic floatleft"><a href="<{$xoops_url}>/userinfo.php?uid=<{$uid}>"><{$author.name}></a></div>
             <div class="_col_end"><{$author.count}></div>
@@ -13,7 +13,7 @@
         </div>
     <{/foreach}>
     <{elseif $block.disp_mode == 1}>
-        <{foreach item=author key=uid from=$block.authors}>
+        <{foreach item=author from=$block.authors|default:null key=uid }>
         <div class="align_center <{cycle values="even,odd"}>">
             <div><a href="<{$xoops_url}>/userinfo.php?uid=<{$uid}>"><{$author.name}></a> <{$author.count}></div>
             <div class="clear"></div>

@@ -16,21 +16,21 @@
                 </div>
             </div>
 
-            <{if $viewer_level gt 1}>
+            <{if $viewer_level >= 1}>
             <br>
             <div class="row">
                 <div class="col">
                     <strong><{$smarty.const._MD_NEWBB_TOPIC}>:</strong>
                         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=active#admin" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>" class="btn btn-primary">
-                            <span class="fa fa-tasks" aria-hidden="true"></span>
+                            <span class="fa-solid fa-list-check" aria-hidden="true"></span>
                         </a>
 
                         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=pending#admin" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>" class="btn btn-primary">
-                            <span class="fa fa-check-square-o" aria-hidden="true"></span> <{if $wait_new_topic|default:''}><span class="badge badge-light badge-pill"><{$wait_new_topic}></span><{/if}>
+                            <span class="fa-solid fa-square-check" aria-hidden="true"></span> <{if $wait_new_topic|default:''}><span class="badge badge-light badge-pill"><{$wait_new_topic}></span><{/if}>
                         </a>
 
                         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=deleted#admin" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>" class="btn btn-danger">
-                            <span class="fa fa-trash-o" aria-hidden="true"></span> <{if $delete_topic|default:''}><span class="badge badge-light badge-pill"><{$delete_topic}></span><{/if}>
+                            <span class="fa-solid fa-trash-can" aria-hidden="true"></span> <{if $delete_topic|default:''}><span class="badge badge-light badge-pill"><{$delete_topic}></span><{/if}>
                         </a>
                 </div>
             </div>
@@ -40,29 +40,29 @@
                     <strong><{$smarty.const._MD_NEWBB_POST2}>:</strong>
 
                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=active#admin" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>" class="btn btn-primary">
-                        <span class="fa fa-tasks" aria-hidden="true"></span>
+                        <span class="fa-solid fa-list-check" aria-hidden="true"></span>
                     </a>
 
                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=pending#admin" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>" class="btn btn-primary">
-                        <span class="fa fa-check-square-o" aria-hidden="true"></span> <{if $wait_new_post|default:''}><span class="badge badge-light badge-pill"><{$wait_new_post}></span><{/if}>
+                        <span class="fa-solid fa-square-check" aria-hidden="true"></span> <{if $wait_new_post|default:''}><span class="badge badge-light badge-pill"><{$wait_new_post}></span><{/if}>
                     </a>
 
                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=deleted#admin" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>" class="btn btn-primary">
-                        <span class="fa fa-trash-o" aria-hidden="true"></span> <{if $delete_post|default:''}><span class="badge badge-light badge-pill"><{$delete_post}></span><{/if}>
+                        <span class="fa-solid fa-trash-can" aria-hidden="true"></span> <{if $delete_post|default:''}><span class="badge badge-light badge-pill"><{$delete_post}></span><{/if}>
                     </a>
 
                     <{if $report_post|default:''}>
                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/admin/admin_report.php" title="_MD_NEWBB_REPORT" class="btn btn-primary">
-                        <span class="fa fa-thumbs-o-down" aria-hidden="true"></span> <span class="badge badge-light badge-pill"><{$reported_coun}></span>
+                        <span class="fa-solid fa-thumbs-down" aria-hidden="true"></span> <span class="badge badge-light badge-pill"><{$reported_coun.badge-pillt}></span>
                     </a>
                     <{/if}>
 
                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/moderate.php" title="<{$smarty.const._MD_NEWBB_TYPE_SUSPEND}>" class="btn btn-primary">
-                        <span class="fa fa-ban" aria-hidden="true">
+                        <span class="fa-solid fa-ban" aria-hidden="true">
                     </a>
 
                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/admin/index.php" title="<{$smarty.const._MD_NEWBB_ADMINCP}>" class="btn btn-primary">
-                        <span class="fa fa-cogs" aria-hidden="true"></span>
+                        <span class="fa-solid fa-gear" aria-hidden="true"></span>
                     </a>
                 </div>
             </div>
@@ -71,11 +71,11 @@
     </div>
 
     <table class="table table-hover">
-        <{foreach item=category from=$categories}><!-- Forum categories -->
+        <{foreach item=category from=$categories|default:null}><!-- Forum categories -->
         <thead>
         <tr class="thead-light">
             <th scope="col" colspan="5">
-                <span class="fa fa-list"></span>
+                <span class="fa-solid fa-list"></span>
                 <span class="font-weight-bold"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.cat_id}>" title="<{$category.cat_title}>"><{$category.cat_title}></a></span>
                 <br><small><{$category.cat_description}></small>
             </th>
@@ -89,7 +89,7 @@
         </tr>
         </thead>
         <tbody>
-        <{foreach item=forum from=$category.forums}>
+        <{foreach item=forum from=$category.forums|default:null}>
         <tr>
             <td><{$forum.forum_folder|default:''}></td>
             <td><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" title="<{$forum.forum_name}>"><{$forum.forum_name}></a>
@@ -102,14 +102,14 @@
                 <br>
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?post_id=<{$forum.forum_lastpost_id}>">
                     <{$forum.forum_lastpost_subject}>
-                    <span class="fa fa-forward" aria-hidden="true" title="<{$smarty.const._MD_NEWBB_GOTOLASTPOST}>"></span>
+                    <span class="fa-solid fa-forward" aria-hidden="true" title="<{$smarty.const._MD_NEWBB_GOTOLASTPOST}>"></span>
                 </a>
                 <{else}>
                 <{$smarty.const._MD_NEWBB_NOTOPIC}>
                 <{/if}>
                 <{if $forum.subforum|default:false}>
-                <br><{$smarty.const._MD_NEWBB_SUBFORUMS}> <i class="fa fa-chevron-down" aria-hidden="true"></i>
-                <{foreach item=subforum from=$forum.subforum|default:false}><br>
+                <br><{$smarty.const._MD_NEWBB_SUBFORUMS}> <i class="fa-solid fa-chevron-down" aria-hidden="true"></i>
+                <{foreach item=subforum from=$forum.subforum|default:null}><br>
                 [<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$subforum.forum_id}>"><{$subforum.forum_name}></a>]
                 <{/foreach}>
                 <{/if}>
@@ -131,7 +131,7 @@
             <div class="col-md-8 mb10">
                 <form class="input-group" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="post" name="search" id="search"
                       role="search">
-                    <label for="term"></label><input name="term" id="term" type="text" class="form-control" placeholder="<{$smarty.const.THEME_NEWBB_SEARCH_FORUM}>">
+                    <input name="term" id="term" type="text" class="form-control" placeholder="<{$smarty.const.THEME_NEWBB_SEARCH_FORUM}>">
                     <input type="hidden" name="forum" id="forum" value="all">
                     <input type="hidden" name="sortby" id="sortby" value="p.post_time desc">
                     <input type="hidden" name="searchin" id="searchin" value="both">
@@ -146,7 +146,7 @@
             </div>
         </div>
 
-        <{if $currenttime}>
+        <{if isset($currenttime)}>
             <div class="row">
                 <div class="col-lg-12"><h3 class="nompl"><{$online.statistik}> <{$smarty.const._MD_NEWBB_STATS}></h3></div>
                 <div class="col-sm-6 col-md-6">
@@ -179,7 +179,7 @@
 
                 <div class="col-sm-6 col-md-6">
                     <ul class="list-unstyled lw30">
-                        <{if $userstats}>
+                        <{if isset($userstats)}>
                             <li><{*$userstats.lastvisit*}>
                                 <{$userstats.lastpost}>
                             </li>
@@ -188,7 +188,7 @@
                         <li><{$smarty.const._MD_NEWBB_TODAYTOPICSC}> <{$stats[0].topic.day|default:0}></li>
                         <li><{$smarty.const._MD_NEWBB_TODAYPOSTSC}> <{$stats[0].post.day|default:0}></li>
 
-                        <{if $userstats}>
+                        <{if isset($userstats)}>
                             <li><{$userstats.topics}> | <{$userstats.posts}></li>
                             <{if $userstats.digests}>
                                 <li><{$userstats.digests}></li>
@@ -200,12 +200,12 @@
             </div>
         <{/if}>
 
-        <{if $online}>
+        <{if isset($online)}>
             <{include file="db:newbb_online.tpl"}>
         <{/if}>
 
         <a title="NewBB" href="https://xoops.org" class="btn btn-success">NewBB Version <{$version}></a>
-        <{if $rss_button}>
+        <{if isset($rss_button)}>
             <div class="text-right">
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?c=<{$viewcat}>" target="_blank" title="RSS FEED">
                     <{$rss_button}>

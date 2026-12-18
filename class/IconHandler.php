@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -36,23 +36,23 @@ class IconHandler
     /**
      * reference to XOOPS template
      */
-    public \XoopsTpl $template;
+    public $template;
     /**
      * image set
      */
-    private array $forumImage = [];
+    private $forumImage = [];
     /**
      * prefix
      */
-    private string $prefix = '';
+    private $prefix = '';
     /**
      * postfix, including extension
      */
-    private string $postfix = '.png';
+    private $postfix = '.png';
     /**
      * images to be assigned to template
      */
-    private array $images = [];
+    private $images = [];
 
     /**
      * Constructor
@@ -65,7 +65,7 @@ class IconHandler
      * Access the only instance of this class
      * @return IconHandler
      */
-    public static function getInstance(): IconHandler
+    public static function getInstance()
     {
         static $instance;
         if (null === $instance) {
@@ -77,14 +77,14 @@ class IconHandler
 
     /**
      * TODO: get compatible with new theme engine
-     * @param string  $type
+     * @param         $type
      * @param string  $dirname
      * @param string  $default
      * @param string  $endDir
-     * @return string
+     * @return mixed
      */
     // START irmtfan - improve to get other "end dirnames" like "css" and "js" - change images with $endDir
-    public function getPath(string $type, string $dirname = 'newbb', string $default = '', string $endDir = 'images'): string
+    public function getPath($type, $dirname = 'newbb', $default = '', $endDir = 'images')
     {
         static $paths;
         if (isset($paths[$endDir . '/' . $type])) {
@@ -94,7 +94,7 @@ class IconHandler
         $theme_path = $this->template->currentTheme->path;
         $rel_dir    = "modules/{$dirname}/{$endDir}";
         // START irmtfan add default for all pathes
-        if (($default === '' || $default === '0')) {
+        if (empty($default)) {
             $path = \is_dir($theme_path . "/{$rel_dir}/{$type}/") ? $theme_path . "/{$rel_dir}/{$type}" : (\is_dir(\XOOPS_THEME_PATH . "/default/{$rel_dir}/{$type}/") ? \XOOPS_THEME_PATH . "/default/{$rel_dir}/{$type}" : $GLOBALS['xoops']->path("modules/{$dirname}/templates/{$endDir}/{$type}"));
         } else {
             $path = \is_dir($theme_path . "/{$rel_dir}/{$type}/") ? $theme_path . "/{$rel_dir}/{$type}" : (
@@ -111,7 +111,7 @@ class IconHandler
             ); // $theme_path {$default}
         }
         // END irmtfan add default for all pathes
-        $paths[$endDir . '/' . $type] = \str_replace(XOOPS_ROOT_PATH, '', \str_replace('\\', '/', (string) $path));
+        $paths[$endDir . '/' . $type] = \str_replace(XOOPS_ROOT_PATH, '', \str_replace('\\', '/', $path));
 
         return $paths[$endDir . '/' . $type];
     }
@@ -124,21 +124,21 @@ class IconHandler
      */
     public function init(
         /*$set = "default", */
-        string $language = 'english',
-        string $dirname = 'newbb'
+        $language = 'english',
+        $dirname = 'newbb'
     ): void {
-        $this->forumImage = require $GLOBALS['xoops']->path("modules/{$dirname}/include/images.php");
+        $this->forumImage = require_once $GLOBALS['xoops']->path("modules/{$dirname}/include/images.php");
 
         $this->forumImage['icon']     = XOOPS_URL . $this->getPath('icon', $dirname) . '/';
         $this->forumImage['language'] = XOOPS_URL . $this->getPath("language/{$language}", $dirname, 'language/english') . '/';
     }
 
     /**
-     * @param string $image
+     * @param        $image
      * @param string $alt
      * @param string $extra
      */
-    public function setImage(string $image, string $alt = '', string $extra = ''): void
+    public function setImage($image, $alt = '', $extra = ''): void
     {
         if (!isset($this->images[$image])) {
             $imageSource = $this->getImageSource($image);
@@ -149,21 +149,21 @@ class IconHandler
 
     /**
      * TODO: How about image not exist?
-     * @param string $image
+     * @param $image
      * @return string
      */
-    public function getImageSource(string $image): string
+    public function getImageSource($image)
     {
         return $this->forumImage[$this->forumImage[$image]] . $this->prefix . $image . $this->postfix;
     }
 
     /**
-     * @param string $image
+     * @param         $image
      * @param string  $alt
      * @param string  $extra
-     * @return mixed
+     * @return string
      */
-    public function getImage(string $image, string $alt = '', string $extra = '')
+    public function getImage($image, $alt = '', $extra = '')
     {
         $this->setImage($image, $alt, $extra);
 
@@ -171,17 +171,17 @@ class IconHandler
     }
 
     /**
-     * @param string $image
+     * @param         $image
      * @param string  $alt
      * @param string  $extra
      * @return string
      */
-    public function assignImage(string $image, string $alt = '', string $extra = ''): string
+    public function assignImage($image, $alt = '', $extra = '')
     {
         $this->setImage($image, $alt, $extra);
         // START hacked by irmtfan - improve function to CSS3 buttons - add alt and title attributes - use span instead of button to support IE7&8
         $tag = 'span';
-        if ("class='forum_icon'" === $extra && \in_array(mb_substr($image, 0, 2), ['t_', 'p_', 'up'], true)) {
+        if ("class='forum_icon'" === $extra && \in_array(mb_substr((string) $image, 0, 2), ['t_', 'p_', 'up'], true)) {
             $extra = "class='forum_icon forum_button'";
         }
 
@@ -190,9 +190,9 @@ class IconHandler
     }
 
     /**
-     * @param array $images
+     * @param $images
      */
-    public function assignImages(array $images): void
+    public function assignImages($images): void
     {
         foreach ($images as $myImage) {
             [$image, $alt, $extra] = $myImage;
@@ -202,12 +202,10 @@ class IconHandler
 
     /**
      * @return int
-     *
-     * @psalm-return 0|positive-int
      */
-    public function render(): int
+    public function render()
     {
-        //$this->template->assign_by_ref("image", $this->images);
+        //$this->template->assignByRef("image", $this->images);
         $this->template->assign($this->images);
 
         return \count($this->images);

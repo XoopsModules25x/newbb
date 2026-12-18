@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -20,16 +20,16 @@ class UserstatsHandler extends \XoopsPersistableObjectHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'newbb_user_stats', Userstats::class, 'uid', '');
     }
 
     /**
-     * @param \XoopsDatabase|null $db
+     * @param null $db
      * @return UserstatsHandler
      */
-    public static function getInstance(\XoopsDatabase $db = null): UserstatsHandler
+    public static function getInstance($db = null)
     {
         static $instance;
         if (null === $instance) {
@@ -41,16 +41,17 @@ class UserstatsHandler extends \XoopsPersistableObjectHandler
 
     /**
      * @param mixed $id
-     * @param array|null  $fields
+     * @param null  $fields
      * @return null|\XoopsObject
      */
-    public function get($id = null, $fields = null): ?\XoopsObject //get($id)
+    #[\Override]
+    public function get($id = null, $fields = null) //get($id)
     {
         $object = null;
         if (!$id = (int)$id) {
             return null;
         }
-        $object = $this->create(false);
+        $object = $this->create();
         $object->setVar($this->keyName, $id);
         if (!$row = $this->getStats($id)) {
             return $object;
@@ -62,7 +63,7 @@ class UserstatsHandler extends \XoopsPersistableObjectHandler
         if (!$result = $this->db->query($sql)) {
             return $object;
         }
-        while (false !== ($row = $this->db->fetchArray($result))) {
+        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             $object->assignVars($row);
         }
         */
@@ -71,21 +72,19 @@ class UserstatsHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param int $id
-     * @return mixed[]|bool
+     * @param $id
+     * @return null|array
      */
-    public function getStats(int $id)
+    public function getStats($id)
     {
         if (empty($id)) {
             return null;
         }
         $sql = 'SELECT * FROM ' . $this->table . ' WHERE ' . $this->keyName . ' = ' . (int)$id;
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
+        if (!$result = $this->db->query($sql)) {
             return null;
         }
-
-        $row = $this->db->fetchArray($result);
+        $row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
 
         return $row;
     }

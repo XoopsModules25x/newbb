@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -22,27 +22,27 @@ namespace XoopsModules\Newbb;
  */
 class Xmlrss
 {
-    public string $xml_version;
-    public string $rss_version;
-    public string $xml_encoding;
-    public string $channel_title;
-    public string $channel_link;
-    public string $channel_desc;
-    public string $channel_lastbuild;
-    public string $channel_webmaster;
-    public string $channel_editor;
-    public string $channel_category;
-    public string $channel_generator;
-    public string $channel_language;
-    public string $image_title;
-    public string $image_url;
-    public string $image_link;
-    public string $image_description;
-    public int    $image_height;
-    public int    $image_width;
-    public int    $max_items;
-    public int    $max_item_description;
-    public array  $items = [];
+    public $xml_version;
+    public $rss_version;
+    public $xml_encoding;
+    public $channel_title;
+    public $channel_link;
+    public $channel_desc;
+    public $channel_lastbuild;
+    public $channel_webmaster;
+    public $channel_editor;
+    public $channel_category;
+    public $channel_generator;
+    public $channel_language;
+    public $image_title;
+    public $image_url;
+    public $image_link;
+    public $image_description;
+    public $image_height;
+    public $image_width;
+    public $max_items;
+    public $max_item_description;
+    public $items = [];
 
     public function __construct()
     {
@@ -57,30 +57,29 @@ class Xmlrss
     }
 
     /**
-     * @param string $var
-     * @param string $val
+     * @param $var
+     * @param $val
      */
-    public function setVarRss(string $var, string $val): void
+    public function setVarRss($var, $val): void
     {
         $this->$var = $this->cleanup($val);
     }
 
     /**
-     * @param string     $title
-     * @param string     $link
-     * @param string     $description
-     * @param string     $label
-     * @param int|string $pubdate
-     *
+     * @param             $title
+     * @param             $link
+     * @param string      $description
+     * @param string      $label
+     * @param int|string  $pubdate
      * @return bool
      */
-    public function addItem(string $title, string $link, string $description = '', string $label = '', $pubdate = 0): bool
+    public function addItem($title, $link, $description = '', $label = '', $pubdate = 0)
     {
         if (\count($this->items) < $this->max_items) {
-            if (($label !== '' && $label !== '0')) {
+            if (!empty($label)) {
                 $label = '[' . $this->cleanup($label) . ']';
             }
-            if (($description !== '' && $description !== '0')) {
+            if (!empty($description)) {
                 $description = $this->cleanup($description, $this->max_item_description);
                 //$description .= ' ' . $label;
             }
@@ -101,19 +100,19 @@ class Xmlrss
     }
 
     /**
-     * @param string $text
-     * @param int    $trim
+     * @param               $text
+     * @param int           $trim
      * @return string
      */
-public function cleanup(string $text, int $trim = 0): string
+    public function cleanup($text, $trim = 0)
     {
-        if ('utf-8' === \mb_strtolower($this->xml_encoding) && \strncasecmp((string) _CHARSET, $this->xml_encoding, 5)) {
+        if ('utf-8' === \mb_strtolower((string) $this->xml_encoding) && \strncasecmp(_CHARSET, (string) $this->xml_encoding, 5)) {
             $text = \XoopsLocal::convert_encoding($text, 'utf-8');
         }
-        if ($trim !== 0) {
+        if (!empty($trim)) {
             $text = \xoops_substr($text, 0, (int)$trim);
         }
-        $text = \htmlspecialchars((string)$text, \ENT_QUOTES);
+        $text = \htmlspecialchars((string) $text, \ENT_QUOTES | ENT_HTML5);
 
         return $text;
     }

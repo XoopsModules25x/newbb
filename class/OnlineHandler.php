@@ -1,21 +1,22 @@
 <?php
 
-declare(strict_types=1);
-
 namespace XoopsModules\Newbb;
 
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
 
-
+use Criteria;
+use CriteriaElement;
+use Smarty;
 use Xmf\IPAddress;
 use XoopsDatabase;
+use XoopsModules\Newbb;
 
 /** @var \XoopsOnlineHandler $xoopsOnlineHandler */
 require_once \dirname(__DIR__) . '/include/functions.config.php';
@@ -25,20 +26,16 @@ require_once \dirname(__DIR__) . '/include/functions.config.php';
  */
 class OnlineHandler
 {
-    public ?XoopsDatabase $db;
-    public int            $forum_id;
-
-    /**
-     * @var Forum|int|null|string
-     */
-    public           $forumObject;
-    public int            $topic_id;
-    public array          $user_ids = [];
+    public $db;
+    public $forum_id;
+    public $forumObject;
+    public $topic_id;
+    public $user_ids = [];
 
     /**
      * OnlineHandler constructor.
      */
-    public function __construct(XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
             $db = \XoopsDatabaseFactory::getDatabaseConnection();
@@ -47,18 +44,18 @@ class OnlineHandler
     }
 
     /**
-     * @param Forum|string|int|null $forum
-     * @param Topic|null $forumtopic
-     * @throws \Exception
+     * @param null|Newbb\Forum $forum
+     * @param null|Topic       $forumtopic
      */
-    public function init($forum = null, Topic $forumtopic = null): void
+    public function init($forum = null, $forumtopic = null): void
     {
         if (\is_object($forum)) {
             $this->forum_id    = $forum->getVar('forum_id');
+            $this->forumObject = $forum;
         } else {
             $this->forum_id    = (int)$forum;
+            $this->forumObject = $forum;
         }
-        $this->forumObject = $forum;
         if (\is_object($forumtopic)) {
             $this->topic_id = $forumtopic->getVar('topic_id');
             if (empty($this->forum_id)) {
@@ -71,16 +68,13 @@ class OnlineHandler
         $this->update();
     }
 
-    /**
-     * @throws \Exception
-     */
     public function update(): void
     {
         global $xoopsModule;
 
         // set gc probabillity to 10% for now..
         if (\random_int(1, 100) < 60) {
-            $this->garbageCollection(150);
+            $this->gc(150);
         }
         if (\is_object($GLOBALS['xoopsUser'])) {
             $uid   = $GLOBALS['xoopsUser']->getVar('uid');
@@ -93,7 +87,7 @@ class OnlineHandler
         }
 
         /** @var \XoopsOnlineHandler $xoopsOnlineHandler */
-        $xoopsOnlineHandler = \xoops_getHandler('online');
+        $xoopsOnlineHandler = xoops_getHandler('online');
         $xoopsupdate        = $xoopsOnlineHandler->write($uid, $uname, \time(), $xoopsModule->getVar('mid'), \Xmf\IPAddress::fromRequest()->asReadable());
         if (!$xoopsupdate) {
             //xoops_error("newbb online upate error");
@@ -104,17 +98,17 @@ class OnlineHandler
     }
 
     /**
-     * @param \Smarty $xoopsTpl
+     * @param $xoopsTpl
      */
-    public function render(\Smarty $xoopsTpl): void
+    public function render(Smarty $xoopsTpl): void
     {
         require_once \dirname(__DIR__) . '/include/functions.render.php';
         require_once \dirname(__DIR__) . '/include/functions.user.php';
         $criteria = null;
         if ($this->topic_id) {
-            $criteria = new \Criteria('online_topic', $this->topic_id);
+            $criteria = new Criteria('online_topic', $this->topic_id);
         } elseif ($this->forum_id) {
-            $criteria = new \Criteria('online_forum', $this->forum_id);
+            $criteria = new Criteria('online_forum', $this->forum_id);
         }
         $users     = $this->getAll($criteria);
         $num_total = \count($users);
@@ -160,25 +154,21 @@ class OnlineHandler
             $online['users'][] = $user;
         }
 
-        $xoopsTpl->assign_by_ref('online', $online);
+        $xoopsTpl->assignByRef('online', $online);
     }
 
     /**
-     *  Deprecated
-     *
-     * @return ((int|mixed|string)[][]|int|mixed)[]
-     *
-     * @psalm-return array{image: mixed, statistik: mixed, num_total: 0|positive-int, num_user: 0|positive-int, num_anonymous: int, users?: non-empty-list<array{link: string, uname: mixed, level: 0|1|2}>}
+     * Deprecated
      */
-    public function showOnline(): array
+    public function showOnline()
     {
         require_once \dirname(__DIR__) . '/include/functions.render.php';
         require_once \dirname(__DIR__) . '/include/functions.user.php';
         $criteria = null;
         if ($this->topic_id) {
-            $criteria = new \Criteria('online_topic', $this->topic_id);
+            $criteria = new Criteria('online_topic', $this->topic_id);
         } elseif ($this->forum_id) {
-            $criteria = new \Criteria('online_forum', $this->forum_id);
+            $criteria = new Criteria('online_forum', $this->forum_id);
         }
         $users     = $this->getAll($criteria);
         $num_total = \count($users);
@@ -232,16 +222,16 @@ class OnlineHandler
     /**
      * Write online information to the database
      *
-     * @param int    $uid      UID of the active user
-     * @param string $uname    Username
-     * @param int    $time
-     * @param int    $forum_id Current forum_id
-     * @param string $ip       User's IP adress
-     * @param int    $topic_id
+     * @param int     $uid      UID of the active user
+     * @param string  $uname    Username
+     * @param         $time
+     * @param string  $forum_id Current forum_id
+     * @param string  $ip       User's IP adress
+     * @param         $topic_id
      * @return bool   TRUE on success
      * @internal param string $timestamp
      */
-    public function write(int $uid, string $uname, int $time, int $forum_id, string $ip, int $topic_id): bool
+    public function write($uid, $uname, $time, $forum_id, $ip, $topic_id)
     {
         global $xoopsModule, $xoopsDB;
 
@@ -251,26 +241,23 @@ class OnlineHandler
         } else {
             $sql = 'SELECT COUNT(*) FROM ' . $this->db->prefix('newbb_online') . ' WHERE online_uid=' . $uid . " AND online_ip='" . $ip . "'";
         }
-        $result = $this->db->queryF($sql);
-        if (!$this->db->isResultSet($result)) {
-            \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-        }
-        [$count] = $this->db->fetchRow($result);
+        $result = Utility::queryAndCheck($this->db, $sql);
+        [$count] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         if ($count > 0) {
             $sql = 'UPDATE ' . $this->db->prefix('newbb_online') . " SET online_updated= '" . $time . "', online_forum = '" . $forum_id . "', online_topic = '" . $topic_id . "' WHERE online_uid = " . $uid;
-            if (0 === $uid) {
+            if (0 == $uid) {
                 $sql .= " AND online_ip='" . $ip . "'";
             }
         } else {
             $sql = \sprintf('INSERT INTO `%s` (online_uid, online_uname, online_updated, online_ip, online_forum, online_topic) VALUES (%u, %s, %u, %s, %u, %u)', $this->db->prefix('newbb_online'), $uid, $this->db->quote($uname), $time, $this->db->quote($ip), $forum_id, $topic_id);
         }
-        if (!$this->db->queryF($sql)) {
+        if (!$this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }
 
         /** @var \XoopsOnlineHandler $xoopsOnlineHandler */
-        $xoopsOnlineHandler = \xoops_getHandler('online');
+        $xoopsOnlineHandler = xoops_getHandler('online');
         $xoopsOnlineTable   = $xoopsOnlineHandler->table;
 
         $sql = 'DELETE FROM '
@@ -287,7 +274,7 @@ class OnlineHandler
                . $xoopsModule->getVar('mid')
                . ' AND online_uid = 0 ) )';
 
-        $result = $this->db->queryF($sql);
+        $result = $this->db->exec($sql);
         if ($result) {
             return true;
         }
@@ -302,39 +289,36 @@ class OnlineHandler
      *
      * @param int $expire Expiration time in seconds
      */
-    public function garbageCollection(int $expire): void
+    public function gc($expire): void
     {
         global $xoopsModule;
         $sql = 'DELETE FROM ' . $this->db->prefix('newbb_online') . ' WHERE online_updated < ' . (\time() - (int)$expire);
-        $this->db->queryF($sql);
+        $this->db->exec($sql);
 
         /** @var \XoopsOnlineHandler $xoopsOnlineHandler */
-        $xoopsOnlineHandler = \xoops_getHandler('online');
+        $xoopsOnlineHandler = xoops_getHandler('online');
         $xoopsOnlineHandler->gc($expire);
     }
 
     /**
-     *  Get an array of online information
+     * Get an array of online information
      *
      * @param \CriteriaElement|null $criteria {@link \CriteriaElement}
-     *
-     * @return array Array of associative arrays of online information
-     *
-     * @psalm-return list<mixed>
+     * @return array           Array of associative arrays of online information
      */
-    public function getAll(\CriteriaElement $criteria = null): array
+    public function getAll($criteria = null)
     {
         $ret   = [];
         $limit = $start = 0;
         $sql   = 'SELECT * FROM ' . $this->db->prefix('newbb_online');
-         if (\is_object($criteria) && \is_subclass_of($criteria, \CriteriaElement::class)) {
+        if (\is_object($criteria) && ($criteria instanceof \CriteriaCompo || $criteria instanceof \Criteria)) {
             $sql   .= ' ' . $criteria->renderWhere();
             $limit = $criteria->getLimit();
             $start = $criteria->getStart();
         }
         $result = $this->db->query($sql, $limit, $start);
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($myrow = $this->db->fetchArray($result))) {
+        if ($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) {
+            while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
                 $ret[] = $myrow;
                 if ($myrow['online_uid'] > 0) {
                     $this->user_ids[] = $myrow['online_uid'];
@@ -348,13 +332,10 @@ class OnlineHandler
     }
 
     /**
-     * @param array $uids
-     *
-     * @return int[]
-     *
-     * @psalm-return array<1>
+     * @param $uids
+     * @return array
      */
-    public function checkStatus(array $uids): array
+    public function checkStatus($uids)
     {
         $online_users = [];
         $ret          = [];
@@ -362,16 +343,15 @@ class OnlineHandler
             $online_users = $this->user_ids;
         } else {
             $sql = 'SELECT online_uid FROM ' . $this->db->prefix('newbb_online');
-            if ($uids !== []) {
+            if (!empty($uids)) {
                 $sql .= ' WHERE online_uid IN (' . \implode(', ', \array_map('\intval', $uids)) . ')';
             }
 
-            $result = $this->db->query($sql);
-            if (!$this->db->isResultSet($result)) {
-//                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
+            $result = Utility::queryAndCheck($this->db, $sql);
+            if (!$result) {
                 return $ret;
             }
-            while ([$uid] = $this->db->fetchRow($result)) {
+            while (\is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) && ([$uid] = $_xfRow)) {
                 $online_users[] = $uid;
             }
         }
@@ -385,25 +365,22 @@ class OnlineHandler
     }
 
     /**
-     *  Count the number of online users
+     * Count the number of online users
      *
-     * @param \CriteriaElement|null $criteria
-     *
+     * @param \CriteriaElement|\CriteriaCompo|null $criteria {@link CriteriaElement}
      * @return bool
      */
-    public function getCount(\CriteriaElement $criteria = null): bool
+    public function getCount($criteria = null)
     {
         $sql = 'SELECT COUNT(*) FROM ' . $this->db->prefix('newbb_online');
-         if (\is_object($criteria) && \is_subclass_of($criteria, \CriteriaElement::class)) {
+        if (\is_object($criteria) && ($criteria instanceof \CriteriaCompo || $criteria instanceof \Criteria)) {
             $sql .= ' ' . $criteria->renderWhere();
         }
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
-            //                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
+        $result = Utility::queryAndCheck($this->db, $sql);
+        if (!$result) {
             return false;
         }
-        [$ret] = $this->db->fetchRow($result);
-
+        [$ret] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         return $ret;
     }
 }

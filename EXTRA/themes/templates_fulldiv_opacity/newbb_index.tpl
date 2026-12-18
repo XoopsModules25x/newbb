@@ -6,7 +6,7 @@
     </div>
 </div>
 <div class="clear"></div>
-<{if $viewer_level gt 1}>
+<{if $viewer_level >= 1}>
     <br>
   <fieldset style="border:1px solid #778;margin:1em 0;text-align:left;background-color:transparent;">
     <legend>&nbsp;<{$smarty.const._MD_NEWBB_ADMINCP}>&nbsp;</legend>
@@ -14,23 +14,23 @@
         <div class="forum_stats_col left floatleft">
             <{$smarty.const._MD_NEWBB_TOPIC}>:
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=active#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>"><{$smarty.const._MD_NEWBB_TYPE_ADMIN}></a> |
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=pending#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{if $wait_new_topic}>(
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=pending#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{if isset($wait_new_topic)}>(
                     <span style="color:#ff0000;"><b><{$wait_new_topic}></b></span>
                     ) <{/if}><{$smarty.const._MD_NEWBB_TYPE_PENDING}></a> |
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=deleted#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{if $delete_topic}>(
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=deleted#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{if isset($delete_topic)}>(
                     <span style="color:#ff0000;"><b><{$delete_topic}></b></span>
                     ) <{/if}><{$smarty.const._MD_NEWBB_TYPE_DELETED}></a><br>
             <{$smarty.const._MD_NEWBB_POST2}>:
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=active#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>"><{$smarty.const._MD_NEWBB_TYPE_ADMIN}></a> |
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=pending#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{if $wait_new_post}>(
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=pending#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{if isset($wait_new_post)}>(
                     <span style="color:#ff0000;"><b><{$wait_new_post}></b></span>
                     ) <{/if}><{$smarty.const._MD_NEWBB_TYPE_PENDING}></a> |
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=deleted#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{if $delete_post}>(
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=deleted#admin" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{if isset($delete_post)}>(
                     <span style="color:#ff0000;"><b><{$delete_post}></b></span>
                     ) <{/if}><{$smarty.const._MD_NEWBB_TYPE_DELETED}></a>
         </div>
         <div class="forum_stats_col right floatright">
-            <{if $report_post}><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/admin/admin_report.php"><{$report_post}></a><{/if}>
+            <{if isset($report_post)}><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/admin/admin_report.php"><{$report_post}></a><{/if}>
             <br><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/moderate.php" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_SUSPEND}>"><{$smarty.const._MD_NEWBB_TYPE_SUSPEND}></a> |
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/admin/index.php" target="_self" title="<{$smarty.const._MD_NEWBB_ADMINCP}>"><{$smarty.const._MD_NEWBB_ADMINCP}></a>
         </div>
@@ -47,7 +47,7 @@
 <!-- start index categories -->
 <div class="index_category">
     <!-- start forum categories -->
-    <{foreach item=category from=$categories}>
+    <{foreach item=category from=$categories|default:null}>
     <div class="head align_center">
         <div class="pointer floatleft"
              onclick="ToggleBlockCategory('<{$category.cat_element_id}>',(this.firstElementChild || this.children[0]) , '<{$category_icon.expand}>', '<{$category_icon.collapse}>','<{$smarty.const._MD_NEWBB_HIDE|escape:'quotes'}>','<{$smarty.const._MD_NEWBB_SEE|escape:'quotes'}>','toggle_block','toggle_none');">
@@ -78,13 +78,13 @@
                     <div class="forum_lastpost"><{$smarty.const._MD_NEWBB_LASTPOST}></div>
                 </div>
                 <!-- start forums -->
-                <{foreach item=forum from=$category.forums}>
+                <{foreach item=forum from=$category.forums|default:null}>
                 <div class="forum_row head align_center">
-                    <div class="forum_folder even <{if $forum.forum_read eq 1 }>forum-read<{else}>forum-new<{/if}> align_center"><{$forum.forum_folder}></div>
+                    <div class="forum_folder even <{if $forum.forum_read == 1 }>forum-read<{else}>forum-new<{/if}> align_center"><{$forum.forum_folder}></div>
                     <div class="forum_name left odd">
                         <div class="index_forum">
     <span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
-        <{if $rss_enable}>
+        <{if isset($rss_enable)}>
             (
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$forum.forum_id}>" target="_blank" title="RSS feed">RSS</a>
             )
@@ -99,7 +99,7 @@
                         </div>
                         <{if $forum.subforum && $subforum_display == "collapse"}>
                             <div class="left"><{$smarty.const._MD_NEWBB_SUBFORUMS}>&nbsp;<{$img_subforum}>&nbsp;
-                                <{foreach item=subforum from=$forum.subforum}>
+                                <{foreach item=subforum from=$forum.subforum|default:null}>
                                 &nbsp;[<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$subforum.forum_id}>"><{$subforum.forum_name}></a>]
                                 <{/foreach}>
                             </div>
@@ -142,14 +142,14 @@
                             <div class="forum_posts">&nbsp;</div>
                             <div class="forum_lastpost">&nbsp;</div>
                         </div>
-                        <{foreach item=subforum from=$forum.subforum}>
+                        <{foreach item=subforum from=$forum.subforum|default:null}>
                         <div class="forum_row head align_center">
                             <div class="forum_folder odd">&nbsp;</div>
                             <div class="subforum_name left">
-                                <div class="forum_folder even <{if $subforum.forum_read eq 1 }>forum-read<{else}>forum-new<{/if}> floatleft"><{$subforum.forum_folder}></div>
+                                <div class="forum_folder even <{if $subforum.forum_read == 1 }>forum-read<{else}>forum-new<{/if}> floatleft"><{$subforum.forum_folder}></div>
                                 <div class="index_forum odd _col_end">
 <span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$subforum.forum_id}>"><strong><{$subforum.forum_name}></strong></a>
-    <{if $rss_enable}>
+    <{if isset($rss_enable)}>
         (
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$subforum.forum_id}>" target="_blank" title="RSS feed">RSS</a>
         )
@@ -207,7 +207,7 @@
 </div>
 <div class="icon_right">
     <form action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="post" name="search" id="search">
-        <label for="term"></label><input name="term" id="term" type="text" size="20">
+        <input name="term" id="term" type="text" size="20">
         <input type="hidden" name="forum" id="forum" value="all">
         <input type="hidden" name="sortby" id="sortby" value="p.post_time desc">
         <input type="hidden" name="searchin" id="searchin" value="both">
@@ -215,7 +215,7 @@
         <br>
         [ <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php"><{$smarty.const._MD_NEWBB_ADVSEARCH}></a> ]
     </form>
-    <{if $rss_button}>
+    <{if isset($rss_button)}>
         <br>
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?c=<{$viewcat}>" target="_blank" title="RSS FEED">
             <{$rss_button}>
@@ -226,7 +226,7 @@
     <{/if}>
 </div>
 <div class="clear"></div>
-<{if $currenttime}>
+<{if isset($currenttime)}>
     <div>
         <div class="index_stat_foot even">
             <span><{$online.statistik}></span>
@@ -242,7 +242,7 @@
                 <{if $stats[0].digest.total}>
                     | <{$smarty.const._MD_NEWBB_TOTALDIGESTSC}><strong><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=digest" title="<{$smarty.const._MD_TOTALDIGESTSC}>"><{$stats[0].digest.total}></a></strong>
                 <{/if}>
-                <{if $userstats}>
+                <{if isset($userstats)}>
                     <br>
                     <br>
                     <{*$userstats.lastvisit*}>
@@ -254,7 +254,7 @@
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=new" title="<{$smarty.const._MD_NEWBB_VIEW_NEWPOSTS}>"><{$smarty.const._MD_NEWBB_VIEW_NEWPOSTS}></a><br>
                 <{$smarty.const._MD_NEWBB_TODAYTOPICSC}><strong><{$stats[0].topic.day|default:0}></strong>
                 | <{$smarty.const._MD_NEWBB_TODAYPOSTSC}><strong><{$stats[0].post.day|default:0}></strong>
-                <{if $userstats}>
+                <{if isset($userstats)}>
                     <br>
                     <br>
                     <{$userstats.topics}> | <{$userstats.posts}><{if $userstats.digests}><br><{$userstats.digests}><{/if}>
@@ -265,7 +265,7 @@
     </div>
     <div class="clear"></div>
 <{/if}>
-<{if $online}>
+<{if isset($online)}>
     <{include file="db:newbb_online.tpl"}>
 <{/if}>
 <{include file='db:newbb_notification_select.tpl'}>

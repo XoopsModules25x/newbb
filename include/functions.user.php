@@ -10,7 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
@@ -22,14 +22,15 @@ use XoopsModules\Newbb\{
 };
 
 /** @var Helper $helper */
+
 /**
  * Function to a list of user names associated with their user IDs
- * @param mixed[]|int $uid
- * @param bool  $usereal
+ * @param int  $uid
+ * @param int  $usereal
  * @param bool $linked
  * @return array
  */
-function newbbGetUnameFromIds($uid, bool $usereal = false, bool $linked = false): array
+function newbbGetUnameFromIds($uid, $usereal = 0, $linked = false)
 {
     xoops_load('xoopsuserutility');
     $ids = \XoopsUserUtility::getUnameFromIds($uid, $usereal, $linked);
@@ -43,7 +44,7 @@ function newbbGetUnameFromIds($uid, bool $usereal = false, bool $linked = false)
  * @param bool $linked
  * @return string
  */
-function newbbGetUnameFromId(int $uid, int $usereal = 0, bool $linked = false): string
+function newbbGetUnameFromId($uid, $usereal = 0, $linked = false)
 {
     xoops_load('xoopsuserutility');
 
@@ -57,11 +58,11 @@ function newbbGetUnameFromId(int $uid, int $usereal = 0, bool $linked = false): 
  * @param int                         $mid
  * @return bool
  */
-function newbbIsAdministrator($user = -1, int $mid = 0): bool
+function newbbIsAdministrator($user = -1, $mid = 0)
 {
     global $xoopsModule;
 
-    if (is_numeric($user) && -1 === $user) {
+    if (is_numeric($user) && -1 == $user) {
         $user = $GLOBALS['xoopsUser'];
     }
     if (!is_object($user) && (int)$user < 1) {
@@ -99,15 +100,14 @@ function newbbIsAdministrator($user = -1, int $mid = 0): bool
 /**
  * Function to check if a user is a moderator of a forum
  *
- * @param mixed $forum
  * @param int|array |string|\XoopsUser $user
  * @return bool
  */
-function newbbIsModerator(&$forum, $user = -1): bool
+function newbbIsModerator(mixed &$forum, $user = -1)
 {
     if (!is_object($forum)) {
         $forum_id = (int)$forum;
-        if (0 === $forum_id) {
+        if (0 == $forum_id) {
             return false;
         }
         $forumHandler = Helper::getInstance()->getHandler('Forum');
@@ -131,7 +131,7 @@ function newbbIsModerator(&$forum, $user = -1): bool
  * @param Forum|int $forum
  * @return bool
  */
-function newbbIsAdmin($forum = 0): bool
+function newbbIsAdmin($forum = 0)
 {
     global $xoopsModule;
     static $_cachedModerators;
@@ -163,12 +163,9 @@ function newbbIsAdmin($forum = 0): bool
 /* use hardcoded DB query to save queries */
 /**
  * @param array $uid
- *
  * @return array
- *
- * @psalm-return list<mixed>
  */
-function newbbIsModuleAdministrators(array $uid = []): array
+function newbbIsModuleAdministrators(array $uid = [])
 {
     global $xoopsModule;
     $module_administrators = [];
@@ -179,9 +176,9 @@ function newbbIsModuleAdministrators(array $uid = []): array
     /** @var \XoopsMembershipHandler $xoopsMembershipHandler */
     $xoopsMembershipHandler = xoops_getHandler('membership');
     $xoopsMembershipTable   = $xoopsMembershipHandler->table;
-    /** @var \XoopsGroupPermHandler $grouppermHandler */
-    $grouppermHandler = xoops_getHandler('groupperm');
-    $xoopsGroupPermTable   = $grouppermHandler->table;
+    /** @var \XoopsGroupPermHandler $xoopsGroupPermHandler */
+    $xoopsGroupPermHandler = xoops_getHandler('groupperm');
+    $xoopsGroupPermTable   = $xoopsGroupPermHandler->table;
 
     if (!$uid) {
         return $module_administrators;
@@ -203,8 +200,8 @@ function newbbIsModuleAdministrators(array $uid = []): array
            . ' GROUP BY l.uid';
 
     $result = $GLOBALS['xoopsDB']->query($sql);
-    if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-        while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    if ($result) {
+        while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
             if (!empty($myrow['count'])) {
                 $module_administrators[] = $myrow['uid'];
             }
@@ -217,28 +214,64 @@ function newbbIsModuleAdministrators(array $uid = []): array
 /* use hardcoded DB query to save queries */
 /**
  * @param array $uid
- * @param int   $mid
+ * @param int $mid
  * @return array
  */
-function newbbIsForumModerators(array $uid = [], int $mid = 0): array
+function newbbIsForumModerators(array $uid = [], $mid = 0)
 {
     $forum_moderators = [];
 
-    if ($uid === []) {
+    if (empty($uid)) {
         return $forum_moderators;
     }
 
     $sql    = 'SELECT forum_moderator FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_forums');
     $result = $GLOBALS['xoopsDB']->query($sql);
-    if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-        while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    if ($result) {
+        while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
             if (empty($myrow['forum_moderator'])) {
                 continue;
             }
-            $forum_moderators = array_merge($forum_moderators, (array)unserialize($myrow['forum_moderator']));
+            $moderators = unserialize((string)$myrow['forum_moderator'], ['allowed_classes' => false]);
+            $forum_moderators = array_merge($forum_moderators, is_array($moderators) ? $moderators : []);
         }
     }
 
     return array_unique($forum_moderators??[]);
+}
+
+/**
+ * Default shape of a "poster" array.
+ *
+ * Registered posters come from $viewtopic_users and carry the full key set, but
+ * anonymous and deleted posters were given a three-key stub. The thread templates
+ * read poster.regdate, poster.rank.title and friends unconditionally, so those
+ * posts raised "Undefined array key" on every render.
+ *
+ * Merge a stub over these defaults (stub values win) to guarantee the full shape:
+ *     $poster = array_merge(newbbPosterDefaults(), $poster);
+ *
+ * @return array
+ */
+function newbbPosterDefaults()
+{
+    return [
+        'uid'        => 0,
+        'poster_uid' => 0,
+        'name'       => '',
+        'link'       => '',
+        'avatar'     => 'avatars/blank.gif',
+        'regdate'    => 0,
+        'last_login' => 0,
+        'signature'  => '',
+        'from'       => '',
+        'groups'     => '',
+        'posts'      => 0,
+        'digests'    => 0,
+        'level'      => 0,
+        'status'     => '',
+        'title'      => '',
+        'rank'       => ['title' => '', 'image' => ''],
+    ];
 }
 //ENDIF;

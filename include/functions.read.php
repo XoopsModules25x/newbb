@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -24,13 +24,13 @@ if (!defined('NEWBB_FUNCTIONS_READ')) {
     define('NEWBB_FUNCTIONS_READ', 1);
 
     /**
-     * @param string $type
-     * @param int    $item_id
-     * @param int    $post_id
-     * @param int|null   $uid
+     * @param        $type
+     * @param        $item_id
+     * @param        $post_id
+     * @param null   $uid
      * @return mixed
      */
-    function newbbSetRead(string $type, int $item_id, int $post_id, ?int $uid = null)
+    function newbbSetRead($type, $item_id, $post_id, $uid = null)
     {
         $readHandler = Helper::getInstance()->getHandler('Read' . $type);
 
@@ -38,12 +38,12 @@ if (!defined('NEWBB_FUNCTIONS_READ')) {
     }
 
     /**
-     * @param string $type
-     * @param int $item_id
-     * @param int|null   $uid
-     * @return bool|int
+     * @param        $type
+     * @param        $item_id
+     * @param null   $uid
+     * @return mixed
      */
-    function newbbGetRead(string $type, int $item_id, ?int $uid = null)
+    function newbbGetRead($type, $item_id, $uid = null)
     {
         /** @var ReadHandler $readHandler */
         $readHandler = Helper::getInstance()->getHandler('Read' . $type);
@@ -56,7 +56,7 @@ if (!defined('NEWBB_FUNCTIONS_READ')) {
      * @param null $uid
      * @return mixed
      */
-    function newbbSetReadforum(int $status = 0, $uid = null)
+    function newbbSetReadforum($status = 0, $uid = null)
     {
         /** @var ReadHandler $readforumHandler */
         $readforumHandler = Helper::getInstance()->getHandler('Readforum');
@@ -70,7 +70,7 @@ if (!defined('NEWBB_FUNCTIONS_READ')) {
      * @param null $uid
      * @return mixed
      */
-    function newbbSetReadTopic(int $status = 0, int $forum_id = 0, $uid = null)
+    function newbbSetReadTopic($status = 0, $forum_id = 0, $uid = null)
     {
         /** @var ReadHandler $readTopicHandler */
         $readTopicHandler = Helper::getInstance()->getHandler('Readtopic');
@@ -79,12 +79,12 @@ if (!defined('NEWBB_FUNCTIONS_READ')) {
     }
 
     /**
-     * @param string $type
-     * @param array  $items
-     * @param int|null   $uid
-     * @return array|null
+     * @param        $type
+     * @param        $items
+     * @param null   $uid
+     * @return mixed
      */
-    function newbbIsRead(string $type, array $items, ?int $uid = null): ?array
+    function newbbIsRead($type, $items, $uid = null)
     {
         /** @var ReadHandler $readHandler */
         $readHandler = Helper::getInstance()->getHandler('Read' . $type);

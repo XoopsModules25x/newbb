@@ -9,15 +9,16 @@ use XoopsModules\Newbb\{
 /** @var TopicHandler $topicsHandler */
 define('REAL_MODULE_NAME', 'modules/newbb');  //this is the Real Module directory
 define('SEO_MODULE_NAME', 'modules/newbb');  //this is SEO Name for rewrite Hack
+
 //ob_start('seo_urls');
+
 /**
- * @param string $s
- *
- * @return null|string
+ * @param $s
+ * @return array|string|string[]|null
  */
-function seo_urls(string $s): ?string
+function seo_urls($s)
 {
-    $XPS_URL     = str_replace('/', '\/', quotemeta((string) XOOPS_URL));
+    $XPS_URL     = str_replace('/', '\/', quotemeta(XOOPS_URL));
     $module_name = str_replace('/', '\/', quotemeta(SEO_MODULE_NAME));
 
     $search = [
@@ -31,16 +32,16 @@ function seo_urls(string $s): ?string
         '/<(a|meta)([^>]*)(href|url)=([\'\"]{0,1})' . $XPS_URL . '\/' . $module_name . '\/(.*)([^>\'\"]*)([\'\"]{1})([^>]*)>/i',
     ];
 
-    $s = preg_replace_callback($search, 'replace_links', $s);
+    $s = preg_replace_callback($search, 'replace_links', (string) $s);
 
     return $s;
 }
 
 /**
- * @param array $matches
+ * @param $matches
  * @return string
  */
-function replace_links(array $matches): string
+function replace_links($matches)
 {
     switch ($matches[5]) {
         case 'index.php':
@@ -49,7 +50,7 @@ function replace_links(array $matches): string
             if (!empty($matches[6])) {
                 //                replacing cat=x
                 if (preg_match('/cat=(\d+)/', (string) $matches[6], $mvars)) {
-                    $add_to_url = 'c-' . $mvars[1] . '/' . forum_seo_cat((int)$mvars[1]) . '';
+                    $add_to_url = 'c-' . $mvars[1] . '/' . forum_seo_cat($mvars[1]);
                     $req_string = preg_replace('/cat=\d+/', '', (string) $matches[6]);
                 } else {
                     return $matches['0'];
@@ -79,7 +80,7 @@ function replace_links(array $matches): string
                 if (preg_match('/c=(\d+)/', (string) $matches[6], $mvars)) {
                     $add_to_url = 'rc-';
                     if ($mvars[1] > 0) {
-                        $add_to_url .= $mvars[1] . '/' . forum_seo_cat((int)$mvars[1]) . '';
+                        $add_to_url .= $mvars[1] . '/' . forum_seo_cat($mvars[1]);
                     } else {
                         $add_to_url .= $mvars[1] . '/rss.html';
                     }
@@ -87,7 +88,7 @@ function replace_links(array $matches): string
                 } elseif (preg_match('/f=(\d+)/', (string) $matches[6], $mvars)) {
                     $add_to_url = 'rf-';
                     if ($mvars[1] > 0) {
-                        $add_to_url .= $mvars[1] . '/' . forum_seo_forum((int)$mvars[1]) . '';
+                        $add_to_url .= $mvars[1] . '/' . forum_seo_forum($mvars[1]);
                     } else {
                         $add_to_url .= $mvars[1] . '/rss.html';
                     }
@@ -104,7 +105,7 @@ function replace_links(array $matches): string
             if (!empty($matches[6])) {
                 //                replacing forum=x
                 if (preg_match('/forum=(\d+)/', (string) $matches[6], $mvars)) {
-                    $add_to_url = 'f-' . $mvars[1] . '/' . forum_seo_forum((int)$mvars[1]) . '';
+                    $add_to_url = 'f-' . $mvars[1] . '/' . forum_seo_forum($mvars[1]);
                     $req_string = preg_replace('/forum=\d+/', '', (string) $matches[6]);
                 } else {
                     return $matches['0'];
@@ -117,11 +118,11 @@ function replace_links(array $matches): string
             if (!empty($matches[6])) {
                 //                replacing topic_id=x
                 if (preg_match('/topic_id=(\d+)/', (string) $matches[6], $mvars)) {
-                    $add_to_url = 't-' . $mvars[1] . '/' . forum_seo_topic((int)$mvars[1]) . '';
+                    $add_to_url = 't-' . $mvars[1] . '/' . forum_seo_topic($mvars[1]);
                     $req_string = preg_replace('/topic_id=\d+/', '', (string) $matches[6]);
                 } //replacing post_id=x
                 elseif (preg_match('/post_id=(\d+)/', (string) $matches[6], $mvars)) {
-                    $add_to_url = 'p-' . $mvars[1] . '/' . forum_seo_post((int)$mvars[1]) . '';
+                    $add_to_url = 'p-' . $mvars[1] . '/' . forum_seo_post($mvars[1]);
                     $req_string = preg_replace('/post_id=\d+/', '', (string) $matches[6]);
                 } else {
                     return $matches['0'];
@@ -134,11 +135,11 @@ function replace_links(array $matches): string
             if (!empty($matches[6])) {
                 //                replacing topic_id=x
                 if (preg_match('/topic_id=(\d+)/', (string) $matches[6], $mvars)) {
-                    $add_to_url = 'pr-' . $mvars[1] . '/' . forum_seo_topic((int)$mvars[1]) . '';
+                    $add_to_url = 'pr-' . $mvars[1] . '/' . forum_seo_topic($mvars[1]);
                     $req_string = preg_replace('/topic_id=\d+/', '', (string) $matches[6]);
                 } //replacing post_id=x
                 elseif (preg_match('/post_id=(\d+)/', (string) $matches[6], $mvars)) {
-                    $add_to_url = 'pr-' . $mvars[1] . '/' . forum_seo_post((int)$mvars[1]) . '';
+                    $add_to_url = 'pr-' . $mvars[1] . '/' . forum_seo_post($mvars[1]);
                     $req_string = preg_replace('/post_id=\d+/', '', (string) $matches[6]);
                 } else {
                     return $matches['0'];
@@ -151,11 +152,11 @@ function replace_links(array $matches): string
             if (!empty($matches[6])) {
                 //                replacing topic_id=x
                 if (preg_match('/topic_id=(\d+)/', (string) $matches[6], $mvars)) {
-                    $add_to_url = 'pdf-' . $mvars[1] . '/' . forum_seo_topic((int)$mvars[1]) . '';
+                    $add_to_url = 'pdf-' . $mvars[1] . '/' . forum_seo_topic($mvars[1]);
                     $req_string = preg_replace('/topic_id=\d+/', '', (string) $matches[6]);
                 } //replacing post_id=x
                 elseif (preg_match('/post_id=(\d+)/', (string) $matches[6], $mvars)) {
-                    $add_to_url = 'pdf-' . $mvars[1] . '/' . forum_seo_post((int)$mvars[1]) . '';
+                    $add_to_url = 'pdf-' . $mvars[1] . '/' . forum_seo_post($mvars[1]);
                     $req_string = preg_replace('/post_id=\d+/', '', (string) $matches[6]);
                 } else {
                     return $matches['0'];
@@ -178,10 +179,10 @@ function replace_links(array $matches): string
 }
 
 /**
- * @param int $_cat_id
+ * @param $_cat_id
  * @return bool|mixed
  */
-function forum_seo_cat(int $_cat_id)
+function forum_seo_cat($_cat_id)
 {
     xoops_load('XoopsCache');
     $key = 'newbb_seo_cat';
@@ -193,13 +194,10 @@ function forum_seo_cat(int $_cat_id)
             return $ret;
         }
     }
-    $sql  = 'SELECT cat_id, cat_title FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_categories');
-    $result = $GLOBALS['xoopsDB']->query($sql);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-       \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-    }
+    $query  = 'SELECT cat_id, cat_title FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_categories');
+    $result = $GLOBALS['xoopsDB']->query($query);
     $_ret   = [];
-    while (false !== ($res = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($res = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $_ret[$res['cat_id']] = forum_seo_title($res['cat_title']);
     }
     XoopsCache::write($key, $_ret);
@@ -210,10 +208,10 @@ function forum_seo_cat(int $_cat_id)
 }
 
 /**
- * @param int $_cat_id
+ * @param $_cat_id
  * @return bool|mixed
  */
-function forum_seo_forum(int $_cat_id)
+function forum_seo_forum($_cat_id)
 {
     xoops_load('XoopsCache');
     $key = 'newbb_seo_forum';
@@ -225,13 +223,10 @@ function forum_seo_forum(int $_cat_id)
             return $ret;
         }
     }
-    $sql  = 'SELECT forum_id, forum_name    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_forums');
-    $result = $GLOBALS['xoopsDB']->query($sql);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-    }
+    $query  = 'SELECT forum_id, forum_name    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_forums');
+    $result = $GLOBALS['xoopsDB']->query($query);
     $_ret   = [];
-    while (false !== ($res = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($res = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $_ret[$res['forum_id']] = forum_seo_title($res['forum_name']);
     }
     XoopsCache::write($key, $_ret);
@@ -242,23 +237,19 @@ function forum_seo_forum(int $_cat_id)
 }
 
 /**
- * @param int $_cat_id
+ * @param $_cat_id
  * @return array|string|string[]|null
  */
-function forum_seo_topic(int $_cat_id)
+function forum_seo_topic($_cat_id)
 {
-    $sql  = 'SELECT    topic_title    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . ' WHERE topic_id = ' . $_cat_id;
-    $result = $GLOBALS['xoopsDB']->query($sql);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-    }
-    $res    = $GLOBALS['xoopsDB']->fetchArray($result);
+    $query  = 'SELECT    topic_title    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . ' WHERE topic_id = ' . $_cat_id;
+    $result = $GLOBALS['xoopsDB']->query($query);
+    $res    = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false);
     $ret    = forum_seo_title($res['topic_title']);
 
     $moduleDirName = basename(__DIR__);
-    /** @var TopicHandler $topicsHandler */
     $topicsHandler = Helper::getInstance()->getHandler('Topic');
-    $criteria      = new \CriteriaCompo(new \Criteria('topic_id', (string)$_cat_id, '='));
+    $criteria      = new \CriteriaCompo(new \Criteria('topic_id', $_cat_id, '='));
     $fields        = ['topic_title'];
     $ret0          = $topicsHandler->getAll($criteria, $fields, false);
 
@@ -266,17 +257,14 @@ function forum_seo_topic(int $_cat_id)
 }
 
 /**
- * @param int $_cat_id
+ * @param $_cat_id
  * @return array|string|string[]|null
  */
-function forum_seo_post(int $_cat_id)
+function forum_seo_post($_cat_id)
 {
-    $sql  = 'SELECT    subject    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . ' WHERE post_id = ' . $_cat_id;
-    $result = $GLOBALS['xoopsDB']->query($sql);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-    }
-    $res    = $GLOBALS['xoopsDB']->fetchArray($result);
+    $query  = 'SELECT    subject    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . ' WHERE post_id = ' . $_cat_id;
+    $result = $GLOBALS['xoopsDB']->query($query);
+    $res    = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false);
     $ret    = forum_seo_title($res['subject']);
 
     return $ret;
@@ -285,10 +273,9 @@ function forum_seo_post(int $_cat_id)
 /**
  * @param string $title
  * @param bool   $withExt
- *
- * @return null|string
+ * @return array|string|string[]|null
  */
-function forum_seo_title(string $title = '', bool $withExt = true): ?string
+function forum_seo_title($title = '', $withExt = true)
 {
     /**
      * if XOOPS ML is present, let's sanitize the title with the current language
@@ -298,11 +285,11 @@ function forum_seo_title(string $title = '', bool $withExt = true): ?string
         $title = $myts->formatForML($title);
     }
 
-    // Convert string to lowercase
-    // Coding of the string to avoid 500 errors in case of unexpected characters
+    // Transformation de la chaine en minuscule
+    // Codage de la chaine afin d'�viter les erreurs 500 en cas de caract�res impr�vus
     $title = rawurlencode(mb_strtolower((string) $title));
 
-    // Transformation of punctuations
+    // Transformation des ponctuations
     //                 Tab     Space      !        "        #        %        &        '        (        )        ,        /        :        ;        <        =        >        ?        @        [        \        ]        ^        {        |        }        ~       .
     $pattern = [
         '/%09/',
@@ -368,7 +355,7 @@ function forum_seo_title(string $title = '', bool $withExt = true): ?string
     ];
     $title   = preg_replace($pattern, $rep_pat, $title);
 
-    // Transformation of accented characters
+    // Transformation des caractères accentués
     //                  è         é        ê         ë         ç         à         â         ä        î         ï        ù         ü         û         ô        ö
     $pattern = [
         '/%B0/',
@@ -422,14 +409,14 @@ function forum_seo_title(string $title = '', bool $withExt = true): ?string
         'ae',
         'ss',
     ];
-    $title   = preg_replace($pattern, $rep_pat, $title);
+    $title   = preg_replace($pattern, $rep_pat, (string) $title);
 
     /*$string = str_replace(' ', '-', $title);
     $string = iconv('utf-8', 'ascii//translit', $string);
     $string = preg_replace('#[^a-z0-9\-\.]#si', '', $string);
     $title  = str_replace('\/','', $string);  */
 
-    if (($title === null ? 0 : count($title)) > 0) {
+    if (count($title) > 0) {
         if ($withExt) {
             $title .= '.html';
         }

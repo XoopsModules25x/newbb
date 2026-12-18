@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -11,11 +11,8 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
-    Forum,
-    ForumHandler,
     Helper,
-    OnlineHandler,
-    TopicHandler
+    OnlineHandler
 };
 
 /** @var Helper $helper */
@@ -26,16 +23,15 @@ if (!$forum = Request::getString('forum', '', 'GET')) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_ERRORFORUM);
 }
 
-///** @var ForumHandler $forumHandler */
-//$forumHandler = Helper::getInstance()->getHandler('Forum');
-/** @var Forum $forumObject */
+///** @var Newbb\ForumHandler $forumHandler */
+//$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
 $forumObject = $forumHandler->get($forum);
 if (!$forumHandler->getPermission($forumObject)) {
     redirect_header(XOOPS_URL . '/index.php', 2, _NOPERM);
 }
 
-///** @var TopicHandler $topicHandler */
-//$topicHandler = Helper::getInstance()->getHandler('Topic');
+///** @var Newbb\TopicHandler $topicHandler */
+//$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
 $topicObject = $topicHandler->create();
 $topicObject->setVar('forum_id', $forum);
 if (!$topicHandler->getPermission($forumObject, 0, 'post')) {
@@ -61,7 +57,7 @@ if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
 
 $xoopsOption['template_main']                                        = 'newbb_edit_post.tpl';
 $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0; // Disable cache
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 
 if (1 == $GLOBALS['xoopsModuleConfig']['disc_show'] || 3 == $GLOBALS['xoopsModuleConfig']['disc_show']) {
     $xoopsTpl->assign('disclaimer', $GLOBALS['xoopsModuleConfig']['disclaimer']);
@@ -82,4 +78,4 @@ $topic_id      = 0;
 require_once __DIR__ . '/include/form.post.php';
 
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

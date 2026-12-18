@@ -2,12 +2,12 @@
     <div class="forum_title">
         <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$lang_forum_index}></a></h2>
         <{* irmtfan hardcode removed align="left" *}>
-        <hr class="align_left" style="width:50%; height:1px;">
+        <hr class="align_left" width="50%" size="1">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMINDEX}></a>
         <span class="delimiter">&raquo;</span>
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
-        <{if $parentforum}>
-            <{foreach item=forum from=$parentforum}>
+        <{if isset($parentforum)}>
+            <{foreach item=forum from=$parentforum|default:null}>
             <span class="delimiter">&raquo;</span>
             &nbsp;
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
@@ -35,11 +35,11 @@
 <{/if}>
 
 <{if $post_preview|default:''}>
-    <table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>
-        <tr style='vertical-align: top;'>
+    <table width='100%' class='outer' cellspacing='1'>
+        <tr valign="top">
             <td class="head"><{$post_preview.subject}></td>
         </tr>
-        <tr style=' vertical-align: top;'>
+        <tr valign="top">
             <td><{$post_preview.meta}><br><br>
                 <{$post_preview.content}>
             </td>
@@ -50,10 +50,10 @@
 <{/if}>
 
 <form name="<{$form_post.name}>" id="<{$form_post.name}>" action="<{$form_post.action}>" method="<{$form_post.method}>" <{$form_post.extra}> >
-    <table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>
-        <{foreach item=element from=$form_post.elements}>
-        <{if $element.hidden|default:false !== true}>
-            <tr style=' vertical-align: top;'>
+    <table width='100%' class='outer' cellspacing='1'>
+        <{foreach item=element from=$form_post.elements|default:null}>
+        <{if $element.hidden !== true}>
+            <tr valign="top">
                 <td class="head">
                     <div class="xoops-form-element-caption<{if $element.required|default:''}>-required<{/if}>"><span class="caption-text"><{$element.caption|default:''}></span><span class="caption-marker">*</span></div>
                     <{if $element.description|default:'' != ''}>
@@ -65,8 +65,8 @@
         <{/if}>
         <{/foreach}>
     </table>
-    <{foreach item=element from=$form_post.elements}>
-    <{if $element.hidden|default:false === true}>
+    <{foreach item=element from=$form_post.elements|default:null}>
+    <{if $element.hidden === true}>
         <{$element.body}>
     <{/if}>
     <{/foreach}>
@@ -76,12 +76,12 @@
 <br>
 
 <{if $posts_context|default:''}>
-    <table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>
-        <{foreach item=post from=$posts_context}>
-        <tr style=' vertical-align: top;'>
+    <table width='100%' class='outer' cellspacing='1'>
+        <{foreach item=post from=$posts_context|default:null}>
+        <tr valign="top">
             <td class="head"><{$post.subject}></td>
         </tr>
-        <tr style=' vertical-align: top;'>
+        <tr valign="top">
             <td><{$post.meta}><br><br>
                 <{$post.content}>
             </td>

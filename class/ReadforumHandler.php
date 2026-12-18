@@ -37,7 +37,7 @@ class ReadforumHandler extends Newbb\ReadHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'forum');
     }
@@ -50,19 +50,17 @@ class ReadforumHandler extends Newbb\ReadHandler
      * @param string $field_object
      * @return bool   true on success
      */
-    public function cleanOrphan($table_link = '', $field_link = '', $field_object = ''): bool //cleanOrphan()
+    public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
-        parent::cleanOrphan($this->db->prefix('newbb_posts'), 'post_id'); //mb TODO check here
-
         return parent::cleanOrphan($this->db->prefix('newbb_forums'), 'forum_id', 'read_item');
     }
 
     /**
      * @param int  $status
-     * @param int|null $uid
+     * @param null $uid
      * @return bool
      */
-    public function setReadItems(int $status = 0, ?int $uid = null): bool
+    public function setReadItems($status = 0, $uid = null)
     {
         if (empty($this->mode)) {
             return true;
@@ -80,12 +78,12 @@ class ReadforumHandler extends Newbb\ReadHandler
      * @param array|null $items
      * @return bool
      */
-    public function setReadItemsCookie(int $status, array $items = null): bool
+    public function setReadItemsCookie($status, $items = null)
     {
         $cookie_name = 'LF';
         $items       = [];
         if (!empty($status)) {
-            /** @var ForumHandler $itemHandler */
+            /** @var Newbb\ForumHandler $itemHandler */
             $itemHandler = Helper::getInstance()->getHandler('Forum');
             $items_id    = $itemHandler->getIds();
             foreach ($items_id as $key) {
@@ -98,11 +96,11 @@ class ReadforumHandler extends Newbb\ReadHandler
     }
 
     /**
-     * @param int $status
-     * @param int $uid
+     * @param $status
+     * @param $uid
      * @return bool
      */
-    public function setReadItemsDb(int $status, int $uid): bool
+    public function setReadItemsDb($status, $uid)
     {
         if (empty($uid)) {
             if (\is_object($GLOBALS['xoopsUser'])) {
@@ -112,12 +110,12 @@ class ReadforumHandler extends Newbb\ReadHandler
             }
         }
         if (empty($status)) {
-            $this->deleteAll(new \Criteria('uid', (string)$uid));
+            $this->deleteAll(new \Criteria('uid', $uid));
 
             return true;
         }
 
-        /** @var ForumHandler $itemHandler */
+        /** @var Newbb\ForumHandler $itemHandler */
         $itemHandler = Helper::getInstance()->getHandler('Forum');
         $itemsObject = $itemHandler->getAll(null, ['forum_last_post_id']);
         foreach (\array_keys($itemsObject) as $key) {

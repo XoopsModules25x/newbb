@@ -11,14 +11,13 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
 
 use XoopsModules\Newbb\{
     Helper,
-    PermissionHandler,
     TypeHandler
 };
 
@@ -35,10 +34,10 @@ if (defined('NEWBB_BLOCK_DEFINED')) {
 define('NEWBB_BLOCK_DEFINED', true);
 
 /**
- * @param int $var
+ * @param $var
  * @return bool
  */
-function b_newbb_array_filter(int $var): bool
+function b_newbb_array_filter($var)
 {
     return $var > 0;
 }
@@ -52,13 +51,10 @@ function b_newbb_array_filter(int $var): bool
 // options[6] - SelectedForumIDs: null for all
 
 /**
- * @param array $options
- *
- * @return ((mixed|string)[][]|int|mixed)[]|false
- *
- * @psalm-return array{disp_mode?: mixed, topics?: non-empty-list<array{topic_subject: string, post_id: mixed, topic_status: mixed, forum_id: mixed, forum_name: string, id: mixed, title: string, replies: mixed, views: mixed, time: string, topic_poster: mixed|string, topic_page_jump: mixed, seo_url: mixed|string, seo_topic_url: mixed|string, seo_forum_url: mixed|string}>, seo_top_allforums?: mixed, seo_top_alltopics?: mixed, seo_top_allposts?: mixed, indexNav?: int}|false
+ * @param $options
+ * @return array|bool
  */
-function b_newbb_show(array $options )
+function b_newbb_show($options)
 {
     global $accessForums;
     global $xoopsLogger;
@@ -73,18 +69,16 @@ function b_newbb_show(array $options )
     $extraCriteria = '';
     if (!empty($options[2])) {
         //require_once  \dirname(__DIR__) . '/include/functions.time.php';
-        $extraCriteria .= ' AND p.post_time>' . (time() - newbbGetSinceTime((int)$options[2]));
+        $extraCriteria .= ' AND p.post_time>' . (time() - newbbGetSinceTime($options[2]));
     }
-    switch ($options[0]) {
-        default:
-            $order = 't.topic_last_post_id';
-            break;
-    }
+    $order = match ($options[0]) {
+        default => 't.topic_last_post_id',
+    };
 
     if (!isset($accessForums)) {
-        $permissionHandler = Helper::getInstance()->getHandler('Permission');
-        assert($permissionHandler instanceof PermissionHandler);
-        if (!$accessForums = $permissionHandler->getForums()) {
+        /** var Newbb\PermissionHandler $permHandler */
+        $permHandler = Helper::getInstance()->getHandler('Permission');
+        if (!$accessForums = $permHandler->getForums()) {
             return $block;
         }
     }
@@ -129,18 +123,18 @@ function b_newbb_show(array $options )
              . $order
              . ' DESC';
 
-    $result = $GLOBALS['xoopsDB']->query($query, $options[1], 0);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        //\trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
+    $result = $GLOBALS['xoopsDB']->query($query, (int)$options[1], 0);
+
+    if (!$result) {
+        //xoops_error($GLOBALS['xoopsDB']->error());
         return false;
     }
-
     $block['disp_mode'] = $options[3]; // 0 - full view; 1 - compact view; 2 - lite view;
     $rows               = [];
     $author             = [];
     $types              = [];
 
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $rows[]              = $row;
         $author[$row['uid']] = 1;
         if ($row['type_id'] > 0) {
@@ -153,12 +147,10 @@ function b_newbb_show(array $options )
     }
 
     require_once \dirname(__DIR__) . '/include/functions.user.php';
-    $author_name = newbbGetUnameFromIds(array_keys($author), (bool)$newbbConfig['show_realname'], true);
+    $author_name = newbbGetUnameFromIds(array_keys($author), $newbbConfig['show_realname'], true);
 
-    $type_list = null;
     if (count($types) > 0) {
         $typeHandler = Helper::getInstance()->getHandler('Type');
-        assert($typeHandler instanceof TypeHandler);
         $type_list   = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', array_keys($types)) . ')', 'IN'));
     }
 
@@ -172,21 +164,21 @@ function b_newbb_show(array $options )
         $topic['post_id']      = $arr['post_id'];
         $topic['topic_status'] = $arr['topic_status'];
         $topic['forum_id']     = $arr['forum_id'];
-        $topic['forum_name']   = htmlspecialchars((string)$arr['forum_name'], ENT_QUOTES | ENT_HTML5);
+        $topic['forum_name']   = htmlspecialchars((string) $arr['forum_name'], ENT_QUOTES | ENT_HTML5);
         $topic['id']           = $arr['topic_id'];
 
-        $title = htmlspecialchars((string)$arr['topic_title'], ENT_QUOTES | ENT_HTML5);
+        $title = htmlspecialchars((string) $arr['topic_title'], ENT_QUOTES | ENT_HTML5);
         if (!empty($options[5])) {
             $title = xoops_substr($title, 0, $options[5]);
         }
         $topic['title']   = $topic['topic_subject'] . ' ' . $title;
         $topic['replies'] = $arr['topic_replies'];
         $topic['views']   = $arr['topic_views'];
-        $topic['time']    = newbbFormatTimestamp((int)$arr['post_time']);
+        $topic['time']    = newbbFormatTimestamp($arr['post_time']);
         if (!empty($author_name[$arr['uid']])) {
             $topic_poster = $author_name[$arr['uid']];
         } else {
-            $topic_poster = htmlspecialchars((string) ((string)$arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
+            $topic_poster = htmlspecialchars((string) ($arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
         }
         $topic['topic_poster']    = $topic_poster;
         $topic['topic_page_jump'] = $topic_page_jump;
@@ -231,13 +223,10 @@ function b_newbb_show(array $options )
 // options[6] - SelectedForumIDs: null for all
 
 /**
- * @param array $options
- *
- * @return ((mixed|string)[][]|int|mixed)[]|false
- *
- * @psalm-return array{disp_mode?: mixed, topics?: non-empty-list<array{topic_subject: string, forum_id: mixed, forum_name: string, id: mixed, title: string, replies: mixed, views: mixed, time: string, topic_poster: mixed|string, seo_topic_url: mixed|string, seo_forum_url: mixed|string}>, seo_top_allforums?: mixed, seo_top_alltopics?: mixed, seo_top_allposts?: mixed, indexNav?: int}|false
+ * @param $options
+ * @return array|bool
  */
-function b_newbb_topic_show(array $options)
+function b_newbb_topic_show($options)
 {
     global $accessForums;
     require_once \dirname(__DIR__) . '/include/functions.time.php';
@@ -283,9 +272,9 @@ function b_newbb_topic_show(array $options)
     }
 
     if (!isset($accessForums)) {
-        $permissionHandler = Helper::getInstance()->getHandler('Permission');
-        assert($permissionHandler instanceof PermissionHandler);
-        if (!$accessForums = $permissionHandler->getForums()) {
+        /** var Newbb\PermissionHandler $permHandler */
+        $permHandler = Helper::getInstance()->getHandler('Permission');
+        if (!$accessForums = $permHandler->getForums()) {
             return $block;
         }
     }
@@ -307,8 +296,9 @@ function b_newbb_topic_show(array $options)
             'newbb_forums'
         ) . ' AS f ON f.forum_id=t.forum_id' . '    WHERE 1=1 ' . $forumCriteria . $approveCriteria . $extraCriteria . ' ORDER BY ' . $order . ' DESC';
 
-    $result = $GLOBALS['xoopsDB']->query($query, $options[1], 0);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
+    $result = $GLOBALS['xoopsDB']->query($query, (int)$options[1], 0);
+
+    if (!$result) {
         //xoops_error($GLOBALS['xoopsDB']->error());
         return $block;
     }
@@ -316,7 +306,7 @@ function b_newbb_topic_show(array $options)
     $rows               = [];
     $author             = [];
     $types              = [];
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $rows[]                       = $row;
         $author[$row['topic_poster']] = 1;
         if ($row['type_id'] > 0) {
@@ -327,11 +317,9 @@ function b_newbb_topic_show(array $options)
         return $block;
     }
     require_once \dirname(__DIR__) . '/include/functions.user.php';
-    $author_name = newbbGetUnameFromIds(array_keys($author), (bool)$newbbConfig['show_realname'], true);
-    $type_list = null;
+    $author_name = newbbGetUnameFromIds(array_keys($author), $newbbConfig['show_realname'], true);
     if (count($types) > 0) {
         $typeHandler = Helper::getInstance()->getHandler('Type');
-        assert($typeHandler instanceof TypeHandler);
         $type_list   = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', array_keys($types)) . ')', 'IN'));
     }
 
@@ -341,21 +329,21 @@ function b_newbb_topic_show(array $options)
         $topic                  = [];
         $topic['topic_subject'] = empty($type_list[$arr['type_id']]) ? '' : '[' . $type_list[$arr['type_id']] . '] ';
         $topic['forum_id']      = $arr['forum_id'];
-        $topic['forum_name']    = htmlspecialchars((string)$arr['forum_name'], ENT_QUOTES | ENT_HTML5);
+        $topic['forum_name']    = htmlspecialchars((string) $arr['forum_name'], ENT_QUOTES | ENT_HTML5);
         $topic['id']            = $arr['topic_id'];
 
-        $title = htmlspecialchars((string)$arr['topic_title'], ENT_QUOTES | ENT_HTML5);
+        $title = htmlspecialchars((string) $arr['topic_title'], ENT_QUOTES | ENT_HTML5);
         if (!empty($options[5])) {
             $title = xoops_substr($title, 0, $options[5]);
         }
         $topic['title']   = $topic['topic_subject'] . $title;
         $topic['replies'] = $arr['topic_replies'];
         $topic['views']   = $arr['topic_views'];
-        $topic['time']    = newbbFormatTimestamp((int)$arr['topic_time']);
+        $topic['time']    = newbbFormatTimestamp($arr['topic_time']);
         if (!empty($author_name[$arr['topic_poster']])) {
             $topic_poster = $author_name[$arr['topic_poster']];
         } else {
-            $topic_poster = htmlspecialchars((string) ((string)$arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
+            $topic_poster = htmlspecialchars((string) ($arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
         }
         $topic['topic_poster'] = $topic_poster;
         // irmtfan remove $topic_page_jump because there is no last post
@@ -397,13 +385,10 @@ function b_newbb_topic_show(array $options)
 // options[6] - SelectedForumIDs: null for all
 
 /**
- * @param array $options
- *
- * @return ((mixed|string)[][]|int|mixed)[]
- *
- * @psalm-return array{disp_mode?: 3|mixed, topics?: non-empty-list<array{forum_id: mixed, forum_name: string, title: mixed|string, post_id: mixed, time: string, topic_poster: mixed|string, post_text?: mixed, seo_url: mixed|string, seo_forum_url: mixed|string}>, seo_top_allforums?: mixed, seo_top_alltopics?: mixed, seo_top_allposts?: mixed, indexNav?: int}
+ * @param $options
+ * @return array
  */
-function b_newbb_post_show(array $options ): array
+function b_newbb_post_show($options)
 {
     global $accessForums;
     global $newbbConfig;
@@ -416,7 +401,7 @@ function b_newbb_post_show(array $options ): array
     $extraCriteria = '';
     $time_criteria = null;
     if (!empty($options[2])) {
-        $time_criteria = time() - newbbGetSinceTime((int)$options[2]);
+        $time_criteria = time() - newbbGetSinceTime($options[2]);
         $extraCriteria = ' AND p.post_time>' . $time_criteria;
     }
 
@@ -435,9 +420,9 @@ function b_newbb_post_show(array $options ): array
     }
 
     if (!isset($accessForums)) {
-        $permissionHandler = Helper::getInstance()->getHandler('Permission');
-        assert($permissionHandler instanceof PermissionHandler);
-        if (!$accessForums = $permissionHandler->getForums()) {
+        /** var Newbb\PermissionHandler $permHandler */
+        $permHandler = Helper::getInstance()->getHandler('Permission');
+        if (!$accessForums = $permHandler->getForums()) {
             return $block;
         }
     }
@@ -473,16 +458,15 @@ function b_newbb_post_show(array $options ): array
     }
     $query .= '    WHERE 1=1 ' . $forumCriteria . $approveCriteria . $extraCriteria . ' ORDER BY ' . $order . ' DESC';
 
-    $result = $GLOBALS['xoopsDB']->query($query, $options[1], 0);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
+    $result = $GLOBALS['xoopsDB']->query($query, (int)$options[1], 0);
+    if (!$result) {
         //xoops_error($GLOBALS['xoopsDB']->error());
         return $block;
     }
-
     $block['disp_mode'] = ('text' === $options[0]) ? 3 : $options[3]; // 0 - full view; 1 - compact view; 2 - lite view;
     $rows               = [];
     $author             = [];
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $rows[]              = $row;
         $author[$row['uid']] = 1;
     }
@@ -490,32 +474,32 @@ function b_newbb_post_show(array $options ): array
         return $block;
     }
     require_once \dirname(__DIR__) . '/include/functions.user.php';
-    $author_name = newbbGetUnameFromIds(array_keys($author), (bool)$newbbConfig['show_realname'], true);
+    $author_name = newbbGetUnameFromIds(array_keys($author), $newbbConfig['show_realname'], true);
 
     foreach ($rows as $arr) {
         //if ($arr['icon'] && is_file($GLOBALS['xoops']->path('images/subject/' . $arr['icon']))) {
         if (!empty($arr['icon'])) {
-            $last_post_icon = '<img src="' . XOOPS_URL . '/images/subject/' . htmlspecialchars((string)$arr['icon'], ENT_QUOTES | ENT_HTML5) . '" alt="" >';
+            $last_post_icon = '<img src="' . XOOPS_URL . '/images/subject/' . htmlspecialchars((string) $arr['icon'], ENT_QUOTES | ENT_HTML5) . '" alt="" >';
         } else {
             $last_post_icon = '<img src="' . XOOPS_URL . '/images/subject/icon1.gif" alt="" >';
         }
         //$topic['jump_post'] = "<a href='" . XOOPS_URL . "/modules/newbb/viewtopic.php?post_id=" . $arr['post_id'] ."#forumpost" . $arr['post_id'] . "'>" . $last_post_icon . '</a>';
         $topic               = [];
         $topic['forum_id']   = $arr['forum_id'];
-        $topic['forum_name'] = htmlspecialchars((string)$arr['forum_name'], ENT_QUOTES | ENT_HTML5);
+        $topic['forum_name'] = htmlspecialchars((string) $arr['forum_name'], ENT_QUOTES | ENT_HTML5);
         //$topic['id'] = $arr['topic_id'];
 
-        $title = htmlspecialchars((string)$arr['subject'], ENT_QUOTES | ENT_HTML5);
+        $title = htmlspecialchars((string) $arr['subject'], ENT_QUOTES | ENT_HTML5);
         if ('text' !== $options[0] && !empty($options[5])) {
             $title = xoops_substr($title, 0, $options[5]);
         }
         $topic['title']   = $title;
         $topic['post_id'] = $arr['post_id'];
-        $topic['time']    = newbbFormatTimestamp((int)$arr['post_time']);
+        $topic['time']    = newbbFormatTimestamp($arr['post_time']);
         if (!empty($author_name[$arr['uid']])) {
             $topic_poster = $author_name[$arr['uid']];
         } else {
-            $topic_poster = htmlspecialchars((string) ((string)$arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
+            $topic_poster = htmlspecialchars((string) ($arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
         }
         $topic['topic_poster'] = $topic_poster;
 
@@ -566,13 +550,10 @@ function b_newbb_post_show(array $options ): array
 // options[6] - SelectedForumIDs: null for all
 
 /**
- * @param array $options
- *
- * @return ((mixed|string)[][]|int|mixed)[]|false
- *
- * @psalm-return array{authors?: array<array{count: mixed, name?: string}>, disp_mode?: mixed, indexNav?: int}|false
+ * @param $options
+ * @return array|bool
  */
-function b_newbb_author_show(array $options )
+function b_newbb_author_show($options)
 {
     global $accessForums;
     global $newbbConfig;
@@ -610,9 +591,9 @@ function b_newbb_author_show(array $options )
     }
 
     if (!isset($accessForums)) {
-        $permissionHandler = Helper::getInstance()->getHandler('Permission');
-        assert($permissionHandler instanceof PermissionHandler);
-        if (!$accessForums = $permissionHandler->getForums()) {
+        /** var Newbb\PermissionHandler $permHandler */
+        $permHandler = Helper::getInstance()->getHandler('Permission');
+        if (!$accessForums = $permHandler->getForums()) {
             return $block;
         }
     }
@@ -627,34 +608,36 @@ function b_newbb_author_show(array $options )
         return false;
     }
 
-    $forumCriteria   = ' AND forum_id IN (' . implode(',', $allowedForums) . ')';
-    $approveCriteria = ' AND approved = 1';
     if ('topic' === $type) {
+        $forumCriteria   = ' AND forum_id IN (' . implode(',', $allowedForums) . ')';
+        $approveCriteria = ' AND approved = 1';
         $query           = 'SELECT DISTINCT topic_poster AS author, COUNT(*) AS count
                     FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . '
                     WHERE topic_poster>0 ' . $forumCriteria . $approveCriteria . $extraCriteria . ' GROUP BY topic_poster ORDER BY ' . $order . ' DESC';
     } else {
+        $forumCriteria   = ' AND forum_id IN (' . implode(',', $allowedForums) . ')';
+        $approveCriteria = ' AND approved = 1';
         $query           = 'SELECT DISTINCT uid AS author, COUNT(*) AS count
                     FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . '
                     WHERE uid > 0 ' . $forumCriteria . $approveCriteria . $extraCriteria . ' GROUP BY uid ORDER BY ' . $order . ' DESC';
     }
 
-    $result = $GLOBALS['xoopsDB']->query($query, $options[1], 0);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
+    $result = $GLOBALS['xoopsDB']->query($query, (int)$options[1], 0);
+    if (!$result) {
         //xoops_error($GLOBALS['xoopsDB']->error());
         return $block;
     }
     $author = [];
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $author[$row['author']]['count'] = $row['count'];
     }
     if (count($author) < 1) {
         return $block;
     }
     require_once \dirname(__DIR__) . '/include/functions.user.php';
-    $author_name = newbbGetUnameFromIds(array_keys($author), (bool)(isset($newbbConfig['show_realname'])??0));
+    $author_name = newbbGetUnameFromIds(array_keys($author), $newbbConfig['show_realname']);
     foreach (array_keys($author) as $uid) {
-        $author[$uid]['name'] = htmlspecialchars((string)$author_name[$uid], ENT_QUOTES | ENT_HTML5);
+        $author[$uid]['name'] = htmlspecialchars((string) $author_name[$uid], ENT_QUOTES | ENT_HTML5);
     }
     $block['authors']   = &$author;
     $block['disp_mode'] = $options[3]; // 0 - full view; 1 - lite view;
@@ -664,10 +647,10 @@ function b_newbb_author_show(array $options )
 }
 
 /**
- * @param array $options
+ * @param $options
  * @return string
  */
-function b_newbb_edit(array $options ): string
+function b_newbb_edit($options)
 {
     require_once \dirname(__DIR__) . '/include/functions.forum.php';
 
@@ -724,10 +707,10 @@ function b_newbb_edit(array $options ): string
 }
 
 /**
- * @param array $options
+ * @param $options
  * @return string
  */
-function b_newbb_topic_edit(array $options ): string
+function b_newbb_topic_edit($options)
 {
     require_once \dirname(__DIR__) . '/include/functions.forum.php';
     $form = _MB_NEWBB_CRITERIA . "<select name='options[0]'>";
@@ -804,10 +787,10 @@ function b_newbb_topic_edit(array $options ): string
 }
 
 /**
- * @param array $options
+ * @param $options
  * @return string
  */
-function b_newbb_post_edit(array $options ): string
+function b_newbb_post_edit($options)
 {
     require_once \dirname(__DIR__) . '/include/functions.forum.php';
     $form = _MB_NEWBB_CRITERIA . "<select name='options[0]'>";
@@ -868,10 +851,10 @@ function b_newbb_post_edit(array $options ): string
 }
 
 /**
- * @param array $options
+ * @param $options
  * @return string
  */
-function b_newbb_author_edit(array $options ): string
+function b_newbb_author_edit($options)
 {
     require_once \dirname(__DIR__) . '/include/functions.forum.php';
     $form = _MB_NEWBB_CRITERIA . "<select name='options[0]'>";
@@ -936,90 +919,86 @@ function b_newbb_author_edit(array $options ): string
 }
 
 /**
- * @param mixed[]|string $options
+ * @param $options
  * @return bool
  */
-function b_newbb_custom($options ): bool
+function b_newbb_custom($options)
 {
     // if no newbb module block set, we have to include the language file
     xoops_loadLanguage('blocks', 'newbb');
 
-    $options = explode('|', $options);
+    $options = explode('|', (string) $options);
     $block   = b_newbb_show($options);
-    if ((is_countable($block['topics']) ? count($block['topics']) : 0) < 1) {
+    if (count($block['topics']) < 1) {
         return false;
     }
 
     $tpl = new \XoopsTpl();
     $tpl->assign('block', $block);
     $tpl->display('db:newbb_block.tpl');
-    return true;
 }
 
 /**
- * @param mixed[]|string $options
+ * @param $options
  * @return bool
  */
-function b_newbb_custom_topic($options ): bool
+function b_newbb_custom_topic($options)
 {
     $helper = Helper::getInstance();
     // if no newbb module block set, we have to include the language file
     $helper->loadLanguage('blocks');
 
-    $options = explode('|', $options);
+    $options = explode('|', (string) $options);
     $block   = b_newbb_topic_show($options);
-    if ((is_countable($block['topics']) ? count($block['topics']) : 0) < 1) {
+    if (count($block['topics']) < 1) {
         return false;
     }
 
     $tpl = new \XoopsTpl();
     $tpl->assign('block', $block);
     $tpl->display('db:newbb_block_topic.tpl');
-    return true;
 }
 
 /**
- * @param mixed[]|string $options
+ * @param $options
  * @return bool
  */
-function b_newbb_custom_post($options ): bool
+function b_newbb_custom_post($options)
 {
     $helper = Helper::getInstance();
     // if no newbb module block set, we have to include the language file
     $helper->loadLanguage('blocks');
 
-    $options = explode('|', $options);
+    $options = explode('|', (string) $options);
     $block   = b_newbb_post_show($options);
-    if ((is_countable($block['topics']) ? count($block['topics']) : 0) < 1) {
+    if (count($block['topics']) < 1) {
         return false;
     }
 
     $tpl = new \XoopsTpl();
     $tpl->assign('block', $block);
     $tpl->display('db:newbb_block_post.tpl');
-    return true;
 }
 
 /**
- * @param mixed[]|string $options
+ * @param $options
  * @return bool
  */
-function b_newbb_custom_author($options ): bool
+function b_newbb_custom_author($options)
 {
     $helper = Helper::getInstance();
     // if no newbb module block set, we have to include the language file
     $helper->loadLanguage('blocks');
 
-    $options = explode('|', $options);
+    $options = explode('|', (string) $options);
     $block   = b_newbb_author_show($options);
-    if ((is_countable($block['authors']) ? count($block['authors']) : 0) < 1) {
+    if (count($block['authors']) < 1) {
         return false;
     }
 
     $tpl = new \XoopsTpl();
     $tpl->assign('block', $block);
     $tpl->display('db:newbb_block_author.tpl');
-    return true;
 }
 
 // irmtfan add local stylesheet and js footer.php

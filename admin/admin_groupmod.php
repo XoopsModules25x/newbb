@@ -11,7 +11,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Dirk Herrmann (AKA alfred) https://www.mymyxoops.org/, https://simple-xoops.de/
  * @author       XOOPS Development Team
@@ -19,11 +19,6 @@
 
 use Xmf\Module\Admin;
 use Xmf\Request;
-use XoopsModules\Newbb\{
-    ForumHandler,
-    Helper,
-    CategoryHandler
-};
 
 /** @var Admin $adminObject */
 require_once __DIR__ . '/admin_header.php';
@@ -32,14 +27,17 @@ require_once $GLOBALS['xoops']->path('class/xoopsformloader.php');
 $adminObject->displayNavigation(basename(__FILE__));
 /** @var \XoopsMemberHandler $memberHandler */
 $memberHandler = xoops_getHandler('member');
-///** @var ForumHandler $forumHandler */
-//$forumHandler = Helper::getInstance()->getHandler('Forum');
+///** @var Newbb\ForumHandler $forumHandler */
+//$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
 if (Request::getString('submit', '', 'POST')) {
-    $fgroups = Request::getArray('group', '', 'POST'); // !empty($_POST['group']) ? $_POST['group'] : '';
+    if (!$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('admin_groupmod.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
+    $fgroups = array_map('intval', Request::getArray('group', [], 'POST'));
     $fforum  = Request::getInt('forenid', 0, 'POST'); // (int)($_POST['forenid']);
     $fuser   = [];
     if (0 !== $fforum) {
-        if ('' !== $fgroups) {
+        if ([] !== $fgroups) {
             $gg = [];
             foreach ($fgroups as $k) {
                 $gg = $memberHandler->getUsersByGroup($k, false);
@@ -55,7 +53,7 @@ if (Request::getString('submit', '', 'POST')) {
         } else {
             $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_forums') . " SET forum_moderator='" . serialize($fuser) . "' WHERE forum_id =" . $fforum;
         }
-        if (is_array($fuser) && $GLOBALS['xoopsDB']->queryF($sql)) {
+        if (is_array($fuser) && $GLOBALS['xoopsDB']->exec($sql)) {
             $mess = _AM_NEWBB_GROUPMOD_ADDMOD;
         } else {
             $mess = _AM_NEWBB_GROUPMOD_ERRMOD . '<br><small>( ' . $sql . ' )</small>';
@@ -66,10 +64,11 @@ if (Request::getString('submit', '', 'POST')) {
 }
 
 echo _AM_NEWBB_GROUPMOD_TITLEDESC;
-echo "<br><br><table class='outer' style='border-collapse: separate; border-spacing: 1px; width: 100%;'>" . "<tr><td class='odd'>";
+echo "<br><br><table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
 echo "<form name='reorder' method='post'>";
-///** @var CategoryHandler $categoryHandler */
-//$categoryHandler  = Helper::getInstance()->getHandler('Category');
+echo $GLOBALS['xoopsSecurity']->getTokenHTML();
+///** @var Newbb\CategoryHandler $categoryHandler */
+//$categoryHandler  = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
 $criteriaCategory = new \CriteriaCompo(new \Criteria('cat_id'));
 $criteriaCategory->setSort('cat_order');
 $categories = $categoryHandler->getAll($criteriaCategory, ['cat_id', 'cat_order', 'cat_title']);

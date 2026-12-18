@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -24,10 +24,10 @@ if (!defined('NEWBB_FUNCTIONS_SESSION')) {
      *
      */
     /**
-     * @param string $name    
-     * @param string|mixed[] $string
+     * @param              $name
+     * @param string|array $string
      */
-    function newbbSetSession(string $name, $string = ''): void
+    function newbbSetSession($name, $string = ''): void
     {
         if (is_array($string)) {
             $value = [];
@@ -40,11 +40,11 @@ if (!defined('NEWBB_FUNCTIONS_SESSION')) {
     }
 
     /**
-     * @param string $name
-     * @param bool   $isArray
-     * @return mixed[]|bool
+     * @param             $name
+     * @param bool        $isArray
+     * @return array|bool
      */
-    function newbbGetSession(string $name, bool $isArray = false)
+    function newbbGetSession($name, $isArray = false)
     {
         $value = !empty($_SESSION['newbb_' . $name]) ? $_SESSION['newbb_' . $name] : false;
         if ($isArray) {
@@ -65,12 +65,11 @@ if (!defined('NEWBB_FUNCTIONS_SESSION')) {
 
     /**
      * @param string       $name
-     * @param string|mixed[] $string
-     * @param int|null     $expire
+     * @param string|array $string
+     * @param int          $expire
      */
-    function newbbSetCookie(string $name, $string = '', ?int $expire = null): void
+    function newbbSetCookie($name, $string = '', $expire = 0): void
     {
-        $expire ??= 0;
         global $forumCookie;
         if (is_array($string)) {
             $value = [];
@@ -79,22 +78,22 @@ if (!defined('NEWBB_FUNCTIONS_SESSION')) {
             }
             $string = implode(',', $value);
         }
-        setcookie($forumCookie['prefix'] . $name, (string)$string, ['expires' => (int)$expire, 'path' => $forumCookie['path'], 'domain' => $forumCookie['domain'], 'secure' => $forumCookie['secure']]);
+        \xoops_setcookie($forumCookie['prefix'] . $name, (string)$string, (int)$expire, $forumCookie['path'], $forumCookie['domain']);
     }
 
     /**
-     * @param string $name
+     * @param             $name
      * @param bool        $isArray
-     * @return mixed[]|string
+     * @return array|null|string
      */
-    function newbbGetCookie(string $name, bool $isArray = false)
+    function newbbGetCookie($name, $isArray = false)
     {
         global $forumCookie;
         //        $value = !empty($_COOKIE[$forumCookie['prefix'] . $name]) ? $_COOKIE[$forumCookie['prefix'] . $name] : null;
-        $value = Request::getString($forumCookie['prefix'] . $name, '', 'COOKIE');
+        $value = Request::getString($forumCookie['prefix'] . $name, null, 'COOKIE');
 
         if ($isArray) {
-            $_value = $value ? explode(',', (string) $value) : [];
+            $_value = $value ? explode(',', $value) : [];
             $value  = [];
             if (count($_value) > 0) {
                 foreach ($_value as $string) {

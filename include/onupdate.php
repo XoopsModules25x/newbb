@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
@@ -35,7 +35,7 @@ require_once \dirname(__DIR__) . '/preloads/autoloader.php';
  *
  * @return bool true if ready to install, false if not
  */
-function xoops_module_pre_update_newbb(\XoopsModule $module): bool
+function xoops_module_pre_update_newbb(\XoopsModule $module)
 {
     $moduleDirName = \basename(\dirname(__DIR__));
 
@@ -54,11 +54,11 @@ function xoops_module_pre_update_newbb(\XoopsModule $module): bool
 /**
  * Performs tasks required during update of the module
  * @param \XoopsModule $module {@link XoopsModule}
- * @param string|int|null         $previousVersion
+ * @param null         $previousVersion
  *
  * @return bool true if update successful, false if not
  */
-function xoops_module_update_newbb(\XoopsModule $module, $previousVersion = null): bool
+function xoops_module_update_newbb(\XoopsModule $module, $previousVersion = null)
 {
     $moduleDirName      = \basename(\dirname(__DIR__));
     $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
@@ -79,7 +79,7 @@ function xoops_module_update_newbb(\XoopsModule $module, $previousVersion = null
                     foreach ($templateList as $k => $v) {
                         $fileInfo = new \SplFileInfo($templateFolder . $v);
                         if ('html' === $fileInfo->getExtension() && 'index.html' !== $fileInfo->getFilename()) {
-                            if (is_file($templateFolder . $v)) {
+                            if (\is_file($templateFolder . $v)) {
                                 unlink($templateFolder . $v);
                             }
                         }
@@ -93,7 +93,7 @@ function xoops_module_update_newbb(\XoopsModule $module, $previousVersion = null
             //    foreach (array_keys($GLOBALS['uploadFolders']) as $i) {
             foreach (array_keys($configurator->oldFiles) as $i) {
                 $tempFile = $GLOBALS['xoops']->path('modules/' . $moduleDirName . $configurator->oldFiles[$i]);
-                if (is_file($tempFile)) {
+                if (\is_file($tempFile)) {
                     unlink($tempFile);
                 }
             }
@@ -129,8 +129,12 @@ function xoops_module_update_newbb(\XoopsModule $module, $previousVersion = null
         }
 
         //delete .html entries from the tpl table
-        $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . '\' AND `tpl_file` LIKE \'%.html%\'';
-        $GLOBALS['xoopsDB']->queryF($sql);
+        $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('tplfile') . " WHERE `tpl_module` = '" . $module->getVar('dirname', 'n') . "' AND `tpl_file` LIKE '%.html%'";
+        $GLOBALS['xoopsDB']->exec($sql);
+
+        //delete old .html entries from the newblocks table
+        $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newblocks') . " WHERE `mid` = '" . $module->getVar('mid') . "' AND `template` LIKE '%.html%'";
+        $GLOBALS['xoopsDB']->exec($sql);
 
         /** @var \XoopsGroupPermHandler $grouppermHandler */
         $grouppermHandler = xoops_getHandler('groupperm');

@@ -3,7 +3,7 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -11,7 +11,6 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
-    Forum,
     ForumHandler,
     Post,
     PostHandler,
@@ -23,7 +22,7 @@ use XoopsModules\Newbb\{
 /** @var ForumHandler $forumHandler */
 ob_start();
 require_once __DIR__ . '/header.php';
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 
 $attachId = Request::getInt('attachid', 0, 'GET');
 $postId   = Request::getInt('post_id', 0, 'GET');
@@ -44,7 +43,6 @@ if (!$approved = $topicObject->getVar('approved')) {
     exit(_MD_NEWBB_NORIGHTTOVIEW);
 }
 //$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
-/** @var Forum $forumObject */
 $forumObject = $forumHandler->get($topicObject->getVar('forum_id'));
 if (!$forumHandler->getPermission($forumObject)) {
     exit(_MD_NEWBB_NORIGHTTOACCESS);
@@ -93,11 +91,12 @@ if (!empty($GLOBALS['xoopsModuleConfig']['download_direct'])) {
     header('Expires: 0');
     //header('Content-Type: '.$mimetype);
     header('Content-Type: application/octet-stream');
-    header('Content-Disposition: attachment; filename="' . $file_display . '"');
-    if (preg_match('/MSIE (\d\.\d{1,2})/', (string) Request::getString('HTTP_USER_AGENT', '', 'SERVER'))) {
+    if (preg_match('/MSIE (\d\.\d{1,2})/', Request::getString('HTTP_USER_AGENT', '', 'SERVER'))) {
+        header('Content-Disposition: attachment; filename="' . $file_display . '"');
         header('Cache-Control: must-revalidate, post-check=0, pre-check=0');
         header('Pragma: public');
     } else {
+        header('Content-Disposition: attachment; filename="' . $file_display . '"');
         header('Pragma: no-cache');
     }
     header('Content-Type: application/force-download');

@@ -30,7 +30,22 @@
 }
 */
 .toggle_block, .toggle_none {
-    -webkit-transition: all 1s ease-in-out 0s;
+    -moz-transition-property: all;
+    -moz-transition-duration: 1s;
+    -moz-transition-timing-function: ease-in-out;
+    -moz-transition-delay: 0s;
+    -webkit-transition-property: all;
+    -webkit-transition-duration: 1s;
+    -webkit-transition-timing-function: ease-in-out;
+    -webkit-transition-delay: 0s;
+    -ms-transition-property: all;
+    -ms-transition-duration: 1s;
+    -ms-transition-timing-function: ease-in-out;
+    -ms-transition-delay: 0s;
+    -o-transition-property: all;
+    -o-transition-duration: 1s;
+    -o-transition-timing-function: ease-in-out;
+    -o-transition-delay: 0s;
     transition: all 1s ease-in-out 0s;
 }
 
@@ -301,16 +316,14 @@ span.term2 {
 }
 
 .topic-new {
-    -webkit-box-shadow: inset 0 10px 10px 0 rgba(0, 0, 0, .5);
-            box-shadow: inset 0 10px 10px 0 rgba(0, 0, 0, .5);
+    box-shadow: inset 0 10px 10px 0 rgba(0, 0, 0, 0.5);
 }
 
 .forum-read {
 }
 
 .forum-new {
-    -webkit-box-shadow: inset 0 10px 10px 0 rgba(0, 0, 0, .5);
-            box-shadow: inset 0 10px 10px 0 rgba(0, 0, 0, .5);
+    box-shadow: inset 0 10px 10px 0 rgba(0, 0, 0, 0.5);
 }
 
 /* newbb_viewtopic.html */
@@ -555,8 +568,11 @@ find all image names in newbb/include/images.php
 */
 span.forum_icon.forum_button {
     background: #407DC7;
-    background-image: -webkit-gradient(linear, left top, left bottom, from(#407DC7), to(#4279B8));
-    background-image: linear-gradient(#407DC7, #4279B8);
+    background-image: -webkit-gradient(linear, 0% 0%, 0% 100%, from(#407DC7), to(#4279B8));
+    background-image: -webkit-linear-gradient(top, #407DC7, #4279B8);
+    background-image: -moz-linear-gradient(top, #407DC7, #4279B8);
+    background-image: -ms-linear-gradient(top, #407DC7, #4279B8);
+    background-image: -o-linear-gradient(top, #407DC7, #4279B8);
     border-width: 1px;
     color: #ffffff;
     padding: 4px 4px;
@@ -564,18 +580,15 @@ span.forum_icon.forum_button {
     border-color: #ffffff #A1C1E6 #2B4763 #A1C1E6;
     border-style: solid;
     border-radius: 5px;
-    -webkit-box-shadow: 0 1px 7px #080808;
     box-shadow: 0 1px 7px #080808;
     font-weight: bold;
 }
 
 span.forum_icon.forum_button:hover {
-    -webkit-box-shadow: 0 1px 5px #222;
     box-shadow: 0 1px 5px #222;
 }
 
 span.forum_icon.forum_button:active {
-    -webkit-box-shadow: inset 0 1px 7px #565656;
     box-shadow: inset 0 1px 7px #565656;
     border-color: #ffffff #a1c1e6 #000000 #a1c1e6;
     font-weight: normal;

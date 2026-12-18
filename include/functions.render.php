@@ -3,16 +3,13 @@
 /**
  * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
 
-use XoopsModules\Newbb\{
-    Helper,
-    IconHandler
-};
+use XoopsModules\Newbb\IconHandler;
 
 /** @var IconHandler $iconHandler */
 defined('NEWBB_FUNCTIONS_INI') || require __DIR__ . '/functions.ini.php';
@@ -25,31 +22,29 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
      * Sorry, we have to use the stupid solution unless there is an option in MyTextSanitizer:: htmlspecialchars();
      */
     /**
-     * @param string $text
-     *
-     * @return null|string
+     * @param $text
+     * @return array|string|string[]|null
      */
-    function newbbhtmlspecialchars(string $text): ?string
+    function newbbHtmlspecialchars($text)
     {
-        return preg_replace(['/&amp;/i', '/&nbsp;/i'], ['&', '&amp;nbsp;'], htmlspecialchars($text, ENT_QUOTES | ENT_HTML5));
+        return preg_replace(['/&amp;/i', '/&nbsp;/i'], ['&', '&amp;nbsp;'], htmlspecialchars((string)$text, ENT_QUOTES | ENT_HTML5));
     }
 
     /**
-     * @param string $text
-     * @param int    $html
-     * @param int    $smiley
-     * @param int    $xcode
-     * @param int    $image
-     * @param int    $br
+     * @param int   $html
+     * @param int   $smiley
+     * @param int   $xcode
+     * @param int   $image
+     * @param int   $br
      * @return mixed
      */
-    function &newbbDisplayTarea(string &$text, int $html = 0, int $smiley = 1, int $xcode = 1, int $image = 1, int $br = 1)
+    function &newbbDisplayTarea(mixed &$text, $html = 0, $smiley = 1, $xcode = 1, $image = 1, $br = 1)
     {
         global $myts;
 
         if (1 !== $html) {
             // html not allowed
-            $text = newbbhtmlspecialchars($text);
+            $text = newbbHtmlspecialchars($text);
         }
         $text = $myts->codePreConv($text, $xcode); // Ryuji_edit(2003-11-18)
         $text = $myts->makeClickable($text);
@@ -76,31 +71,31 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
     }
 
     /**
-     * @param string $document
+     * @param $document
      * @return string
      */
-    function newbbHtml2text(string $document): string
+    function newbbHtml2text($document)
     {
-        $text = strip_tags($document);
+        $text = strip_tags((string) $document);
 
         return $text;
     }
 
     /**
-     * Display forum button
+     * Display forrum button
      *
-     * @param string $link
-     * @param string $button
-     * @param string $alt     alt message
-     * @param bool   $asImage true for image mode; false for text mode
-     * @param string $extra   extra attribute for the button
+     * @param          $link
+     * @param          $button
+     * @param string   $alt     alt message
+     * @param bool     $asImage true for image mode; false for text mode
+     * @param string   $extra   extra attribute for the button
      * @return string
      * @internal param string $image image/button name, without extension
      */
-    function newbbGetButton(string $link, string $button, string $alt = '', bool $asImage = true, string $extra = "class='forum_button'"): string
+    function newbbGetButton($link, $button, $alt = '', $asImage = true, $extra = "class='forum_button'")
     {
         $button = "<input type='button' name='{$button}' {$extra} value='{$alt}' onclick='window.location.href={$link}' >";
-        if ($asImage === false) {
+        if (empty($asImage)) {
             $button = "<a href='{$link}' title='{$alt}' {$extra}>" . newbbDisplayImage($button, $alt, true) . '</a>';
         }
 
@@ -116,13 +111,13 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
      * @param string $extra   extra attribute for the image
      * @return mixed
      */
-    function newbbDisplayImage(string $image, string $alt = '', bool $display = true, string $extra = "class='forum_icon'")
+    function newbbDisplayImage($image, $alt = '', $display = true, $extra = "class='forum_icon'")
     {
         $iconHandler = newbbGetIconHandler();
         // START hacked by irmtfan
         // to show text links instead of buttons - func_num_args()==2 => only when $image, $alt is set and optional $display not set
 
-        if (2 === func_num_args()) {
+        if (2 == func_num_args()) {
             // overall setting
             if (!empty($GLOBALS['xoopsModuleConfig']['display_text_links'])) {
                 $display = false;
@@ -133,7 +128,7 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
             }
         }
         // END hacked by irmtfan
-        if ($display === false) {
+        if (empty($display)) {
             return $iconHandler->assignImage($image, $alt, $extra);
         }
 
@@ -143,7 +138,7 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
     /**
      * @return IconHandler
      */
-    function newbbGetIconHandler(): IconHandler
+    function newbbGetIconHandler()
     {
         global $xoTheme;
         static $iconHandler;
@@ -152,14 +147,15 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
             return $iconHandler;
         }
 
-        //        if (!class_exists('IconHandler')) {
-        //            require_once \dirname(__DIR__) . '/class/icon.php';
-        //        }
+        // Fallback when the module autoloader is not registered in this render
+        // context (e.g. a newbb block rendered from the homepage/theme). The class
+        // file is class/IconHandler.php — the old commented include pointed at a
+        // stale lowercase filename, which is why it was disabled.
+        if (!class_exists(IconHandler::class)) {
+            require_once \dirname(__DIR__) . '/class/IconHandler.php';
+        }
 
-
-        $helper = Helper::getInstance();
-        $iconHandler = $helper->getHandler('Icon');
-//        $iconHandler           = new IconHandler();
+        $iconHandler           = IconHandler::getInstance();
         $iconHandler->template = $xoTheme->template;
         $iconHandler->init($GLOBALS['xoopsConfig']['language']);
 

@@ -1,6 +1,6 @@
 // START irmtfan - improve: add alt, title, id and innerHTML - recognize a IMG tag for src - innerHTML for non img TAGs
 function ToggleBlockCategory(block, icon, src_expand, src_collapse, alt_expand, alt_collapse) {
-    const Img_tag = 'IMG';
+    var Img_tag = 'IMG';
     if (document.getElementById) {
         if (document.getElementById(block).style.display === 'block') {
             document.getElementById(block).style.display = 'none';
@@ -48,15 +48,15 @@ function ToggleBlockCategory(block, icon, src_expand, src_collapse, alt_expand, 
 }
 // source: http://stackoverflow.com/questions/1991608/find-base-name-in-url-in-javascript
 function findBaseName(url) {
-    let fileName = url.substring(url.lastIndexOf('/') + 1);
-    let dot = fileName.lastIndexOf('.');
+    var fileName = url.substring(url.lastIndexOf('/') + 1);
+    var dot = fileName.lastIndexOf('.');
     return dot == -1 ? fileName : fileName.substring(0, dot);
 }
-// END irmtfan - improve: add alt, title and innerHTML - recognize an IMG tag for src
+// END irmtfan - improve: add alt, title and innerHTML - recognize a IMG tag for src
 
 function SaveCollapsed(objid, addcollapsed) {
-    let collapsed = GetCookie(toggle_cookie);
-    let tmp = "";
+    var collapsed = GetCookie(toggle_cookie);
+    var tmp = "";
 
     if (collapsed !== null) {
         collapsed = collapsed.split(",");
@@ -73,7 +73,7 @@ function SaveCollapsed(objid, addcollapsed) {
         tmp = tmp + objid;
     }
 
-    let expires = new Date();
+    expires = new Date();
     expires.setTime(expires.getTime() + (1000 * 86400 * 365));
     SetCookie(toggle_cookie, tmp, expires);
 }
@@ -86,16 +86,16 @@ function SetCookie(name, value, expires) {
 }
 
 /**
- * @return {string|null}
+ * @return {string}
  */
 function GetCookie(name) {
-    let cookie_name = name + "=";
-    let cookie_length = document.cookie.length;
-    let cookie_begin = 0;
+    cookie_name = name + "=";
+    cookie_length = document.cookie.length;
+    cookie_begin = 0;
     while (cookie_begin < cookie_length) {
-        let value_begin = cookie_begin + cookie_name.length;
+        value_begin = cookie_begin + cookie_name.length;
         if (document.cookie.substring(cookie_begin, value_begin) === cookie_name) {
-            let value_end = document.cookie.indexOf(";", value_begin);
+            var value_end = document.cookie.indexOf(";", value_begin);
             if (value_end === -1) {
                 value_end = cookie_length;
             }

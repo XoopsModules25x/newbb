@@ -25,10 +25,7 @@ use XoopsModules\Newbb;
  */
 class Migrate extends \Xmf\Database\Migrate
 {
-    /**
-     * @readonly
-     */
-    private array $renameTables;
+    private $renameTables;
 
     /**
      * Migrate constructor.
@@ -77,7 +74,7 @@ class Migrate extends \Xmf\Database\Migrate
      * @param string $tableName  table to convert
      * @param string $columnName column with IP address
      */
-    private function convertIPAddresses(string $tableName, string $columnName): void
+    private function convertIPAddresses($tableName, $columnName): void
     {
         if ($this->tableHandler->useTable($tableName)) {
             $attributes = $this->tableHandler->getColumnAttributes($tableName, $columnName);
