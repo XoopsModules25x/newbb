@@ -16,6 +16,7 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
+    Utility,
     UserHandler,
     Post,
     OnlineHandler,
@@ -369,7 +370,7 @@ foreach (array_keys($posts) as $id) {
             'post_date'       => newbbFormatTimestamp($post->getVar('post_time')),
             'post_image'      => $post_image,
             'post_title'      => $post_title,
-            'post_text'       => $post_text,
+            'post_text'       => Utility::quoteDirection((string) $post_text),
             'post_attachment' => $post_attachment,
             'post_edit'       => $post->displayPostEdit(),
             'post_no'         => $start + $pn,

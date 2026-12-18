@@ -504,7 +504,7 @@ if (Request::getString('contents_preview', Request::getString('contents_preview'
     $post_preview = [
         'subject' => $p_subject,
         'meta'    => _MD_NEWBB_BY . ' ' . $p_name . ' ' . _MD_NEWBB_ON . ' ' . $p_date,
-        'content' => $p_message,
+        'content' => Utility::quoteDirection((string) $p_message),
     ];
     $xoopsTpl->assignByRef('post_preview', $post_preview);
 }

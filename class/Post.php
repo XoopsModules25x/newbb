@@ -696,7 +696,7 @@ class Post extends \XoopsObject
             'post_image'      => $post_image,
             'post_title'      => $post_title,
             // irmtfan $post_title to add highlight keywords
-            'post_text'       => $post_text,
+            'post_text'       => Utility::quoteDirection((string) $post_text),
             'post_attachment' => $post_attachment,
             'post_edit'       => $this->displayPostEdit(),
             'post_no'         => $post_no,

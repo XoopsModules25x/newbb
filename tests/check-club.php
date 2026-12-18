@@ -18,6 +18,7 @@ if (PHP_SAPI !== 'cli') {
     exit;
 }
 require $argv[1];
+require dirname(__DIR__) . '/preloads/autoloader.php';
 require dirname(__DIR__) . '/class/ClubSample.php';
 use XoopsModules\Newbb\ClubSample;
 use Xmf\Yaml;
@@ -86,7 +87,7 @@ try {
     $smarty->assign('block', ['indexNav' => false, 'topics' => [[
         'forum_id' => 1, 'post_id' => 1, 'title' => 'Walk', 'forum_name' => 'Club',
         'topic_poster' => 'Guest', 'time' => '12:00',
-        'post_text' => '<blockquote class="quote">نادي</blockquote><blockquote dir="ltr">Club</blockquote>',
+        'post_text' => \XoopsModules\Newbb\Utility::quoteDirection('<blockquote class="quote">نادي</blockquote><blockquote dir="ltr">Club</blockquote>'),
     ]]]);
     $html = $smarty->fetch(dirname(__DIR__) . '/templates/blocks/newbb_block_text.tpl');
     if (!str_contains($html, '<blockquote dir="auto" class="quote">نادي</blockquote><blockquote dir="ltr">Club</blockquote>')) {
