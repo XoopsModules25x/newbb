@@ -3,7 +3,7 @@
 <h2>5.1.0 RC3 [2026-12-18]</h2>
 
 - Replace the English sample with 129 Harbor Photo Club posts, three photos and a walk guide. Dates follow the import day. All 15 authors appear as named guests.
-- Use the ModuleTools data set selector to import the sample and save or restore local table snapshots. Keep the uploads folder with the site when restoring a snapshot.
+- Use the ModuleTools data set selector to import the sample and save or restore local table snapshots. Clear removes unused club files. Restoring a snapshot restores the club files it references.
 
 <h2>5.1.0 RC2 [2026-12-17]</h2>
 

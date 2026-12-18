@@ -20,7 +20,9 @@ use DateTimeImmutable;
 use RuntimeException;
 use Xmf\Yaml;
 use Xoops\Helpers\Utility\Filesystem;
+use Xoops\ModuleTools\Internal\PathContainment;
 use Xoops\ModuleTools\Internal\SampleDataStore;
+use Xoops\ModuleTools\Internal\SampleFolders;
 use Xoops\ModuleTools\Internal\Webmaster;
 use Xoops\ModuleTools\Internal\SampleSets;
 
@@ -37,9 +39,6 @@ final class ClubSample
     /** Stage dated rows privately so the shipped set and its checksums never change. */
     public static function load(SampleDataStore $store, string $root): void
     {
-        if (!Webmaster::isCurrentUser()) {
-            throw new RuntimeException('A webmaster must import the sample attachments.');
-        }
         $today = new DateTimeImmutable('today');
         $directory = XOOPS_VAR_PATH . '/data/newbb-' . bin2hex(random_bytes(12));
         if (!mkdir($directory, 0700)) {
@@ -86,28 +85,97 @@ final class ClubSample
                     throw new RuntimeException('Cannot write the dated forum sample.');
                 }
             }
-            $store->loadLocked($directory, xoops_getHandler('groupperm'), static function () use ($root): void {
-                $destination = XOOPS_UPLOAD_PATH . '/newbb';
-                $manifest = json_decode(file_get_contents($root . '/english/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
-                foreach ($manifest['assets'] as $name => $hash) {
-                    if (!preg_match('~^(?:thumbs/)?newbb-sample-[a-z-]+\.(?:jpg|zip)$~D', $name)
-                        || !is_file($root . '/uploads/' . $name) || hash_file('sha256', $root . '/uploads/' . $name) !== $hash
-                        || (file_exists($destination . '/' . $name) && hash_file('sha256', $destination . '/' . $name) !== $hash)) {
-                        throw new RuntimeException('A forum sample attachment is missing or conflicts with an existing upload.');
-                    }
-                }
-                $options = [
-                    'links' => 'fail',
-                    'dirMode' => 0755,
-                    'skip' => static fn (string $path, bool $dir): bool => $dir
-                        ? $path !== 'thumbs' : !isset($manifest['assets'][str_replace('\\', '/', $path)]),
-                ];
-                if (!Filesystem::copyDirectory($root . '/uploads', $destination, $options)) {
-                    throw new RuntimeException('Cannot copy the forum sample attachments.');
-                }
-            });
+            $store->loadLocked($directory, xoops_getHandler('groupperm'), static fn () => self::copyFiles($root, self::FILES));
         } finally {
             Filesystem::deleteDirectory($directory);
         }
+    }
+
+    private const FILES = [
+        'newbb-sample-harbor-walk.zip',
+        'newbb-sample-moonrise.jpg',
+        'newbb-sample-red-rowboat.jpg',
+        'newbb-sample-yellow-bicycle.jpg',
+        'thumbs/newbb-sample-moonrise.jpg',
+        'thumbs/newbb-sample-red-rowboat.jpg',
+        'thumbs/newbb-sample-yellow-bicycle.jpg',
+    ];
+
+    /** @return list<string> */
+    public static function referencedFiles(array $posts): array
+    {
+        $used = [];
+        foreach ($posts as $post) {
+            $raw = base64_decode((string) ($post['attachment'] ?? ''), true);
+            foreach (self::FILES as $name) {
+                if ($raw !== false && str_contains($raw, basename($name))) {
+                    $used[$name] = true;
+                }
+            }
+        }
+        return array_keys($used);
+    }
+
+    /** A table-only export keeps the original attachment names and timestamps. */
+    public static function restore(SampleDataStore $store, string $root, string $directory): void
+    {
+        $files = self::referencedFiles(Yaml::readWrapped($directory . '/newbb_posts.yml'));
+        $pairs = SampleDataStore::catalog($root)->uploadPairs($directory);
+        $store->loadLocked($directory, xoops_getHandler('groupperm'), static function () use ($pairs, $root, $files): void {
+            if (SampleFolders::copy($pairs, null, true)) {
+                throw new RuntimeException('Cannot restore the exported forum attachments.');
+            }
+            self::copyFiles($root, $files);
+        });
+    }
+
+    private static function copyFiles(string $root, array $files): void
+    {
+        if (!$files) {
+            return;
+        }
+        if (!Webmaster::isCurrentUser()) {
+            throw new RuntimeException('A webmaster must import the sample attachments.');
+        }
+        $destination = XOOPS_UPLOAD_PATH . '/newbb';
+        $manifest = json_decode(file_get_contents($root . '/english/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
+        foreach ($files as $name) {
+            $hash = $manifest['assets'][$name] ?? null;
+            if (!$hash || !is_file($root . '/uploads/' . $name) || hash_file('sha256', $root . '/uploads/' . $name) !== $hash
+                || (file_exists($destination . '/' . $name) && hash_file('sha256', $destination . '/' . $name) !== $hash)) {
+                throw new RuntimeException('A forum sample attachment is missing or conflicts with an existing upload.');
+            }
+        }
+        $options = [
+            'links' => 'fail',
+            'dirMode' => 0755,
+            'skip' => static fn (string $path, bool $dir): bool => $dir
+                ? $path !== 'thumbs' : !in_array(str_replace('\\', '/', $path), $files, true),
+        ];
+        if (!Filesystem::copyDirectory($root . '/uploads', $destination, $options)) {
+            throw new RuntimeException('Cannot copy the forum sample attachments.');
+        }
+    }
+
+    /** @return list<string> Files that could not be removed. */
+    public static function removeUnused(string $destination, array $used): array
+    {
+        $failed = [];
+        foreach (array_diff(self::FILES, $used) as $name) {
+            $path = $destination . '/' . $name;
+            if (PathContainment::isLink($destination) || PathContainment::isLink(dirname($path))
+                || PathContainment::isLink($path) || !is_file($path)) {
+                continue;
+            }
+            // Preserve an owner's replacement even if it kept the sample name.
+            $original = dirname(__DIR__) . '/testdata/uploads/' . $name;
+            if (!is_file($original) || !is_string($hash = @hash_file('sha256', $original)) || @hash_file('sha256', $path) !== $hash) {
+                continue;
+            }
+            if (!@unlink($path) && file_exists($path)) {
+                $failed[] = $name;
+            }
+        }
+        return $failed;
     }
 }

@@ -15,7 +15,9 @@
  */
 
 use Xmf\Request;
+use Xoops\ModuleTools\Common\TestdataButtons;
 use Xoops\ModuleTools\Common\TestdataSample;
+use Xoops\ModuleTools\Internal\PackageLanguage;
 use Xoops\ModuleTools\Internal\SampleDataStore;
 use Xoops\ModuleTools\Internal\SampleSetForm;
 use XoopsModules\Newbb\ClubSample;
@@ -29,7 +31,41 @@ $sample = new TestdataSample($helper);
 $op = Request::getCmd('op', '');
 if ('clear' === $op) {
     if ('POST' === $_SERVER['REQUEST_METHOD'] && Request::getInt('ok', 0, 'POST') === 1) {
-        $sample->clearData();
+        $module = $helper->getModule();
+        $mid = (int) $module->getVar('mid');
+        if (!TestdataButtons::isAuthorizedRequest() || !$GLOBALS['xoopsUser']->isAdmin($mid)) {
+            redirect_header($helper->url('admin/index.php'), 3, _NOPERM);
+            return;
+        }
+        $db = $GLOBALS['xoopsDB'];
+        $store = new SampleDataStore($db, $mid, $module->getInfo('tables'));
+        try {
+            $result = $store->clear();
+            $message = _CO_NEWBB_CLEAR_SAMPLEDATA_OK;
+            if ($result['untransacted']) {
+                $message .= ' ' . sprintf(PackageLanguage::label('', 'SAMPLEDATA_NO_TRANSACTION'), SampleDataStore::engineList($result['untransacted']));
+            }
+            if ($result['unverifiedForeignKeys']) {
+                $message .= ' ' . sprintf(PackageLanguage::label('', 'SAMPLEDATA_FOREIGN_KEYS_UNVERIFIED'), implode(', ', $result['unverifiedForeignKeys']));
+            }
+            $failed = $store->withModuleLock(static function () use ($db): array {
+                $rows = $db->query('SELECT attachment FROM ' . $db->prefix('newbb_posts') . ' WHERE attachment IS NOT NULL');
+                if (!$rows) {
+                    throw new RuntimeException('Could not check the remaining forum attachments.');
+                }
+                $used = [];
+                while ($row = $db->fetchArray($rows)) {
+                    $used = array_merge($used, ClubSample::referencedFiles([$row]));
+                }
+                return ClubSample::removeUnused(XOOPS_UPLOAD_PATH . '/newbb', $used);
+            });
+            if ($failed) {
+                $message .= ' Could not remove ' . implode(', ', $failed) . '.';
+            }
+        } catch (Throwable $error) {
+            $message = $error->getMessage();
+        }
+        redirect_header($helper->url('admin/index.php'), 3, htmlspecialchars($message, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'));
     } else {
         xoops_cp_header();
         xoops_confirm(['ok' => 1, 'op' => 'clear'], 'index.php', _CO_NEWBB_CLEAR_SAMPLEDATA_CONFIRM, _CO_NEWBB_CONFIRM);
@@ -45,7 +81,8 @@ if ('datasets' !== $op) {
 
 // Only the shipped set has offsets. Restoring a local export preserves its timestamps.
 if ('POST' === $_SERVER['REQUEST_METHOD'] && ($_POST['task'] ?? '') === 'import'
-    && ($_POST['dataset'] ?? '') === 'english' && isset($_POST['confirm'])) {
+    && is_string($_POST['dataset'] ?? null) && isset($_POST['confirm'])
+    && ($_POST['dataset'] === 'english' || str_starts_with($_POST['dataset'], 'english/Exports-'))) {
     try {
         $module = $helper->getModule();
         $mid = (int) $module->getVar('mid');
@@ -56,8 +93,13 @@ if ('POST' === $_SERVER['REQUEST_METHOD'] && ($_POST['task'] ?? '') === 'import'
         $store->withModuleLock(static function () use ($store, $module): void {
             $form = new SampleSetForm('newbb', $GLOBALS['xoopsSecurity']);
             $catalog = SampleDataStore::catalog(__DIR__);
-            $form->confirm($catalog, 'english', 'import', (string) $module->getVar('version'), $_POST);
-            ClubSample::load($store, __DIR__);
+            $id = $_POST['dataset'];
+            $form->confirm($catalog, $id, 'import', (string) $module->getVar('version'), $_POST);
+            if ($id === 'english') {
+                ClubSample::load($store, __DIR__);
+            } else {
+                ClubSample::restore($store, __DIR__, $catalog->resolve($id)['path']);
+            }
         });
         redirect_header($helper->url('admin/index.php'), 1, _CO_NEWBB_LOAD_SAMPLEDATA_SUCCESS);
         return;

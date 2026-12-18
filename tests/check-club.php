@@ -53,3 +53,33 @@ foreach (['2026-12-18', '2026-12-25'] as $day) {
     }
     echo $day . ' newest post ' . gmdate('Y-m-d H:i', max($last)) . PHP_EOL;
 }
+
+$uploads = sys_get_temp_dir() . '/newbb-club-' . bin2hex(random_bytes(8));
+mkdir($uploads . '/thumbs', 0700, true);
+try {
+    foreach ($manifest['assets'] as $file => $hash) {
+        copy(dirname(__DIR__) . '/testdata/uploads/' . $file, $uploads . '/' . $file);
+    }
+    $used = ClubSample::referencedFiles($posts);
+    if (count($used) !== 7 || ClubSample::removeUnused($uploads, $used)) {
+        throw new RuntimeException('Referenced files must stay.');
+    }
+    foreach ($used as $file) {
+        if (!is_file($uploads . '/' . $file)) {
+            throw new RuntimeException('Lost a referenced file.');
+        }
+    }
+    file_put_contents($uploads . '/newbb-sample-owner.jpg', 'keep');
+    if (ClubSample::removeUnused($uploads, []) || ClubSample::removeUnused($uploads, [])
+        || !is_file($uploads . '/newbb-sample-owner.jpg')) {
+        throw new RuntimeException('Cleanup must be repeatable and keep unrelated uploads.');
+    }
+    foreach ($used as $file) {
+        if (file_exists($uploads . '/' . $file)) {
+            throw new RuntimeException('Unused sample upload remained.');
+        }
+    }
+    echo "Seven files protected while referenced and removed on clear.\n";
+} finally {
+    \Xoops\Helpers\Utility\Filesystem::deleteDirectory($uploads);
+}
