@@ -701,7 +701,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
                     "        OR parent_forum = forum_id";
         */
         $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('parent_forum', '(' . \implode(', ', $forum_ids) . ')', 'NOT IN'));
+        $criteria->add(new \Criteria('parent_forum', array_map('intval', $forum_ids), 'NOT IN'));
         $criteria->add(new \Criteria('parent_forum', '`forum_id`', '='), 'OR');
         $b1 = $this->updateAll('parent_forum', 0, $criteria, true);
         // check cat_id orphan forums
@@ -711,7 +711,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
             return false;
         }
         $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('cat_id', '(' . \implode(', ', $cat_ids) . ')', 'NOT IN'));
+        $criteria->add(new \Criteria('cat_id', array_map('intval', $cat_ids), 'NOT IN'));
         $b2 = $this->updateAll('cat_id', $cat_ids[0], $criteria, true);
 
         return ($b1 && $b2);
@@ -863,7 +863,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
             if (!empty($length_title_index)) {
                 $tags_post[] = 'subject';
             }
-            $posts = $postHandler->getAll(new \Criteria('post_id', '(' . \implode(', ', $posts) . ')', 'IN'), $tags_post, false);
+            $posts = $postHandler->getAll(new \Criteria('post_id', array_map('intval', $posts), 'IN'), $tags_post, false);
         }
 
         // Get topic/post stats per forum
@@ -1062,7 +1062,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         if (!$parents = \newbbGetParentForum($object->getVar('forum_id'))) {
             return $ret;
         }
-        $parents_list = $this->getList(new \Criteria('forum_id', '(' . \implode(', ', $parents) . ')', 'IN'));
+        $parents_list = $this->getList(new \Criteria('forum_id', array_map('intval', $parents), 'IN'));
         foreach ($parents as $key => $id) {
             $ret[] = ['forum_id' => $id, 'forum_name' => $parents_list[$id]];
         }

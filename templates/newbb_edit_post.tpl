@@ -5,16 +5,16 @@
         <hr class="align_left" width="50%" size="1">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMINDEX}></a>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>" dir="auto"><{$category.title}></a>
         <{if isset($parentforum)}>
             <{foreach item=forum from=$parentforum|default:null}>
             <span class="delimiter">&raquo;</span>
             &nbsp;
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" dir="auto"><{$forum.forum_name}></a>
         <{/foreach}>
         <{/if}>
         <span class="delimiter">&raquo;</span>
-        &nbsp;<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
+        &nbsp;<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
         <span class="delimiter">&raquo;</span>
         &nbsp;<strong><{$form_title}></strong>
     </div>
@@ -37,11 +37,11 @@
 <{if $post_preview|default:''}>
     <table width='100%' class='outer' cellspacing='1'>
         <tr valign="top">
-            <td class="head"><{$post_preview.subject}></td>
+            <td class="head" dir="auto"><{$post_preview.subject}></td>
         </tr>
         <tr valign="top">
             <td><{$post_preview.meta}><br><br>
-                <{$post_preview.content}>
+                <div dir="auto"><{$post_preview.content|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></div>
             </td>
         </tr>
     </table>
@@ -79,11 +79,11 @@
     <table width='100%' class='outer' cellspacing='1'>
         <{foreach item=post from=$posts_context|default:null}>
         <tr valign="top">
-            <td class="head"><{$post.subject}></td>
+            <td class="head" dir="auto"><{$post.subject}></td>
         </tr>
         <tr valign="top">
             <td><{$post.meta}><br><br>
-                <{$post.content}>
+                <div dir="auto"><{$post.content|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></div>
             </td>
         </tr>
         <{/foreach}>

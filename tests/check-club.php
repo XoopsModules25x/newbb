@@ -78,8 +78,43 @@ foreach (['english', 'arabic'] as $language) {
 $uploads = sys_get_temp_dir() . '/newbb-club-' . bin2hex(random_bytes(8));
 mkdir($uploads . '/thumbs', 0700, true);
 try {
+    $smarty = new Smarty();
+    $smarty->left_delimiter = '<{';
+    $smarty->right_delimiter = '}>';
+    $smarty->setCompileDir($uploads . '/compile');
+    $smarty->assign('xoops_url', 'https://example.org');
+    $smarty->assign('block', ['indexNav' => false, 'topics' => [[
+        'forum_id' => 1, 'post_id' => 1, 'title' => 'Walk', 'forum_name' => 'Club',
+        'topic_poster' => 'Guest', 'time' => '12:00',
+        'post_text' => '<blockquote class="quote">نادي</blockquote><blockquote dir="ltr">Club</blockquote>',
+    ]]]);
+    $html = $smarty->fetch(dirname(__DIR__) . '/templates/blocks/newbb_block_text.tpl');
+    if (!str_contains($html, '<blockquote dir="auto" class="quote">نادي</blockquote><blockquote dir="ltr">Club</blockquote>')) {
+        throw new RuntimeException('Quoted posts must preserve attributes and explicit direction.');
+    }
+
     foreach ($manifest['assets'] as $file => $hash) {
         copy(dirname(__DIR__) . '/testdata/uploads/' . $file, $uploads . '/' . $file);
+    }
+    define('XOOPS_UPLOAD_PATH', $uploads);
+    $xoops = new class {
+        public function path(string $value): string
+        {
+            return str_replace('uploads/', XOOPS_UPLOAD_PATH . '/', $value);
+        }
+    };
+    $xoopsModuleConfig['dir_attachments'] = 'uploads/club';
+    if (ClubSample::attachmentDirectory() !== str_replace('\\', '/', $uploads) . '/club') {
+        throw new RuntimeException('The configured attachment folder was ignored.');
+    }
+    foreach (['outside', 'uploads/../elsewhere', 'uploads/newbb-sample-harbor-walk.zip'] as $invalid) {
+        $xoopsModuleConfig['dir_attachments'] = $invalid;
+        try {
+            ClubSample::attachmentDirectory();
+        } catch (RuntimeException) {
+            continue;
+        }
+        throw new RuntimeException('Invalid attachment directory accepted.');
     }
     $used = ClubSample::referencedFiles($posts);
     if (count($used) !== 7 || ClubSample::removeUnused($uploads, $used)) {

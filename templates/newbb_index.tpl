@@ -1,10 +1,10 @@
 <div class="forum_header">
     <{* irmtfan hardcode remove style="float: left;"  *}>
     <div class="forum_title">
-        <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$index_title}></a></h2>
+        <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php" dir="auto"><{$index_title}></a></h2>
         <{* irmtfan hardcode remove align="left"  *}>
         <hr class="align_left" width="50%" size="1">
-        <{$index_desc}>
+        <bdi dir="auto"><{$index_desc}></bdi>
     </div>
 </div>
 <div style="clear:both;"></div>
@@ -67,8 +67,8 @@
                 <{/if}>
                 <{* irmtfan hardcode removed align="left"  *}>
                 <td class="align_left">
-                    <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.cat_id}>"><{$category.cat_title}></a>
-                    <{if $category.cat_description}><p class="desc"><{$category.cat_description}></p><{/if}>
+                    <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.cat_id}>" dir="auto"><{$category.cat_title}></a>
+                    <{if $category.cat_description}><p class="desc" dir="auto"><{$category.cat_description}></p><{/if}>
                 </td>
                 <{if $category.cat_sponsor}>
                     <{* irmtfan hardcode removed align="right"  *}>
@@ -105,13 +105,13 @@
                             <td width="5%" class="even <{if $forum.forum_read == 1 }>forum-read<{else}>forum-new<{/if}>" align="center" valign="middle"><{$forum.forum_folder}></td>
                             <td colspan="2" class="odd">
                                 <div id="index_forum">
-<span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
+<span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" dir="auto"><{$forum.forum_name}></a>
     <{if isset($rss_enable)}>
         (
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$forum.forum_id}>" target="_blank" title="RSS feed">RSS</a>
         )
     <{/if}>
-    <br><{$forum.forum_desc}>
+    <br><bdi dir="auto"><{$forum.forum_desc}></bdi>
 </span>
                                     <{if $forum.forum_moderators}>
                                         <span class="extra">
@@ -131,10 +131,10 @@
                             <{* irmtfan hardcode removed align="right"  *}>
                             <td class="even" class="align_right" valign="middle">
                                 <{if $forum.forum_lastpost_subject|default:''}>
-                                    <{$forum.forum_lastpost_time}> <{$smarty.const._MD_NEWBB_BY}> <{$forum.forum_lastpost_user}>
+                                    <{$forum.forum_lastpost_time}> <{$smarty.const._MD_NEWBB_BY}> <bdi dir="auto"><{$forum.forum_lastpost_user}></bdi>
                                     <br>
                                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$forum.forum_lastpost_topicid}>&amp;post_id=<{$forum.forum_lastpost_id}>#forumpost<{$forum.forum_lastpost_id}>">
-                                        <{$forum.forum_lastpost_subject}>&nbsp;&nbsp;
+                                        <bdi dir="auto"><{$forum.forum_lastpost_subject}></bdi>&nbsp;&nbsp;
                                         <{* irmtfan remove icon_path  *}>
                                         <{$forum.forum_lastpost_icon}>
                                     </a>
@@ -159,13 +159,13 @@
                                     <td class="even <{if $subforum.forum_read|default:0 == 1 }>forum-read<{else}>forum-new<{/if}>" align="center" valign="middle" width="5%"><{$subforum.forum_folder|default:''}></td>
                                     <td width="32%" class="odd">
                                         <div id="index_forum">
-<span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$subforum.forum_id}>"><strong><{$subforum.forum_name}></strong></a>
+<span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$subforum.forum_id}>"><strong dir="auto"><{$subforum.forum_name}></strong></a>
     <{if isset($rss_enable)}>
         (
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$subforum.forum_id}>" target="_blank" title="RSS feed">RSS</a>
         )
     <{/if}>
-    <br><{$subforum.forum_desc}>
+    <br><bdi dir="auto"><{$subforum.forum_desc}></bdi>
 </span>
                                             <{if $subforum.forum_moderators}>
                                                 <span class="extra">
@@ -186,10 +186,10 @@
 
                                     <td class="even" width="40%" class="align_right" valign="middle">
                                         <{if $subforum.forum_lastpost_subject|default:''}>
-                                            <{$subforum.forum_lastpost_time}> <{$smarty.const._MD_NEWBB_BY}> <{$subforum.forum_lastpost_user}>
+                                            <{$subforum.forum_lastpost_time}> <{$smarty.const._MD_NEWBB_BY}> <bdi dir="auto"><{$subforum.forum_lastpost_user}></bdi>
                                             <br>
                                             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$forum.forum_lastpost_topicid}>&amp;post_id=<{$subforum.forum_lastpost_id}>#forumpost<{$forum.forum_lastpost_id}>">
-                                                <{$subforum.forum_lastpost_subject}>&nbsp;&nbsp;
+                                                <bdi dir="auto"><{$subforum.forum_lastpost_subject}></bdi>&nbsp;&nbsp;
                                                 <{* irmtfan remove icon_path  *}>
                                                 <{$subforum.forum_lastpost_icon}>
                                             </a>
@@ -214,13 +214,13 @@
                             <{/if}>
                             <td class="odd">
                                 <div id="index_forum">
-<span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
+<span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" dir="auto"><{$forum.forum_name}></a>
     <{if isset($rss_enable)}>
         (
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$forum.forum_id}>" target="_blank" title="RSS feed">RSS</a>
         )
     <{/if}>
-    <br><{$forum.forum_desc}>
+    <br><bdi dir="auto"><{$forum.forum_desc}></bdi>
 </span>
                                     <{if $forum.forum_moderators}>
                                         <span class="extra">
@@ -240,10 +240,10 @@
                             <{* irmtfan hardcode removed align="right"  *}>
                             <td class="even" class="align_right" valign="middle">
                                 <{if $forum.forum_lastpost_subject|default:''}>
-                                    <{$forum.forum_lastpost_time}> <{$smarty.const._MD_NEWBB_BY}> <{$forum.forum_lastpost_user}>
+                                    <{$forum.forum_lastpost_time}> <{$smarty.const._MD_NEWBB_BY}> <bdi dir="auto"><{$forum.forum_lastpost_user}></bdi>
                                     <br>
                                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$forum.forum_lastpost_topicid}>&amp;post_id=<{$forum.forum_lastpost_id}>#forumpost<{$forum.forum_lastpost_id}>">
-                                        <{$forum.forum_lastpost_subject}>&nbsp;&nbsp;
+                                        <bdi dir="auto"><{$forum.forum_lastpost_subject}></bdi>&nbsp;&nbsp;
                                         <{* irmtfan remove icon_path  *}>
                                         <{$forum.forum_lastpost_icon}>
                                     </a>
@@ -259,7 +259,7 @@
                                 <td class="odd" colspan="4" class="align_left"><{$smarty.const._MD_NEWBB_SUBFORUMS}>&nbsp;<{$img_subforum}>&nbsp;
                                     <{foreach item=subforum from=$forum.subforum|default:null}>
                                         &nbsp;[
-                                        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$subforum.forum_id}>"><{$subforum.forum_name}></a>
+                                        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$subforum.forum_id}>" dir="auto"><{$subforum.forum_name}></a>
                                         ]
                                     <{/foreach}>
                                 </td>
@@ -275,13 +275,13 @@
                             <td class="even <{if $forum.forum_read|default:0 == 1 }>forum-read<{else}>forum-new<{/if}>" align="center" valign="middle"><{$forum.forum_folder|default:''}></td>
                             <td class="odd">
                                 <div id="index_forum">
-<span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
+<span class="item"><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" dir="auto"><{$forum.forum_name}></a>
     <{if isset($rss_enable)}>
         (
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$forum.forum_id}>" target="_blank" title="RSS feed">RSS</a>
         )
     <{/if}>
-    <br><{$forum.forum_desc}>
+    <br><bdi dir="auto"><{$forum.forum_desc}></bdi>
 </span>
                                     <{if $forum.forum_moderators}>
                                         <span class="extra">
@@ -301,10 +301,10 @@
                             <{* irmtfan hardcode removed align="right"  *}>
                             <td class="even" class="align_right" valign="middle">
                                 <{if $forum.forum_lastpost_subject|default:''}>
-                                    <{$forum.forum_lastpost_time}> <{$smarty.const._MD_NEWBB_BY}> <{$forum.forum_lastpost_user}>
+                                    <{$forum.forum_lastpost_time}> <{$smarty.const._MD_NEWBB_BY}> <bdi dir="auto"><{$forum.forum_lastpost_user}></bdi>
                                     <br>
                                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$forum.forum_lastpost_topicid}>&amp;post_id=<{$forum.forum_lastpost_id}>#forumpost<{$forum.forum_lastpost_id}>">
-                                        <{$forum.forum_lastpost_subject}>&nbsp;&nbsp;
+                                        <bdi dir="auto"><{$forum.forum_lastpost_subject}></bdi>&nbsp;&nbsp;
                                         <{* irmtfan remove icon_path  *}>
                                         <{$forum.forum_lastpost_icon}>
                                     </a>

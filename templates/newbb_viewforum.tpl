@@ -1,18 +1,18 @@
 <div class="forum_header">
     <div class="forum_title">
-        <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$forum_index_title}></a></h2>
+        <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php" dir="auto"><{$forum_index_title}></a></h2>
         <hr class="align_left" width="50%" size="1">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>" dir="auto"><{$category.title}></a>
         <{if isset($parentforum)}>
             <{foreach item=forum from=$parentforum|default:null}>
             <span class="delimiter">&raquo;</span>
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" dir="auto"><{$forum.forum_name}></a>
         <{/foreach}>
         <{/if}>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
         <{if $forum_topictype|default:''}> <{$forum_topictype}> <{/if}>
         <{if isset($forum_topicstatus)}> [<{$forum_topicstatus}>]
         <{else}> [
@@ -127,7 +127,7 @@
         <{/if}>
 
         <{* start forum topic *}>
-        <div><strong><{$smarty.const._MD_NEWBB_FORUMDESCRIPTION}></strong> <{$forumDescription}></div>
+        <div><strong><{$smarty.const._MD_NEWBB_FORUMDESCRIPTION}></strong> <bdi dir="auto"><{$forumDescription}></bdi></div>
 
         <{foreach name=loop item=topic from=$topics}>
 
@@ -171,12 +171,12 @@
             <{*<td width="4%" align="center">zzzz</td>*}>
 
 
-            <td>&nbsp;<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>">
+            <td>&nbsp;<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>" dir="auto">
                     <{$topic.topic_title}></a><{$topic.attachment|default:''}> <{$topic.topic_page_jump}>
             </td>
 
 
-            <td align="center" valign="middle"><{$topic.topic_poster}></td>
+            <td align="center" valign="middle" dir="auto"><{$topic.topic_poster}></td>
             <td align="center" valign="middle"><{$topic.topic_time}></td>
             <td align="center" valign="middle"><{$topic.topic_replies}></td>
             <td align="center" valign="middle"><{$topic.topic_views}></td>
@@ -186,7 +186,7 @@
             <{* irmtfan hardcode removed align="right" *}>
             <td class="align_right" valign="middle"><{$topic.topic_last_posttime}><br>
                 <{* irmtfan add $smarty.const._MD_NEWBB_BY *}>
-                <{$smarty.const._MD_NEWBB_BY}>&nbsp;<{$topic.topic_last_poster}>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
+                <{$smarty.const._MD_NEWBB_BY}>&nbsp;<bdi dir="auto"><{$topic.topic_last_poster}></bdi>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
             </td>
         </tr>
 

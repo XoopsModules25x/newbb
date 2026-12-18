@@ -427,3 +427,13 @@ span.term2 {
 }
 
 /* color - end */
+
+.ThreadUserName[dir="auto"], .comTitle[dir="auto"],
+.comText[dir="auto"], .comText[dir="auto"] li, .comText[dir="auto"] blockquote {
+    text-align: start;
+}
+.comText[dir="auto"] blockquote[dir="auto"]:dir(rtl) {
+    border-inline-start: 2px solid currentColor;
+    padding-inline-start: 0.75em;
+}
+.comText[dir="auto"] { unicode-bidi: plaintext; }

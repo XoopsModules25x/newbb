@@ -66,8 +66,9 @@ if ($mode) {
 //echo $mode.' - '.$status;
 $post_perpage = $GLOBALS['xoopsModuleConfig']['posts_per_page'];
 
-$criteria_count = new \CriteriaCompo(new \Criteria('forum_id', '(' . implode(',', $accessForums) . ')', 'IN'));
-$criteria_post  = new \CriteriaCompo(new \Criteria('p.forum_id', '(' . implode(',', $accessForums) . ')', 'IN'));
+$accessForums = array_map('intval', $accessForums);
+$criteria_count = new \CriteriaCompo(new \Criteria('forum_id', $accessForums, 'IN'));
+$criteria_post  = new \CriteriaCompo(new \Criteria('p.forum_id', $accessForums, 'IN'));
 $criteria_post->setSort('p.post_id');
 $criteria_post->setOrder($order);
 
@@ -121,13 +122,13 @@ switch ($status) {
             if (count($topic_lastread) > 0) {
                 foreach ($topic_lastread as $id => $time) {
                     if ($time > (int)$last_visit) {
-                        $topics[] = $id;
+                        $topics[] = (int) $id;
                     }
                 }
             }
             if (count($topics) > 0) {
-                $criteria_count->add(new \Criteria('topic_id', '(' . implode(',', $topics) . ')', 'NOT IN'));
-                $criteria_post->add(new \Criteria('p.topic_id', '(' . implode(',', $topics) . ')', 'NOT IN'));
+                $criteria_count->add(new \Criteria('topic_id', $topics, 'NOT IN'));
+                $criteria_post->add(new \Criteria('p.topic_id', $topics, 'NOT IN'));
             }
             // END irmtfan fix read_mode = 1 bugs - for all users (member and anon)
             //$criteria_status_count->add(new \Criteria("approved", 1));// irmtfan commented and removed
@@ -243,18 +244,16 @@ $userid_array = [];
 if (count($poster_array) > 0) {
     /** @var \XoopsMemberHandler $memberHandler */
     $memberHandler = xoops_getHandler('member');
-    $userid_array  = array_keys($poster_array);
-    $user_criteria = '(' . implode(',', $userid_array) . ')';
-    $users         = $memberHandler->getUsers(new \Criteria('uid', $user_criteria, 'IN'), true);
+    $userid_array = array_map('intval', array_keys($poster_array));
+    $users         = $memberHandler->getUsers(new \Criteria('uid', $userid_array, 'IN'), true);
 } else {
-    $user_criteria = '';
     $users         = null;
 }
 
 $online = [];
 
 if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
-    if (!empty($user_criteria)) {
+    if (!empty($userid_array)) {
         //        $onlineHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Online');
         $onlineHandler->init($forum_id);
     }

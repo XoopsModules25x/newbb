@@ -515,7 +515,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         }
         $b1 = $this->insert($object, $force);
         $criteria->add(new \Criteria('post_id', $top_post, '<>'));
-        $criteria->add(new \Criteria('pid', '(' . \implode(', ', $post_ids) . ')', 'NOT IN'));
+        $criteria->add(new \Criteria('pid', array_map('intval', $post_ids), 'NOT IN'));
         $b2       = $postHandler->updateAll('pid', $top_post, $criteria, $force);
         $criteria = new \CriteriaCompo();
         $criteria->add(new \Criteria('post_id', $top_post, '='));

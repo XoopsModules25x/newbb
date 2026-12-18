@@ -42,7 +42,7 @@ if ('' === $op || 0 === count($topic_id)) {
     redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, \_MD_NEWBB_NO_SELECTION);
 }
 
-$topic_id = array_values($topic_id);
+$topic_id = array_map('intval', array_values($topic_id));
 ///** @var Newbb\TopicHandler|\XoopsPersistableObjectHandler $topicHandler */
 //$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
 ///** @var Newbb\ForumHandler|\XoopsPersistableObjectHandler $forumHandler */
@@ -56,7 +56,7 @@ if (!$isAdmin) {
 switch ($op) {
     case 'restore':
         $forums       = [];
-        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN'));
+        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', $topic_id, 'IN'));
         foreach (array_keys($topicsObject) as $id) {
             /** @var Topic $topicObject */
             $topicObject = $topicsObject[$id];
@@ -64,7 +64,7 @@ switch ($op) {
             $topicHandler->synchronization($topicObject);
             $forums[$topicObject->getVar('forum_id')] = 1;
         }
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forumsObject   = $forumHandler->getAll($criteria_forum);
         foreach (array_keys($forumsObject) as $id) {
             $forumHandler->synchronization($forumsObject[$id]);
@@ -73,7 +73,7 @@ switch ($op) {
         break;
     case 'approve':
         $forums       = [];
-        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN'));
+        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', $topic_id, 'IN'));
         foreach (array_keys($topicsObject) as $id) {
             /** @var Topic $topicObject */
             $topicObject = $topicsObject[$id];
@@ -82,7 +82,7 @@ switch ($op) {
             $forums[$topicObject->getVar('forum_id')] = 1;
         }
 
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forumsObject   = $forumHandler->getAll($criteria_forum);
         foreach (array_keys($forumsObject) as $id) {
             $forumHandler->synchronization($forumsObject[$id]);
@@ -121,7 +121,7 @@ switch ($op) {
     case 'delete':
         $forums = [];
         /** @var TopicHandler|\XoopsPersistableObjectHandler $topicHandler */
-        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN'));
+        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', $topic_id, 'IN'));
         foreach (array_keys($topicsObject) as $id) {
             /** @var Topic $topicObject */
             $topicObject = $topicsObject[$id];
@@ -131,7 +131,7 @@ switch ($op) {
             $forums[$topicObject->getVar('forum_id')] = 1;
         }
 
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forumsObject   = $forumHandler->getAll($criteria_forum);
         foreach (array_keys($forumsObject) as $id) {
             $forumHandler->synchronization($forumsObject[$id]);
@@ -142,7 +142,7 @@ switch ($op) {
         if (Request::getInt('newforum', 0, 'POST')
             && Request::getInt('newforum', 0, 'POST') !== $forum_id
             && $forumHandler->getPermission(Request::getInt('newforum', 0, 'POST'), 'post')) {
-            $criteria = new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN');
+            $criteria = new \Criteria('topic_id', $topic_id, 'IN');
 
             //            $postHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Post');
             $postHandler->updateAll('forum_id', Request::getInt('newforum', 0, 'POST'), $criteria, true);

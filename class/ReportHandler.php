@@ -38,7 +38,7 @@ class ReportHandler extends \XoopsPersistableObjectHandler
         if (!\is_array($posts)) {
             $posts = [$posts];
         }
-        $post_criteria = new \Criteria('post_id', '(' . \implode(', ', $posts) . ')', 'IN');
+        $post_criteria = new \Criteria('post_id', array_map('intval', $posts), 'IN');
         $ret           = $this->getAll($post_criteria);
 
         return $ret;

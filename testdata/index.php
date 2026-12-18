@@ -40,6 +40,7 @@ if ('clear' === $op) {
         $db = $GLOBALS['xoopsDB'];
         $store = new SampleDataStore($db, $mid, $module->getInfo('tables'));
         try {
+            $destination = ClubSample::attachmentDirectory();
             $result = $store->clear();
             $message = _CO_NEWBB_CLEAR_SAMPLEDATA_OK;
             if ($result['untransacted']) {
@@ -48,7 +49,7 @@ if ('clear' === $op) {
             if ($result['unverifiedForeignKeys']) {
                 $message .= ' ' . sprintf(PackageLanguage::label('', 'SAMPLEDATA_FOREIGN_KEYS_UNVERIFIED'), implode(', ', $result['unverifiedForeignKeys']));
             }
-            $failed = $store->withModuleLock(static function () use ($db): array {
+            $failed = $store->withModuleLock(static function () use ($db, $destination): array {
                 $rows = $db->query('SELECT attachment FROM ' . $db->prefix('newbb_posts') . ' WHERE attachment IS NOT NULL');
                 if (!$rows) {
                     throw new RuntimeException('Could not check the remaining forum attachments.');
@@ -57,7 +58,7 @@ if ('clear' === $op) {
                 while ($row = $db->fetchArray($rows)) {
                     $used = array_merge($used, ClubSample::referencedFiles([$row]));
                 }
-                return ClubSample::removeUnused(XOOPS_UPLOAD_PATH . '/newbb', $used);
+                return ClubSample::removeUnused($destination, $used);
             });
             if ($failed) {
                 $message .= ' Could not remove ' . implode(', ', $failed) . '.';

@@ -42,6 +42,7 @@ final class ClubSample
         if (!in_array($language, ['english', 'arabic'], true)) {
             throw new RuntimeException('Unknown club sample.');
         }
+        $destination = self::attachmentDirectory();
         $today = new DateTimeImmutable('today');
         $directory = XOOPS_VAR_PATH . '/data/newbb-' . bin2hex(random_bytes(12));
         if (!mkdir($directory, 0700)) {
@@ -88,7 +89,7 @@ final class ClubSample
                     throw new RuntimeException('Cannot write the dated forum sample.');
                 }
             }
-            $store->loadLocked($directory, xoops_getHandler('groupperm'), static fn () => self::copyFiles($root, self::FILES));
+            $store->loadLocked($directory, xoops_getHandler('groupperm'), static fn () => self::copyFiles($root, self::FILES, $destination));
         } finally {
             Filesystem::deleteDirectory($directory);
         }
@@ -119,20 +120,48 @@ final class ClubSample
         return array_keys($used);
     }
 
+    public static function attachmentDirectory(): string
+    {
+        $preference = $GLOBALS['xoopsModuleConfig']['dir_attachments'] ?? 'uploads/newbb';
+        $path = rtrim(str_replace('\\', '/', $GLOBALS['xoops']->path($preference)), '/');
+        $root = rtrim(str_replace('\\', '/', XOOPS_UPLOAD_PATH), '/');
+        if (!PathContainment::isInside($path, $root) || !PathContainment::isAllowedPath($path, $root)) {
+            throw new RuntimeException('The forum attachment directory must be inside uploads.');
+        }
+        $parent = $path;
+        while (strlen($parent) > strlen($root)) {
+            if (PathContainment::isLink($parent)) {
+                throw new RuntimeException('Linked forum attachment directories are not supported.');
+            }
+            $parent = dirname($parent);
+        }
+        $writable = file_exists($path) ? $path : dirname($path);
+        $thumbs = $path . '/thumbs';
+        if (!is_dir($writable) || !is_writable($writable) || PathContainment::isLink($thumbs)
+            || (file_exists($thumbs) && (!is_dir($thumbs) || !is_writable($thumbs)))) {
+            throw new RuntimeException('The forum attachment directory must be writable.');
+        }
+        return $path;
+    }
+
     /** A table-only export keeps the original attachment names and timestamps. */
     public static function restore(SampleDataStore $store, string $root, string $directory): void
     {
         $files = self::referencedFiles(Yaml::readWrapped($directory . '/newbb_posts.yml'));
+        $destination = self::attachmentDirectory();
         $pairs = SampleDataStore::catalog($root)->uploadPairs($directory);
-        $store->loadLocked($directory, xoops_getHandler('groupperm'), static function () use ($pairs, $root, $files): void {
+        if ($pairs) {
+            $pairs[0][1] = $destination;
+        }
+        $store->loadLocked($directory, xoops_getHandler('groupperm'), static function () use ($pairs, $root, $files, $destination): void {
             if (SampleFolders::copy($pairs, null, true)) {
                 throw new RuntimeException('Cannot restore the exported forum attachments.');
             }
-            self::copyFiles($root, $files);
+            self::copyFiles($root, $files, $destination);
         });
     }
 
-    private static function copyFiles(string $root, array $files): void
+    private static function copyFiles(string $root, array $files, string $destination): void
     {
         if (!$files) {
             return;
@@ -140,11 +169,11 @@ final class ClubSample
         if (!Webmaster::isCurrentUser()) {
             throw new RuntimeException('A webmaster must import the sample attachments.');
         }
-        $destination = XOOPS_UPLOAD_PATH . '/newbb';
         $manifest = json_decode(file_get_contents($root . '/english/manifest.json'), true, flags: JSON_THROW_ON_ERROR);
         foreach ($files as $name) {
             $hash = $manifest['assets'][$name] ?? null;
-            if (!$hash || !is_file($root . '/uploads/' . $name) || hash_file('sha256', $root . '/uploads/' . $name) !== $hash
+            if (!$hash || PathContainment::isLink($destination . '/' . $name)
+                || !is_file($root . '/uploads/' . $name) || hash_file('sha256', $root . '/uploads/' . $name) !== $hash
                 || (file_exists($destination . '/' . $name) && hash_file('sha256', $destination . '/' . $name) !== $hash)) {
                 throw new RuntimeException('A forum sample attachment is missing or conflicts with an existing upload.');
             }

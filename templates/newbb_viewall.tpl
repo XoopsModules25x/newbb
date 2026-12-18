@@ -1,17 +1,17 @@
 <div class="forum_header">
     <div class="forum_title">
-        <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$forum_index_title}></a></h2>
+        <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php" dir="auto"><{$forum_index_title}></a></h2>
         <{* irmtfan hardcode removed align="left" *}>
         <hr class="align_left" width="50%" size="1">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <{if $parent_forum|default:''}>
             <span class="delimiter">&raquo;</span>
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$parent_forum}>"><{$parent_name}></a>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$parent_forum}>" dir="auto"><{$parent_name}></a>
             <span class="delimiter">&raquo;</span>
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
         <{elseif $forum_name|default:''}>
             <span class="delimiter">&raquo;</span>
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
         <{/if}>
         <{if isset($current)}>
             <span class="delimiter">&raquo;</span>
@@ -180,9 +180,9 @@
             <td>&nbsp;<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>">
                     <{* irmtfan remove
         <{if $topic.allow_prefix|default:false AND $topic.topic_subject}>
-        <{$topic.topic_subject}>
+        <bdi dir="auto"><{$topic.topic_subject}></bdi>
         <{/if}> *}>
-                    <{$topic.topic_title}></a><{$topic.attachment|default:''}> <{$topic.topic_page_jump}>
+                    <bdi dir="auto"><{$topic.topic_title}></bdi></a><{$topic.attachment|default:''}> <{$topic.topic_page_jump}>
                 <{* irmtfan add topic publish time and rating *}>
                 <br>
         <span>
@@ -196,13 +196,13 @@
                 <{/if}>
             </td>
             <{* irmtfan hardcode removed align="left" *}>
-            <td class="align_left" valign="middle"><{$topic.topic_forum_link}></td>
+            <td class="align_left" valign="middle" dir="auto"><bdi dir="auto"><{$topic.topic_forum_link}></bdi></td>
             <td align="center" valign="middle"><{$topic.topic_replies}></td>
-            <td align="center" valign="middle"><{$topic.topic_poster}></td>
+            <td align="center" valign="middle" dir="auto"><{$topic.topic_poster}></td>
             <td align="center" valign="middle"><{$topic.topic_views}></td>
             <{* irmtfan hardcode removed align="right" *}>
             <td class="align_right" valign="middle"><{$topic.topic_last_posttime}><br>
-                <{$smarty.const._MD_NEWBB_BY}> <{$topic.topic_last_poster}>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
+                <{$smarty.const._MD_NEWBB_BY}> <bdi dir="auto"><{$topic.topic_last_poster}></bdi>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
             </td>
         </tr>
         <{/foreach}>

@@ -5,17 +5,17 @@
         <hr class="align_left" width="50%" size="1">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>" dir="auto"><{$category.title}></a>
         <{if isset($parentforum)}>
             <{foreach item=forum from=$parentforum|default:null}>
                 <span class="delimiter">&raquo;</span>
-                <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
+                <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" dir="auto"><{$forum.forum_name}></a>
             <{/foreach}>
         <{/if}>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
         <span class="delimiter">&raquo;</span>
-        <strong><{$topic_title}></strong> <{if isset($topicstatus)}><{$topicstatus}><{/if}>
+        <strong dir="auto"><{$topic_title}></strong> <{if isset($topicstatus)}><{$topicstatus}><{/if}>
     </div>
 </div>
 <div class="clear"></div>
@@ -233,17 +233,17 @@
     <div class="forum_title">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>" dir="auto"><{$category.title}></a>
         <{if isset($parentforum)}>
             <{foreach item=forum from=$parentforum|default:null}>
                 <span class="delimiter">&raquo;</span>
-                <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
+                <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" dir="auto"><{$forum.forum_name}></a>
             <{/foreach}>
         <{/if}>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
         <span class="delimiter">&raquo;</span>
-        <strong><{$topic_title}></strong> <{if isset($topicstatus)}><{$topicstatus}><{/if}>
+        <strong dir="auto"><{$topic_title}></strong> <{if isset($topicstatus)}><{$topicstatus}><{/if}>
     </div>
 </div>
 <div class="clear"></div>

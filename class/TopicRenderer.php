@@ -1054,7 +1054,7 @@ class TopicRenderer
         $forumHandler = Helper::getInstance()->getHandler('Forum');
 
         if (\count($forums) > 0) {
-            $forum_list = $forumHandler->getAll(new \Criteria('forum_id', '(' . \implode(', ', \array_keys($forums)) . ')', 'IN'), ['forum_name', 'hot_threshold'], false);
+            $forum_list = $forumHandler->getAll(new \Criteria('forum_id', array_map('intval', \array_keys($forums)), 'IN'), ['forum_name', 'hot_threshold'], false);
         } else {
             $forum_list = $forumHandler->getAll();
         }

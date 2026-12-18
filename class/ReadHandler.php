@@ -290,7 +290,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         }
 
         $criteria = new \CriteriaCompo(new \Criteria('uid', $uid));
-        $criteria->add(new \Criteria('read_item', '(' . \implode(', ', \array_map('\intval', \array_keys($items))) . ')', 'IN'));
+        $criteria->add(new \Criteria('read_item', \array_map('\intval', \array_keys($items)), 'IN'));
         $itemsObject = $this->getAll($criteria, ['read_item', 'post_id']);
 
         $items_list = [];

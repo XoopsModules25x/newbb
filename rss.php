@@ -52,7 +52,7 @@ if ($forums && \is_array($forums)) {
     $validForums = array_intersect($forums, $validForums);
 } elseif ($category > 0) {
     $crit_top = new \CriteriaCompo(new \Criteria('cat_id', $category));
-    $crit_top->add(new \Criteria('forum_id', '(' . implode(', ', $validForums) . ')', 'IN'));
+    $crit_top->add(new \Criteria('forum_id', array_map('intval', $validForums), 'IN'));
     $forums_top  = $forumHandler->getIds($crit_top);
     $validForums = array_intersect($forums_top, $validForums);
 }
@@ -160,7 +160,7 @@ if (!$tpl->isCached('db:newbb_rss.tpl', $xoopsCachedTemplateId, $compile_id)) {
     $users = newbbGetUnameFromIds(array_keys($users), $GLOBALS['xoopsModuleConfig']['show_realname']);
     if (count($types) > 0) {
         //        $typeHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Type');
-        $type_list = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', array_keys($types)) . ')', 'IN'));
+        $type_list = $typeHandler->getList(new \Criteria('type_id', array_map('intval', array_keys($types)), 'IN'));
     }
 
     foreach ($rows as $topic) {

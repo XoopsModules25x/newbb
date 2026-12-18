@@ -91,7 +91,7 @@ switch ($op) {
         sort($post_id);
         $topics      = [];
         $forums      = [];
-        $criteria    = new \Criteria('post_id', '(' . implode(',', $post_id) . ')', 'IN');
+        $criteria    = new \Criteria('post_id', array_map('intval', $post_id), 'IN');
         $postsObject = $postHandler->getObjects($criteria, true);
         foreach ($post_id as $post) {
             /** @var Post $postObject */
@@ -114,10 +114,10 @@ switch ($op) {
             break;
         }
 
-        $criteria_topic = new \Criteria('topic_id', '(' . implode(',', array_keys($topics)) . ')', 'IN');
+        $criteria_topic = new \Criteria('topic_id', array_map('intval', array_keys($topics)), 'IN');
         $topic_list     = $topicHandler->getList($criteria_topic);
 
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forum_list     = $forumHandler->getList($criteria_forum);
 
         require_once __DIR__ . '/include/notification.inc.php';
@@ -196,7 +196,7 @@ switch ($op) {
             $mytree = new Tree($GLOBALS['xoopsDB']->prefix('newbb_posts'), 'post_id', 'pid');
             $posts  = $mytree->getAllChildId($post_id);
             if (count($posts) > 0) {
-                $criteria = new \Criteria('post_id', '(' . implode(',', $posts) . ')', 'IN');
+                $criteria = new \Criteria('post_id', array_map('intval', $posts), 'IN');
                 $postHandler->updateAll('topic_id', $new_topic_id, $criteria, true);
             }
             /* split a post and all posts coming after */
@@ -223,7 +223,7 @@ switch ($op) {
                 }
             }
             if (count($post_update)) {
-                $criteria = new \Criteria('post_id', '(' . implode(',', $post_update) . ')', 'IN');
+                $criteria = new \Criteria('post_id', array_map('intval', $post_update), 'IN');
                 $postHandler->updateAll('pid', $post_id, $criteria, true);
             }
         }

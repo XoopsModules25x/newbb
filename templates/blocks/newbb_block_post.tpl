@@ -8,10 +8,10 @@
         <{foreach item=topic from=$block.topics|default:null}>
         <tr class="<{cycle values="even,odd"}>">
             <{* irmtfan remove hardcoded html in URLs  *}>
-            <td><a href="<{$topic.seo_forum_url}>"><{$topic.forum_name}></a></td>
-            <td><a href="<{$topic.seo_url}>"><{$topic.title}></a></td>
+            <td><a href="<{$topic.seo_forum_url}>" dir="auto"><{$topic.forum_name}></a></td>
+            <td><a href="<{$topic.seo_url}>" dir="auto"><{$topic.title}></a></td>
             <{* irmtfan hardcode removed align="right" *}>
-            <td class="align_right"><{$topic.time}><br><{$topic.topic_poster}></td>
+            <td class="align_right"><{$topic.time}><br><bdi dir="auto"><{$topic.topic_poster}></bdi></td>
         </tr>
     <{/foreach}>
 
@@ -23,9 +23,9 @@
         <{foreach item=topic from=$block.topics|default:null}>
         <tr class="<{cycle values="even,odd"}>">
             <{* irmtfan remove hardcoded html in URLs  *}>
-            <td><a href="<{$topic.seo_url}>"><{$topic.title}></a></td>
+            <td><a href="<{$topic.seo_url}>" dir="auto"><{$topic.title}></a></td>
             <{* irmtfan hardcode removed align="right" *}>
-            <td class="align_right"><{$topic.time}><br><{$topic.topic_poster}></td>
+            <td class="align_right"><{$topic.time}><br><bdi dir="auto"><{$topic.topic_poster}></bdi></td>
         </tr>
     <{/foreach}>
 
@@ -34,7 +34,7 @@
         <{foreach item=topic from=$block.topics|default:null}>
         <tr class="<{cycle values="even,odd"}>">
             <{* irmtfan remove hardcoded html in URLs  *}>
-            <td><a href="<{$topic.seo_url}>"><{$topic.title}></a></td>
+            <td><a href="<{$topic.seo_url}>" dir="auto"><{$topic.title}></a></td>
         </tr>
     <{/foreach}>
 
@@ -42,12 +42,12 @@
         <tr>
             <td>
                 <{foreach item=topic from=$block.topics|default:null}>
-                <div><strong><a href="<{$topic.seo_url}>"><{$topic.title}></a></strong></div>
+                <div><strong><a href="<{$topic.seo_url}>" dir="auto"><{$topic.title}></a></strong></div>
                 <div>
-                    <a href="<{$topic.seo_forum_url}>"><{$topic.forum_name}></a> |
-                    <{$topic.topic_poster}> | <{$topic.time}>
+                    <a href="<{$topic.seo_forum_url}>" dir="auto"><{$topic.forum_name}></a> |
+                    <bdi dir="auto"><{$topic.topic_poster}></bdi> | <{$topic.time}>
                 </div>
-                <div style="padding: 5px 0 10px 0;"><{$topic.post_text}></div>
+                <div style="padding: 5px 0 10px 0;" dir="auto"><{$topic.post_text|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></div>
                 <{/foreach}>
             </td>
         </tr>

@@ -45,7 +45,7 @@ function newbb_tag_iteminfo(mixed &$items)
     /** @var TopicHandler $itemHandler */
     $itemHandler = Helper::getInstance()->getHandler('Topic');
     /** @var \XoopsObject $itemsObject */
-    $itemsObject = $itemHandler->getObjects(new Criteria('topic_id', '(' . \implode(', ', $items_id) . ')', 'IN'), true);
+    $itemsObject = $itemHandler->getObjects(new Criteria('topic_id', array_unique($items_id), 'IN'), true);
 
     foreach (\array_keys($items) as $cat_id) {
         foreach (\array_keys($items[$cat_id]) as $item_id) {
