@@ -99,8 +99,6 @@ require_once $xoops->path('class/pagenav.php');
 require_once dirname(__DIR__) . '/include/functions.forum.php';
 require_once dirname(__DIR__) . '/include/functions.render.php';
 
-Utility::cleanCache();
-
 xoops_cp_header();
 
 /** @var \XoopsModule|null $xoopsModule */
@@ -119,7 +117,8 @@ if ($xoopsModule instanceof \XoopsModule) {
 switch ($op) {
     case 'moveforum':
         if (Request::getInt('dest_forum', 0, 'POST')) {
-            \XoopsModules\Newbb\Utility::requireFormToken();
+            Utility::requireFormToken();
+            Utility::cleanCache();
             $dest = Request::getInt('dest_forum', 0, 'POST');
             if ($dest > 0) {
                 $pid = $dest;
@@ -175,7 +174,8 @@ switch ($op) {
 
     case 'mergeforum':
         if (Request::getString('dest_forum', '', 'POST')) {
-            \XoopsModules\Newbb\Utility::requireFormToken();
+            Utility::requireFormToken();
+            Utility::cleanCache();
             $dest_forum = Request::getInt('dest_forum', 0, 'POST');
             /** @var \XoopsModules\Newbb\Forum|null $forum_dest */
             $forum_dest = $forumHandler->get($dest_forum);
@@ -241,7 +241,8 @@ switch ($op) {
         break;
 
     case 'save':
-        \XoopsModules\Newbb\Utility::requireFormToken();
+        Utility::requireFormToken();
+        Utility::cleanCache();
         /** @var \XoopsModules\Newbb\Forum|null $forumObject */
         $forumObject = $forum_id ? $forumHandler->get($forum_id) : $forumHandler->create();
         if (!$forumObject instanceof \XoopsModules\Newbb\Forum) {
@@ -321,7 +322,8 @@ switch ($op) {
             break;
         }
         /** @var \XoopsModules\Newbb\Forum|null $forumObject */
-        \XoopsModules\Newbb\Utility::requireFormToken();
+        Utility::requireFormToken();
+        Utility::cleanCache();
         $forumObject = $forumHandler->get(Request::getInt('forum', 0, 'POST'));
         if ($forumObject instanceof \XoopsModules\Newbb\Forum) {
             $forumHandler->delete($forumObject);

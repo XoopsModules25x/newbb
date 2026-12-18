@@ -37,7 +37,7 @@ xoops_cp_header();
 switch ($op) {
     case 'save':
         \XoopsModules\Newbb\Utility::requireFormToken();
-        $reportArray = Request::getArray('report_id', '', 'POST');
+        $reportArray = Request::getArray('report_id', [], 'POST');
         //        $reportArray = Request::getInt('report_id', 0, 'POST'); //$_POST['report_id'];
         // irmtfan add error redirect header
         if (0 === count($reportArray)) {
