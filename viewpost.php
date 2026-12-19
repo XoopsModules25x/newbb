@@ -425,7 +425,7 @@ $xoopsTpl->assign('lang_title', $lang_title);
 // irmtfan up to p_up
 $xoopsTpl->assign('p_up', newbbDisplayImage('up', _MD_NEWBB_TOP));
 $xoopsTpl->assign('groupbar_enable', $GLOBALS['xoopsModuleConfig']['groupbar_enabled']);
-$xoopsTpl->assign('anonymous_prefix', $GLOBALS['xoopsModuleConfig']['anonymous_prefix']);
+$xoopsTpl->assign('anonymous_prefix', Utility::guestPrefix());
 $xoopsTpl->assign('down', newbbDisplayImage('down', _MD_NEWBB_BOTTOM));
 
 $all_link       = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/viewpost.php?forum=' . $forum_id . "&amp;start=$start";

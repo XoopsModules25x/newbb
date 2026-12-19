@@ -1,5 +1,13 @@
 <h1>NewBB changelog</h1>
 
+<h2>5.1.0 Final [2026-12-23]</h2>
+
+- Display guest names without the default anonymous prefix and keep the site label for unnamed guests.
+- Apply quote direction to rendered posts while preserving existing markup.
+- Apply forum access and view permissions to search results.
+- Verify moderation, reporting, thread rating, maintenance and batch forms.
+- Recalculate totals after removing a vote and validate topic colors and temporary attachment names.
+
 <h2>5.1.0 RC3 [2026-12-18]</h2>
 
 - Detect the direction of quoted posts with HTML attributes and isolate forum names in the Persian topic list.

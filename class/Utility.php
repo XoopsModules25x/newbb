@@ -13,6 +13,14 @@ class Utility extends Common\SysUtility
 {
     //--------------- Custom module methods -----------------------------
 
+    /** Keep custom prefixes but omit the old default. Unnamed posters already use the site label. */
+    public static function guestPrefix(): string
+    {
+        $prefix = (string) ($GLOBALS['xoopsModuleConfig']['anonymous_prefix'] ?? '');
+
+        return $prefix === $GLOBALS['xoopsConfig']['anonymous'] . '-' ? '' : $prefix;
+    }
+
     /** Keep short legacy color names as well as the picker’s hex values. */
     public static function topicColor(mixed $color): ?string
     {
