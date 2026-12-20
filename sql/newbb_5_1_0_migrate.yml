@@ -156,16 +156,16 @@ newbb_posts:
       attributes: ' int(10) unsigned  NOT NULL  DEFAULT ''0'' '
     -
       name: poster_name
-      attributes: ' varchar(255) '
+      attributes: ' varchar(255) NOT NULL DEFAULT '''' '
     -
       name: poster_ip
-      attributes: ' varchar(15)  NOT NULL  DEFAULT ''0.0.0.0'' '
+      attributes: ' varchar(45) NOT NULL DEFAULT '''' '
     -
       name: subject
       attributes: ' varchar(255)  NOT NULL  DEFAULT '''' '
     -
       name: icon
-      attributes: ' varchar(25) '
+      attributes: ' varchar(25) NOT NULL DEFAULT '''' '
     -
       name: attachsig
       attributes: ' tinyint(1) unsigned  NOT NULL  DEFAULT ''0'' '
@@ -206,8 +206,8 @@ newbb_posts:
     subject:
       columns: 'subject (40)'
       unique: false
-    topicid_postid_pid:
-      columns: 'topic_id, post_id, pid'
+    approved:
+      columns: approved
       unique: false
     topicid_uid:
       columns: 'topic_id, uid'
