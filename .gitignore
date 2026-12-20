@@ -83,3 +83,6 @@ package-lock.json
 # Local analysis output
 /phpstan_analysis.txt
 /phpunitgen.txt
+
+# --- private working folders ---
+00/
