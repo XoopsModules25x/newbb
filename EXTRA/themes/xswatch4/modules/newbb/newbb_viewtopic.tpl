@@ -48,6 +48,7 @@
             <div class="col-sm-8 col-md-8">
                 <{if $mode >= 1}>
                 <form class="form-inline" name="form_posts_admin" action="action.post.php" method="POST" onsubmit="if(window.document.form_posts_admin.op.value &lt; 1){return false;}">
+                    <{securityToken}>
                     <div class="form-row align-items-center">
                         <div class="col-auto">
                             <div class="form-check mb-2">

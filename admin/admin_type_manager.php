@@ -12,6 +12,7 @@
 
 use Xmf\Module\Helper\Cache;
 use Xmf\Request;
+use XoopsModules\Newbb\Utility;
 
 require_once __DIR__ . '/admin_header.php';
 xoops_cp_header();
@@ -47,9 +48,8 @@ $validOps = [
 if (!in_array($op, $validOps, true)) {
     $op = '';
 }
-if (in_array($op, ['save_type', 'delete', 'save_template', 'save_apply', 'save_forum'], true)
-    && !$GLOBALS['xoopsSecurity']->check()) {
-    redirect_header(xoops_getenv('SCRIPT_NAME'), 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+if (in_array($op, ['save_type', 'delete', 'save_template', 'save_apply', 'save_forum'], true)) {
+    Utility::requireFormToken();
 }
 
 ///** @var Newbb\TypeHandler $typeHandler */
@@ -58,31 +58,34 @@ $cacheHelper = new Cache('newbb');
 
 switch ($op) {
     case 'save_type':
-        $type_names0 = $_POST['type_name'];
-        $type_names  = Request::getArray('type_name', null, 'POST');
-        $type_del    = [];
-        foreach (array_keys($type_names) as $key) {
+        $names = Request::getArray('type_name', [], 'POST');
+        $colors = Request::getArray('type_color', [], 'POST');
+        $descriptions = Request::getArray('type_description', [], 'POST');
+        $deletions = Request::getArray('type_del', [], 'POST');
+        foreach ($colors as $color) {
+            if (Utility::topicColor($color) === null) {
+                redirect_header(xoops_getenv('SCRIPT_NAME'), 3, _AM_NEWBB_TYPE_COLOR . ' — ' . _MD_NEWBB_ERROR);
+                exit;
+            }
+        }
+        $type_del = [];
+        foreach ($names as $key => $name) {
             if (Request::getBool('isnew', '', 'POST')) {
                 $typeObject = $typeHandler->create();
             } elseif (!$typeObject = $typeHandler->get($key)) {
                 continue;
             }
 
-            //            if (Request::getArray("type_del[$key]", '', 'POST')) {
-            $temp = Request::getArray('type_del', '', 'POST');
-            if ($temp[$key]) {
+            if (!empty($deletions[$key])) {
                 $type_del[] = $key;
                 continue;
             }
-            foreach (['type_name', 'type_color', 'type_description'] as $var) {
-                //                    if ($typeObject->getVar($var) != @$_POST[$var][$key]) {
-                //                        $typeObject->setVar($var, @$_POST[$var][$key]);
-                //                    }
-                $temp = Request::getArray($var, '', 'POST');
-                if ($typeObject->getVar($var) != $temp[$key]) {
-                    $typeObject->setVar($var, $temp[$key]);
-                }
-                //                    $typeObject->setVar($var, Request::getArray($var, '', 'POST')[$key]);
+            $typeObject->setVar('type_name', $name);
+            if (isset($colors[$key])) {
+                $typeObject->setVar('type_color', $colors[$key]);
+            }
+            if (isset($descriptions[$key])) {
+                $typeObject->setVar('type_description', $descriptions[$key]);
             }
             $typeHandler->insert($typeObject);
             unset($typeObject);
@@ -141,7 +144,7 @@ switch ($op) {
                 $typeObject = $typesObject[$key];
                 echo "<tr class='even' align='left'>";
                 echo "<td><input type='text' name='type_order[{$key}]' value='" . $order . "' size='10' ></td>";
-                echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
+                echo "<td><em style='color:" . (Utility::topicColor($typeObject->getVar('type_color')) ?? '') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
                 echo '<td>' . $typeObject->getVar('type_description') . '</td>';
                 echo '</tr>';
                 unset($typesObject[$key]);
@@ -151,7 +154,7 @@ switch ($op) {
         foreach ($typesObject as $key => $typeObject) {
             echo "<tr class='odd' align='left'>";
             echo "<td><input type='text' name='type_order[{$key}]' value='0' size='10' ></td>";
-            echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
+            echo "<td><em style='color:" . (Utility::topicColor($typeObject->getVar('type_color')) ?? '') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
             echo '<td>' . $typeObject->getVar('type_description') . '</td>';
             echo '</tr>';
         }
@@ -220,7 +223,7 @@ switch ($op) {
             }
             $typeObject = $typesObject[$key];
             echo "<tr class='even' align='left'>";
-            echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
+            echo "<td><em style='color:" . (Utility::topicColor($typeObject->getVar('type_color')) ?? '') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
             echo '<td>' . $order . '</td>';
             echo '<td>' . $typeObject->getVar('type_description') . '</td>';
             echo '</tr>';
@@ -325,7 +328,7 @@ switch ($op) {
             $typeObject = $typesObject[$type['type_id']];
             echo "<tr class='even' align='left'>";
             echo "<td><input type='text' name='type_order[" . $type['type_id'] . "]' value='" . $type['type_order'] . "' size='10' ></td>";
-            echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
+            echo "<td><em style='color:" . (Utility::topicColor($typeObject->getVar('type_color')) ?? '') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
             echo '<td>' . $typeObject->getVar('type_description') . '</td>';
             echo '</tr>';
             unset($typesObject[$type['type_id']]);
@@ -334,7 +337,7 @@ switch ($op) {
         foreach ($typesObject as $key => $typeObject) {
             echo "<tr class='odd' align='left'>";
             echo "<td><input type='text' name='type_order[{$key}]' value='0' size='10' ></td>";
-            echo "<td><em style='color:" . $typeObject->getVar('type_color') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
+            echo "<td><em style='color:" . (Utility::topicColor($typeObject->getVar('type_color')) ?? '') . ";'>" . $typeObject->getVar('type_name') . '</em></td>';
             echo '<td>' . $typeObject->getVar('type_description') . '</td>';
             echo '</tr>';
         }
@@ -386,20 +389,19 @@ switch ($op) {
         echo "<th align='left' class='bg3'>" . _AM_NEWBB_TYPE_DESCRIPTION . '</th>';
         echo '</tr>';
 
-        if (class_exists('XoopsFormColorPicker')) {
-            $isColorpicker = true;
-        }
+        $isColorpicker = class_exists('XoopsFormColorPicker');
 
         if ('add' !== $op) {
             foreach ($typesObject as $key => $typeObject) {
                 echo "<tr class='odd' align='left'>";
                 echo "<td><input type='checkbox' name='type_del[{$key}]' ></td>";
                 echo "<td><input type='text' name='type_name[{$key}]' value='" . $typeObject->getVar('type_name') . "' size='10' ></td>";
+                $color = Utility::topicColor($typeObject->getVar('type_color')) ?? '';
                 if ($isColorpicker) {
-                    $form_colorpicker = new \XoopsFormColorPicker('', "type_color[{$key}]", $typeObject->getVar('type_color'));
+                    $form_colorpicker = new \XoopsFormColorPicker('', "type_color[{$key}]", $color);
                     echo '<td>' . $form_colorpicker->render() . '</td>';
                 } else {
-                    echo "<td><input type='text' name='type_color[{$key}]' value='" . $typeObject->getVar('type_color') . "' size='10' ></td>";
+                    echo "<td><input type='text' name='type_color[{$key}]' value='" . htmlspecialchars($color, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . "' size='10' ></td>";
                 }
                 echo "<td><input type='text' name='type_description[{$key}]' value='" . $typeObject->getVar('type_description') . "' size='30' ></td>";
                 echo '</tr>';

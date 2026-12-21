@@ -23,23 +23,28 @@ use XoopsModules\Newbb\{
 /** @var Post $postObject */
 require_once __DIR__ . '/header.php';
 
+if (Request::getMethod() === 'GET' && Request::getCmd('op', '', 'GET') === 'split') {
+    $postId = Request::getInt('post_id', 0, 'GET');
+    $mode = Request::getInt('mode', 1, 'GET');
+    $labels = [1 => _MD_NEWBB_SPLIT_ONE, 2 => _MD_NEWBB_SPLIT_TREE, 3 => _MD_NEWBB_SPLIT_ALL];
+    if ($postId < 1 || !isset($labels[$mode])) {
+        redirect_header('index.php', 2, _MD_NEWBB_NO_SELECTION);
+    }
+    require XOOPS_ROOT_PATH . '/header.php';
+    xoops_confirm(['op' => 'split', 'post_id' => $postId, 'mode' => $mode], 'action.post.php', $labels[$mode]);
+    require XOOPS_ROOT_PATH . '/footer.php';
+    exit;
+}
+
+\XoopsModules\Newbb\Utility::requireFormToken();
 $topic_id = Request::getInt('topic_id', 0, 'POST');
-$post_id  = Request::getArray('post_id', Request::getArray('post_id', [], 'POST'), 'GET');
-// Change by BigKev73, changed this code back to what this was before as with this following change, trying to permanately delete a deleted post reports no selection made.
-//$post_id = Request::getInt('post_id', 0, 'GET');
-//if (Request::hasVar('post_id', 'POST')) {
-//    Request::getArray('post_id', $post_id, 'POST');
-//}*/
+$uid = Request::getInt('uid', 0, 'POST');
+$op = Request::getCmd('op', '', 'POST');
+$mode = Request::getInt('mode', 1, 'POST');
+$post_id = $op === 'split' ? Request::getInt('post_id', 0, 'POST') : Request::getArray('post_id', [], 'POST');
 
-//    !empty($_POST['post_id']) ? $_POST['post_id'] : $post_id;
-
-$uid = Request::getInt('uid', 0, 'GET');
-
-$op   = Request::getCmd('op', Request::getCmd('op', '', 'POST'), 'GET');
-$op   = in_array($op, ['approve', 'delete', 'restore', 'split'], true) ? $op : '';
-$mode = Request::getInt('mode', 1, 'GET');
-
-if (0 === $post_id || '' === $op) {
+if (!$post_id || !in_array($op, ['approve', 'delete', 'restore', 'split'], true)
+    || ($op === 'split' && !in_array($mode, [1, 2, 3], true))) {
     // irmtfan - issue with javascript:history.go(-1)
     redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, \_MD_NEWBB_NO_SELECTION);
 }
@@ -164,7 +169,7 @@ switch ($op) {
         break;
     case 'split':
         $postObject = $postHandler->get($post_id);
-        if ((is_array($post_id) && 0 === count($post_id)) || (null !== $postObject && $postObject->isTopic())) {
+        if (!$postObject || $postObject->isTopic() || !newbbIsAdmin($postObject->getVar('forum_id'))) {
             break;
         }
         $topic_id = $postObject->getVar('topic_id');

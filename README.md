@@ -1,14 +1,20 @@
-# NewBB 5.1.0 RC2
+# NewBB 5.1.0
 
 Create discussion forums with group permissions, moderated topics, attachments and optional polls.
 
-**Requires PHP 8.2 or later and XOOPS 2.7.5 or later.** This release candidate is intended for testing.
+**Requires PHP 8.2 or later and XOOPS 2.7.5 or later.**
+
+## 5.1.0 Final
+
+English and Arabic Harbor Photo Club samples are available on the administration dashboard. Named guests display their names and unnamed guests use the site label. Install the matching XOOPS 2.7.5 theme updates and refresh any custom NewBB moderation form overrides before using them.
+
+[Releases](https://github.com/mambax7/newbb/releases)
 
 ## Installation
 
-Extract the source ZIP and rename the directory containing `xoops_version.php` to `newbb`. Place it in `htdocs/modules/` and install or update **NewBB** in System â†’ Modules. Back up your database and uploads before updating. Import sample data only on a disposable site because it can replace existing data.
+Extract the source ZIP and rename the directory containing `xoops_version.php` to `newbb`. Place it in `htdocs/modules/` and install or update **NewBB** in System → Modules. Back up your database and uploads before updating. Import sample data only on a disposable site because it can replace existing data.
 
-[Installation and configuration](docs/readme.txt) Â· [Release history](CHANGELOG.md) Â· [License](LICENSE)
+[Installation and configuration](docs/readme.txt) · [Release history](CHANGELOG.md) · [License](LICENSE)
 
 ## Changes in RC2
 
@@ -33,4 +39,4 @@ The PHP 8.2 unit suite on XOOPS 2.7.5 RC2 reproduced the RC1 results. Of 267 tes
 
 [Report a bug](https://github.com/mambax7/newbb/issues) with your module, XOOPS, PHP and database versions, the affected user group, and steps to reproduce it.
 
-[Module tutorial](https://xoops.gitbook.io/newbb-tutorial/) Â· [Translations](https://github.com/XoopsLanguages) Â· [XOOPS](https://xoops.org/)
+[Module tutorial](https://xoops.gitbook.io/newbb-tutorial/) · [Translations](https://github.com/XoopsLanguages) · [XOOPS](https://xoops.org/)

@@ -50,6 +50,7 @@
         <{if $mode >= 1}>
         <!-- START admin form -->
         <form name="form_posts_admin" action="action.post.php" method="POST" onsubmit="if(window.document.form_posts_admin.op.value &lt; 1){return false;}">
+            <{securityToken}>
             <{$smarty.const._ALL}>: <input type="checkbox" name="post_check" id="post_check" value="1" onclick="xoopsCheckAll('form_posts_admin', 'post_check');">
             <select name="op">
                 <option value="0"><{$smarty.const._SELECT}></option>
@@ -192,7 +193,7 @@
 
 <div>
     <div class="icon_left">
-        <a id="threadbottom"></a><a href="#threadtop" alt="<{$smarty.const._MD_NEWBB_TOP}>" title="<{$smarty.const.}>"><{$p_up}> <{$smarty.const._MD_NEWBB_TOP}></a>&nbsp;&nbsp;<{$previous}>&nbsp;<a
+        <a id="threadbottom"></a><a href="#threadtop" alt="<{$smarty.const._MD_NEWBB_TOP}>" title="<{$smarty.const._MD_NEWBB_TOP}>"><{$p_up}> <{$smarty.const._MD_NEWBB_TOP}></a>&nbsp;&nbsp;<{$previous}>&nbsp;<a
                 href="viewtopic.php?viewmode=flat&amp;order=<{$order_current}>&amp;topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;move=prev"><{$smarty.const._MD_NEWBB_PREVTOPIC}></a>&nbsp;&nbsp;<{$next}>&nbsp;<a
                 href="viewtopic.php?viewmode=flat&amp;order=<{$order_current}>&amp;topic_id=<{$topic_id}>&amp;forum=<{$forum_id}>&amp;move=next"><{$smarty.const._MD_NEWBB_NEXTTOPIC}></a>
     </div>

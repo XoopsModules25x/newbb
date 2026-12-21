@@ -64,6 +64,8 @@ echo "Moderation filters passed.\n";
 class SearchFixture
 {
     public static array $ids = [];
+    public static array $forums = [3, 4];
+    public static array $view = [3, 4];
 
     public static function getInstance(): self
     {
@@ -77,7 +79,13 @@ class SearchFixture
 
     public function getIdsByValues(int $forum): array
     {
-        return [3, 4];
+        return self::$forums;
+    }
+
+    public function getIdsByPermission(string $permission): array
+    {
+        checkResult('view', $permission, 'Search must check view rights');
+        return self::$view;
     }
 
     public function getAll(): array
@@ -121,6 +129,23 @@ checkResult([2], SearchFixture::$ids, 'One author');
 newbb_search([], 'AND', 10, 0, [7, 9]);
 checkResult([1, 3], SearchFixture::$ids, 'Multiple authors');
 echo "Keyword and author searches passed.\n";
+
+SearchFixture::$view = [4, 5];
+newbb_search(['beta'], 'AND', 10, 0, 0);
+checkResult([2], SearchFixture::$ids, 'Only forums with both access and view');
+SearchFixture::$view = [];
+SearchFixture::$ids = [];
+checkResult([], newbb_search(['beta'], 'AND', 10, 0, 0), 'Access without view');
+checkResult([], SearchFixture::$ids, 'Access without view must skip post selection');
+echo "Access and view filters passed.\n";
+
+SearchFixture::$view = [3, 4];
+SearchFixture::$forums = [];
+foreach (['guest' => null, 'member' => (object) ['uid' => 7]] as $role => $xoopsUser) {
+    SearchFixture::$ids = [];
+    checkResult([], newbb_search(['beta'], 'AND', 10, 0, 0), "$role without forums");
+    checkResult([], SearchFixture::$ids, "$role post selection without forums");
+}
 
 // These entry points build their criteria inline before rendering the whole page.
 $search = file_get_contents(dirname(__DIR__) . '/search.php');

@@ -33,7 +33,7 @@ if ('clear' === $op) {
     if ('POST' === $_SERVER['REQUEST_METHOD'] && Request::getInt('ok', 0, 'POST') === 1) {
         $module = $helper->getModule();
         $mid = (int) $module->getVar('mid');
-        if (!TestdataButtons::isAuthorizedRequest() || !$GLOBALS['xoopsUser']->isAdmin($mid)) {
+        if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !TestdataButtons::isAuthorizedRequest() || !$GLOBALS['xoopsUser']->isAdmin($mid)) {
             redirect_header($helper->url('admin/index.php'), 3, _NOPERM);
             return;
         }

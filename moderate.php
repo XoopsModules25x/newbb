@@ -11,6 +11,7 @@
 
 use Xmf\IPAddress;
 use Xmf\Request;
+use XoopsModules\Newbb\Utility;
 use XoopsModules\Newbb\{
     Helper,
     ForumHandler,
@@ -28,8 +29,14 @@ global $xoTheme, $xoopsTpl;
 $GLOBALS['xoopsOption']['template_main'] = 'newbb_moderate.tpl';
 require_once XOOPS_ROOT_PATH . '/header.php';
 
-$forum_userid = Request::getInt('uid', 0);
-$forum_id     = Request::getInt('forum', 0);
+$submitted = Request::hasVar('submit', 'POST');
+$deleting = Request::hasVar('del', 'POST');
+if ($submitted || $deleting) {
+    Utility::requireFormToken();
+}
+$source = $submitted || $deleting ? 'POST' : 'GET';
+$forum_userid = Request::getInt('uid', 0, $source);
+$forum_id     = Request::getInt('forum', 0, $source);
 $isAdmin      = newbbIsAdmin($forum_id);
 if (!$isAdmin) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
@@ -38,7 +45,7 @@ $is_administrator = $GLOBALS['xoopsUserIsAdmin'];
 ///** @var Newbb\ModerateHandler $moderateHandler */
 //$moderateHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Moderate');
 
-if (Request::hasVar('submit', 'POST') && Request::getInt('expire', 0, 'POST')) {
+if ($submitted && Request::getInt('expire', 0, 'POST')) {
     $ipWithMask = '';
     if (0 == $forum_userid) {
         $ipWithMask = Request::getString('ip', null, 'POST');
@@ -68,9 +75,9 @@ if (Request::hasVar('submit', 'POST') && Request::getInt('expire', 0, 'POST')) {
     $res = $moderateHandler->insert($moderateObject);
 
     redirect_header("moderate.php?forum={$forum_id}", 2, _MD_NEWBB_DBUPDATED);
-} elseif (Request::hasVar('del')) {
-    $moderateObject = $moderateHandler->get(Request::getInt('del', 0, 'GET'));
-    if ($is_administrator || $moderateObject->getVar('forum_id') == $forum_id) {
+} elseif ($deleting) {
+    $moderateObject = $moderateHandler->get(Request::getInt('del', 0, 'POST'));
+    if ($moderateObject && ($is_administrator || $moderateObject->getVar('forum_id') == $forum_id)) {
         $moderateHandler->delete($moderateObject, true);
         redirect_header("moderate.php?forum={$forum_id}", 2, _MD_NEWBB_DBUPDATED);
     }
@@ -164,8 +171,13 @@ if (!empty($moderate_count)) {
         $row['expire']  = formatTimestamp($moderateObjects[$id]->getVar('mod_end'));
         $row['forum']   = ($moderateObjects[$id]->getVar('forum_id') ? $forum_list[$moderateObjects[$id]->getVar('forum_id')]['forum_name'] : _ALL);
         $row['desc']    = ($moderateObjects[$id]->getVar('mod_desc') ?: _NONE);
-        $row['options'] = (($is_administrator
-                            || $moderateObjects[$id]->getVar('forum_id') == $forum_id) ? '<a href="moderate.php?forum=' . $forum_id . '&amp;del=' . $moderateObjects[$id]->getVar('mod_id') . '">' . _DELETE . '</a>' : '');
+        $row['options'] = '';
+        if ($is_administrator || $moderateObjects[$id]->getVar('forum_id') == $forum_id) {
+            $row['options'] = '<form method="post" action="moderate.php">'
+                . $GLOBALS['xoopsSecurity']->getTokenHTML()
+                . '<input type="hidden" name="forum" value="' . $forum_id . '">'
+                . '<button type="submit" name="del" value="' . (int) $moderateObjects[$id]->getVar('mod_id') . '">' . _DELETE . '</button></form>';
+        }
         $columnRows[]   = $row;
     }
     $xoopsTpl->assign('columnRows', $columnRows);

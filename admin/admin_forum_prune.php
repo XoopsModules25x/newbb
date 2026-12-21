@@ -45,7 +45,7 @@ $adminObject->displayNavigation(basename(__FILE__));
 echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
 
 if (Request::hasVar('submit', 'POST')) {
-    if (!$GLOBALS['xoopsSecurity']->check()) {
+    if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
         redirect_header('admin_forum_prune.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
     }
     $post_list       = null;

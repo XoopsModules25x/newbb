@@ -70,7 +70,21 @@ class BlockActionsHandler
     public function handleActions(BlockData $blockData)
     {
         $moduleDirNameUpper = \mb_strtoupper(Helper::getInstance()->getDirname());
-        $bid = Request::getInt('bid', 0);
+        $write = \in_array($blockData->op, ['edit_ok', 'clone_ok'], true)
+            || ($blockData->op === 'delete' && $blockData->ok === 1);
+        if ($write) {
+            \XoopsModules\Newbb\Utility::requireFormToken();
+        }
+        // orderBlock consumes its own token.
+        if ($blockData->op === 'order' && ('POST' !== Request::getMethod() || Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '')) {
+            \redirect_header('blocksadmin.php', 3, \_NOPERM);
+            return;
+        }
+        $bid = Request::getInt('bid', 0, $write ? 'POST' : 'GET');
+        if ($write && $bid < 1) {
+            \redirect_header('blocksadmin.php', 3, \_NOPERM);
+            return;
+        }
 
         switch ($blockData->op) {
             case 'order':

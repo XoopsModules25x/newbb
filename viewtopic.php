@@ -18,6 +18,7 @@
 use Xmf\Request;
 use XoopsModules\Newbb\{
     Helper,
+    Utility,
     UserHandler,
     KarmaHandler,
     OnlineHandler,
@@ -617,7 +618,7 @@ if (isset($pollObject)) {
 $xoopsTpl->assign('p_up', newbbDisplayImage('up', _MD_NEWBB_TOP));
 $xoopsTpl->assign('rating_enable', $GLOBALS['xoopsModuleConfig']['rating_enabled']);
 $xoopsTpl->assign('groupbar_enable', $GLOBALS['xoopsModuleConfig']['groupbar_enabled']);
-$xoopsTpl->assign('anonymous_prefix', $GLOBALS['xoopsModuleConfig']['anonymous_prefix']);
+$xoopsTpl->assign('anonymous_prefix', Utility::guestPrefix());
 // irmtfan add alt for prev next and down icons.
 $xoopsTpl->assign('previous', newbbDisplayImage('previous', _MD_NEWBB_PREVTOPIC));
 $xoopsTpl->assign('next', newbbDisplayImage('next', _MD_NEWBB_NEXTTOPIC));

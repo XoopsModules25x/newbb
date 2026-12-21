@@ -96,7 +96,7 @@
             <{else}>
         <td colspan="3" class="even">
             <{/if}>
-            <div class="comText" dir="auto"><{$topic_post.post_text|regex_replace:'~<blockquote(?=[\s>])(?!(?:[^>"\x27]|"[^"]*"|\x27[^\x27]*\x27)*\sdir[\s=/>])~i':'$0 dir="auto"'}></div>
+            <div class="comText" dir="auto"><{$topic_post.post_text}></div>
             <{if $topic_post.post_attachment}>
                 <div class="comText"><{$topic_post.post_attachment}></div>
             <{/if}>

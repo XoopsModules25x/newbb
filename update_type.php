@@ -8,6 +8,10 @@
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
+
+use Xmf\Request;
+use XoopsModules\Newbb\Utility;
+
 require_once __DIR__ . '/header.php';
 
 if (!is_object($GLOBALS['xoopsUser']) || !$GLOBALS['xoopsUser']->isAdmin()) {
@@ -21,6 +25,14 @@ if ($xoopsModule->getVar('version') >= 401) {
 if (empty($GLOBALS['xoopsModuleConfig']['subject_prefix'])) {
     exit('No need for update');
 }
+
+if (!Request::hasVar('convert', 'POST')) {
+    require_once XOOPS_ROOT_PATH . '/header.php';
+    xoops_confirm(['convert' => 1], 'update_type.php', _MD_NEWBB_TYPE . ' - ' . _EDIT);
+    require_once XOOPS_ROOT_PATH . '/footer.php';
+    return;
+}
+Utility::requireFormToken();
 
 $GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_tmp'));
 $GLOBALS['xoopsDB']->exec('DROP TABLE ' . $GLOBALS['xoopsDB']->prefix('newbb_type_forum_tmp'));

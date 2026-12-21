@@ -10,6 +10,7 @@
  */
 
 use Xmf\Request;
+use XoopsModules\Newbb\Utility;
 use XoopsModules\Newbb\{
     OnlineHandler,
     Post,
@@ -24,6 +25,9 @@ use XoopsModules\Newbb\{
 require_once __DIR__ . '/header.php';
 
 $ok = Request::getInt('ok', 0, 'POST');
+if ($ok) {
+    Utility::requireFormToken();
+}
 
 foreach (['forum', 'topic_id', 'post_id', 'order', 'pid', 'act'] as $getint) {
     ${$getint} = Request::getInt($getint, 0, 'POST');

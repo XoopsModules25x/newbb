@@ -99,8 +99,6 @@ require_once $xoops->path('class/pagenav.php');
 require_once dirname(__DIR__) . '/include/functions.forum.php';
 require_once dirname(__DIR__) . '/include/functions.render.php';
 
-Utility::cleanCache();
-
 xoops_cp_header();
 
 /** @var \XoopsModule|null $xoopsModule */
@@ -109,7 +107,7 @@ $xoopsModule = $GLOBALS['xoopsModule'] ?? null;
 $xoopsDB = $GLOBALS['xoopsDB'] ?? null;
 
 $op       = Request::getCmd('op', Request::getCmd('op', '', 'POST'), 'GET');
-$forum_id = Request::getInt('forum', Request::getInt('forum', 0, 'POST'), 'GET');
+$forum_id = Request::getInt('forum', 0, Request::getMethod() === 'POST' ? 'POST' : 'GET');
 if ($xoopsModule instanceof \XoopsModule) {
     $dirname = safeStr($xoopsModule->getVar('dirname', 'n'));
 } else {
@@ -119,6 +117,8 @@ if ($xoopsModule instanceof \XoopsModule) {
 switch ($op) {
     case 'moveforum':
         if (Request::getInt('dest_forum', 0, 'POST')) {
+            Utility::requireFormToken();
+            Utility::cleanCache();
             $dest = Request::getInt('dest_forum', 0, 'POST');
             if ($dest > 0) {
                 $pid = $dest;
@@ -159,6 +159,7 @@ switch ($op) {
 
             echo "<table width='100%' border='0' cellspacing='1' class='outer'><tr><td class='odd'>";
             echo '<form action="admin_forum_manager.php" method="post" name="forummove" id="forummove">';
+            echo $GLOBALS['xoopsSecurity']->getTokenHTML();
             echo '<input type="hidden" name="op" value="moveforum">';
             echo '<input type="hidden" name="forum" value="' . safeInt($forum_id) . '">';
             echo '<table border="0" cellpadding="1" cellspacing="0" align="center" valign="top" width="95%"><tr>';
@@ -173,6 +174,8 @@ switch ($op) {
 
     case 'mergeforum':
         if (Request::getString('dest_forum', '', 'POST')) {
+            Utility::requireFormToken();
+            Utility::cleanCache();
             $dest_forum = Request::getInt('dest_forum', 0, 'POST');
             /** @var \XoopsModules\Newbb\Forum|null $forum_dest */
             $forum_dest = $forumHandler->get($dest_forum);
@@ -223,6 +226,7 @@ switch ($op) {
 
             echo "<table width='100%' border='0' cellspacing='1' class='outer'><tr><td class='odd'>";
             echo '<form action="' . safeStr(xoops_getenv('SCRIPT_NAME')) . '" method="post" name="forummove" id="forummove">';
+            echo $GLOBALS['xoopsSecurity']->getTokenHTML();
             echo '<input type="hidden" name="op" value="mergeforum">';
             echo '<input type="hidden" name="forum" value="' . safeInt($forum_id) . '">';
             echo '<table border="0" cellpadding="1" cellspacing="0" align="center" valign="top" width="95%"><tr>';
@@ -237,6 +241,8 @@ switch ($op) {
         break;
 
     case 'save':
+        Utility::requireFormToken();
+        Utility::cleanCache();
         /** @var \XoopsModules\Newbb\Forum|null $forumObject */
         $forumObject = $forum_id ? $forumHandler->get($forum_id) : $forumHandler->create();
         if (!$forumObject instanceof \XoopsModules\Newbb\Forum) {
@@ -316,6 +322,8 @@ switch ($op) {
             break;
         }
         /** @var \XoopsModules\Newbb\Forum|null $forumObject */
+        Utility::requireFormToken();
+        Utility::cleanCache();
         $forumObject = $forumHandler->get(Request::getInt('forum', 0, 'POST'));
         if ($forumObject instanceof \XoopsModules\Newbb\Forum) {
             $forumHandler->delete($forumObject);

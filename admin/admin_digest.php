@@ -34,6 +34,7 @@ $start = Request::getInt('start', 0, 'GET');
 xoops_cp_header();
 switch ($op) {
     case 'delete':
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $digest_ids = Request::getArray('digest_id', [], 'POST');
         //        $digestHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Digest');
         foreach ($digest_ids as $did => $value) {
@@ -46,6 +47,7 @@ switch ($op) {
         xoops_confirm(['op' => 'digestconfirmed'], 'admin_digest.php', _AM_NEWBB_DIGEST_CONFIRM);
         break;
     case 'digestconfirmed':
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $message = '';
         if ('POST' === Request::getMethod()) {
             //            $digestHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Digest');
@@ -75,6 +77,7 @@ switch ($op) {
         echo '<li>' . _AM_NEWBB_DIGEST_HELP_4 . '</li></ul>';
         echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo '<form action="' . xoops_getenv('SCRIPT_NAME') . '" method="post">';
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
         echo "<tr align='center'>";
         echo "<th class='bg3' width='2%'>" . _DELETE . '</th>';

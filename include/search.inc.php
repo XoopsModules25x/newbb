@@ -60,18 +60,17 @@ function newbb_search(
     }
 
     $forumHandler = Helper::getInstance()->getHandler('Forum');
-    $validForums  = $forumHandler->getIdsByValues($forums); // can we use view permission? $forumHandler->getIdsByValues($forums, "view")
+    $validForums = array_intersect($forumHandler->getIdsByValues($forums), $forumHandler->getIdsByPermission('view'));
+    if (!$validForums) {
+        return [];
+    }
 
     $criteriaPost = new \CriteriaCompo();
     $criteriaPost->add(new \Criteria('p.approved', 1)); // only active posts
 
-    $forum_list = []; // get forum lists just for forum names
-    if (count($validForums) > 0) {
-        $criteriaPermissions = new \CriteriaCompo();
-        $validForums = array_map('intval', $validForums);
-        $criteriaPermissions->add(new \Criteria('p.forum_id', $validForums, 'IN'));
-        $forum_list = $forumHandler->getAll(new \Criteria('forum_id', $validForums, 'IN'), ['forum_name'], false);
-    }
+    $validForums = array_map('intval', $validForums);
+    $criteriaPost->add(new \Criteria('p.forum_id', $validForums, 'IN'));
+    $forum_list = $forumHandler->getAll(new \Criteria('forum_id', $validForums, 'IN'), ['forum_name'], false);
 
     if (is_numeric($userid) && 0 !== $userid) {
         $criteriaUser = new \CriteriaCompo();
@@ -106,9 +105,6 @@ function newbb_search(
     }
     $criteria = new \CriteriaCompo();
     $criteria->add($criteriaPost);
-    if (null !== $criteriaPermissions) {
-        $criteria->add($criteriaPermissions);
-    }
     if (isset($criteriaUser)) {
         $criteria->add($criteriaUser);
     }

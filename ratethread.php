@@ -35,21 +35,25 @@ require_once __DIR__ . '/header.php';
 $ratinguser   = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
 $anonwaitdays = 1;
 $ip           = IPAddress::fromRequest()->asReadable();
-foreach (['topic_id', 'rate', 'forum'] as $var) {
-    //    ${$var} = isset($_POST[$var]) ? (int)($_POST[$var]) : (isset($_GET[$var])?(int)($_GET[$var]):0);
-    ${$var} = Request::getInt($var, Request::getInt($var, 0, 'POST'), 'GET');
+$submitted = Request::getMethod() === 'POST';
+if ($submitted) {
+    Utility::requireFormToken();
 }
-
-///** @var Newbb\TopicHandler $topicHandler */
-//$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
-$topicObject = $topicHandler->get($topic_id);
+$source = $submitted ? 'POST' : 'GET';
+$topic_id = Request::getInt('topic_id', 0, $source);
+$rate = Request::getInt('rate', 0, $source);
+$topicObject = $topic_id > 0 ? $topicHandler->get($topic_id) : null;
+if (!$topicObject) {
+    redirect_header('index.php', 2, _MD_NEWBB_ERRORTOPIC);
+}
+$forum = (int) $topicObject->getVar('forum_id');
 if (!$topicHandler->getPermission($topicObject->getVar('forum_id'), $topicObject->getVar('topic_status'), 'post')
     && !$topicHandler->getPermission($topicObject->getVar('forum_id'), $topicObject->getVar('topic_status'), 'reply')) {
     // irmtfan - issue with javascript:history.go(-1)
     redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, _NOPERM);
 }
 
-if (empty($rate)) {
+if ($rate < 1 || $rate > 5) {
     redirect_header('viewtopic.php?topic_id=' . $topic_id . '&amp;forum=' . $forum, 4, _MD_NEWBB_NOVOTERATE);
 }
 ///** @var Newbb\RateHandler $rateHandler */
@@ -78,6 +82,13 @@ if (0 !== $ratinguser) {
         redirect_header('viewtopic.php?topic_id=' . $topic_id . '&amp;forum=' . $forum, 4, _MD_NEWBB_VOTEONCE);
     }
 }
+if (!$submitted) {
+    require_once XOOPS_ROOT_PATH . '/header.php';
+    $label = _MD_NEWBB_RATE . ' - ' . constant('_MD_NEWBB_RATE' . $rate);
+    xoops_confirm(['topic_id' => $topic_id, 'rate' => $rate], 'ratethread.php', $label);
+    require_once XOOPS_ROOT_PATH . '/footer.php';
+    return;
+}
 $rateObject = $rateHandler->create();
 $rateObject->setVar('rating', $rate * 2);
 $rateObject->setVar('topic_id', $topic_id);
@@ -85,20 +96,9 @@ $rateObject->setVar('ratinguser', $ratinguser);
 $rateObject->setVar('ratinghostname', $ip);
 $rateObject->setVar('ratingtimestamp', time());
 
-$ratingid = $rateHandler->insert($rateObject);
-
-$query       = 'SELECT rating FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_votedata') . ' WHERE topic_id = ' . $topic_id . ' ';
-$voteresult = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
-$votesDB     = (($GLOBALS['xoopsDB']->isResultSet($voteresult) && ($voteresult instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->getRowsNum($voteresult) : 0);
-$totalrating = 0;
-while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($voteresult) && ($voteresult instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($voteresult) : false)) && ([$rating] = $_xfRow)) {
-    $totalrating += $rating;
+if (!$rateHandler->insert($rateObject) || !$rateHandler->updateRating($topic_id)) {
+    redirect_header('viewtopic.php?topic_id=' . $topic_id, 2, _MD_NEWBB_ERROR_BACK);
 }
-$finalrating = $totalrating / $votesDB;
-$finalrating = number_format((float)$finalrating, 4);
-//$sql         = sprintf('UPDATE "%s" SET rating = "%u", votes = "%u" WHERE topic_id = "%u"', $GLOBALS['xoopsDB']->prefix('newbb_topics'), $finalrating, $votesDB, $topic_id);
-$sql = sprintf('UPDATE %s SET rating = %u, votes = %u WHERE topic_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_topics'), $finalrating, $votesDB, $topic_id);
-$GLOBALS['xoopsDB']->exec($sql);
 
 $ratemessage = _MD_NEWBB_VOTEAPPRE . '<br>' . sprintf(_MD_NEWBB_THANKYOU, $GLOBALS['xoopsConfig']['sitename']);
 redirect_header('viewtopic.php?topic_id=' . $topic_id . '&amp;forum=' . $forum, 2, $ratemessage);

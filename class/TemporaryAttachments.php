@@ -100,7 +100,7 @@ final class TemporaryAttachments
      */
     public static function isSafeName(string $name): bool
     {
-        return 1 === \preg_match('/^[A-Za-z0-9_-][A-Za-z0-9._-]*$/', $name)
+        return 1 === \preg_match('/^[A-Za-z0-9_-][A-Za-z0-9._-]*\z/', $name)
                && !\str_contains($name, '..')
                && \basename($name) === $name;
     }

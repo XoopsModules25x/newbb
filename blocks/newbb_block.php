@@ -17,6 +17,7 @@
  */
 
 use XoopsModules\Newbb\{
+    Utility,
     Helper,
     TypeHandler
 };
@@ -508,7 +509,7 @@ function b_newbb_post_show($options)
             if (!empty($options[5])) {
                 $post_text = xoops_substr(strip_tags((string) $post_text), 0, $options[5]);
             }
-            $topic['post_text'] = $post_text;
+            $topic['post_text'] = Utility::quoteDirection((string) $post_text);
         }
         // START irmtfan remove hardcoded html in URLs
         //$seo_url       = XOOPS_URL . '/' . SEO_MODULE_NAME . '/viewtopic.php?post_id=' . $topic['post_id'];

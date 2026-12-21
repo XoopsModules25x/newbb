@@ -61,9 +61,11 @@ function newbb_tag_block_top_show(array $options)
  */
 function newbb_tag_block_top_edit($options): ?string
 {
-    if (!@require $GLOBALS['xoops']->path('modules/tag/blocks/block.php')) {
+    $tagBlock = $GLOBALS['xoops']->path('modules/tag/blocks/block.php');
+    if (!is_readable($tagBlock)) {
         return null;
     }
+    require_once $tagBlock;
     $form = tag_block_top_edit($options);
 
     return $form;

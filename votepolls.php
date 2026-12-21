@@ -46,7 +46,7 @@ if ([] === $optionIds) {
     // irmtfan - add error message - simple url
     redirect_header(XOOPS_URL . "/modules/newbb/viewtopic.php?topic_id={$topic_id}", 1, _MD_NEWBB_POLL_NOOPTION);
 }
-if (!$GLOBALS['xoopsSecurity']->check()) {
+if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
     redirect_header(XOOPS_URL . "/modules/newbb/viewtopic.php?topic_id={$topic_id}", 2, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
 }
 // the poll must be the one attached to this topic

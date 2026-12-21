@@ -38,6 +38,7 @@ if (!defined('NEWBB_FUNCTIONS_TOPIC')) {
         if (empty($prefixName)) {
             return $topicTitle;
         }
+        $prefixColor = \XoopsModules\Newbb\Utility::topicColor($prefixColor);
         $topicPrefix = $prefixColor ? '<em style="font-style: normal; color: ' . $prefixColor . ';">[' . $prefixName . ']</em> ' : '[' . $prefixName . '] ';
 
         return $topicPrefix . $topicTitle;

@@ -43,7 +43,7 @@ $xoopsSecurity = new \XoopsSecurity();
 $blocksadmin = new Blocksadmin($xoopsDB, $helper, $xoopsModule, $xoopsSecurity);
 
 // Call the handleActions method
-$op = Request::getCmd('op', 'list');
+$op = Request::getCmd('op', Request::getCmd('op', 'list', 'GET'), 'POST');
 
 // Instantiate the BlockActionsHandler
 $blockActionsHandler = new BlockActionsHandler($blocksadmin);
@@ -52,9 +52,5 @@ $blockActionsHandler = new BlockActionsHandler($blocksadmin);
 $blockData = $blockActionsHandler->processPostData();
 $blockData->op = $op;
 $blockActionsHandler->handleActions($blockData);
-
-    if ('order' === $op) {
-    $blockActionsHandler->processOrderBlockAction($blockData);
-}
 
 require __DIR__ . '/admin_footer.php';

@@ -81,7 +81,7 @@ if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
 $error_message = [];
 
 if (Request::getString('contents_submit', '', 'POST')) {
-    $token_valid = $GLOBALS['xoopsSecurity']->check();
+    $token_valid = Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') !== '' && $GLOBALS['xoopsSecurity']->check();
 
     $captcha_invalid = false;
     if (!is_object($GLOBALS['xoopsUser']) && Request::hasVar('uname', 'POST') && Request::hasVar('pass', 'POST')) {
@@ -504,7 +504,7 @@ if (Request::getString('contents_preview', Request::getString('contents_preview'
     $post_preview = [
         'subject' => $p_subject,
         'meta'    => _MD_NEWBB_BY . ' ' . $p_name . ' ' . _MD_NEWBB_ON . ' ' . $p_date,
-        'content' => $p_message,
+        'content' => Utility::quoteDirection((string) $p_message),
     ];
     $xoopsTpl->assignByRef('post_preview', $post_preview);
 }

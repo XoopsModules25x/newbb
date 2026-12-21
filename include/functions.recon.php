@@ -19,7 +19,7 @@ if (!defined('NEWBB_FUNCTIONS_RECON')) {
     define('NEWBB_FUNCTIONS_RECON', 1);
 
     /**
-     * @param null $type
+     * @param string|string[]|null $type
      * @return bool
      */
     function newbbSynchronization($type = null)
@@ -36,7 +36,6 @@ if (!defined('NEWBB_FUNCTIONS_RECON')) {
             'readforum',
             'stats',
         ];
-        $type     = [];
         $type     = empty($type) ? $allTypes : (is_array($type) ? $type : [$type]);
         foreach ($type as $item) {
             /** @var \XoopsPersistableObjectHandler $handler */

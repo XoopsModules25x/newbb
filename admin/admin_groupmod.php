@@ -30,7 +30,7 @@ $memberHandler = xoops_getHandler('member');
 ///** @var Newbb\ForumHandler $forumHandler */
 //$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
 if (Request::getString('submit', '', 'POST')) {
-    if (!$GLOBALS['xoopsSecurity']->check()) {
+    if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
         redirect_header('admin_groupmod.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
     }
     $fgroups = array_map('intval', Request::getArray('group', [], 'POST'));

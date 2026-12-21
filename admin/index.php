@@ -20,6 +20,7 @@ use Xmf\Request;
 use Xoops\ModuleTools\Common\TestdataButtons;
 use Xmf\Module\Admin;
 use XoopsModules\Newbb\{
+    Common\TestdataButtons as LocalTestdataButtons,
     Helper,
     Utility
 };
@@ -111,11 +112,22 @@ function newbb_getImageLibs()
 }
 
 
-$op = Request::getString('op', '', 'GET');
-if ($op === 'hide_buttons') {
-    TestdataButtons::hideButtons($helper);
-} elseif ($op === 'show_buttons') {
-    TestdataButtons::showButtons($helper);
+$op = Request::getCmd('op', Request::getCmd('op', '', 'GET'), 'POST');
+if (in_array($op, ['hide_buttons', 'show_buttons'], true)) {
+    if ('POST' !== Request::getMethod()) {
+        xoops_cp_header();
+        $label = $op === 'hide_buttons' ? _CO_NEWBB_HIDE_SAMPLEDATA_BUTTONS : _CO_NEWBB_SHOW_SAMPLEDATA_BUTTONS;
+        xoops_confirm(['op' => $op], 'index.php', $label);
+        require __DIR__ . '/admin_footer.php';
+        return;
+    }
+    Utility::requireFormToken();
+    if ('hide_buttons' === $op) {
+        LocalTestdataButtons::hideButtons();
+    } else {
+        LocalTestdataButtons::showButtons();
+    }
+    return;
 }
 xoops_cp_header();
 

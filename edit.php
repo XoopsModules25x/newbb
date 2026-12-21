@@ -11,6 +11,7 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
+    Utility,
     Category,
     CategoryHandler,
     Forum,
@@ -163,7 +164,7 @@ foreach ($posts_contextObject as $post_contextObject) {
     $posts_context[] = [
         'subject' => $p_subject,
         'meta'    => _MD_NEWBB_BY . ' ' . $p_name . ' ' . _MD_NEWBB_ON . ' ' . $p_date,
-        'content' => $p_message,
+        'content' => Utility::quoteDirection((string) $p_message),
     ];
 }
 $xoopsTpl->assignByRef('posts_context', $posts_context);
