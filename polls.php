@@ -133,7 +133,7 @@ switch ($op) {
     case 'save':
     case 'update':
         // check security token
-        if (!$GLOBALS['xoopsSecurity']->check()) {
+        if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
             redirect_header(Request::getString('SCRIPT_NAME', '', 'SERVER'), 2, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
         }
         /* make sure there's at least one option */
@@ -269,7 +269,7 @@ switch ($op) {
         break;
     case 'savemore':
         // check security token
-        if (!$GLOBALS['xoopsSecurity']->check()) {
+        if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
             redirect_header(Request::getString('SCRIPT_NAME', '', 'SERVER'), 2, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
         }
 
@@ -306,7 +306,7 @@ switch ($op) {
         break;
     case 'delete_ok':
         // check security token
-        if (!$GLOBALS['xoopsSecurity']->check()) {
+        if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
             redirect_header(Request::getString('SCRIPT_NAME', '', 'SERVER'), 2, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
         }
         //try and delete the poll
@@ -368,7 +368,7 @@ switch ($op) {
         break;
     case 'restart_ok':
         // check security token
-        if (!$GLOBALS['xoopsSecurity']->check()) {
+        if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
             redirect_header(Request::getString('SCRIPT_NAME', '', 'SERVER'), 2, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
         }
 

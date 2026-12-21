@@ -81,7 +81,7 @@ if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
 $error_message = [];
 
 if (Request::getString('contents_submit', '', 'POST')) {
-    $token_valid = $GLOBALS['xoopsSecurity']->check();
+    $token_valid = Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') !== '' && $GLOBALS['xoopsSecurity']->check();
 
     $captcha_invalid = false;
     if (!is_object($GLOBALS['xoopsUser']) && Request::hasVar('uname', 'POST') && Request::hasVar('pass', 'POST')) {

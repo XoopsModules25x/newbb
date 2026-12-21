@@ -36,7 +36,7 @@ $cat        = array_map('intval', Request::getArray('cat', [], 'POST'));
 $forum      = array_map('intval', Request::getArray('forum', [], 'POST'));
 
 if (Request::getString('submit', '', 'POST')) {
-    if (!$GLOBALS['xoopsSecurity']->check()) {
+    if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
         redirect_header('admin_forum_reorder.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
     }
     $catOrdersCount = count($cat_orders);
