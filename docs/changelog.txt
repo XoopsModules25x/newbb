@@ -1,6 +1,6 @@
 <h1>NewBB changelog</h1>
 
-<h2>5.1.0 Final [2026-12-23]</h2>
+<h2>5.1.0 Final [2026-12-21]</h2>
 
 - Display guest names without the default anonymous prefix and keep the site label for unnamed guests.
 - Apply quote direction to rendered posts while preserving existing markup.
