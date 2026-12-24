@@ -11,7 +11,6 @@ require_once __DIR__ . '/header.php';
  */
 $seoOp    = Request::getString('seoOp', '', 'GET');
 $seoArg   = Request::getInt('seoArg', 0, 'GET');
-$seoOther = Request::getString('seoOther', '', 'GET');
 
 $seos = ['c', 'f', 't', 'p', 'rc', 'rf', 'v', 'pr', 'pdf'];
 
@@ -65,11 +64,8 @@ if (!empty($seoOp) && !empty($seoMap[$seoOp]) && in_array($seoOp, $seos, true)) 
     }
     require_once $seoMap[$seoOp];
 } else {
-    $last = $seoOp . '/' . $seoArg;
-    if ('' !== $seoOther) {
-        $last .= '/' . $seoOther;
-    }
-    require_once $last;
+    // Never build a file name from the address. Unknown short addresses open the forum index.
+    header('Location: ' . XOOPS_URL . '/modules/' . basename(__DIR__) . '/index.php', true, 302);
 }
 exit();
 
