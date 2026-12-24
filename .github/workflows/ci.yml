@@ -40,10 +40,16 @@ jobs:
       - name: Check installable archive
         run: |
           cmp CHANGELOG.md docs/changelog.txt
+          version=$(sed -n "s/^ *'version' *=> *'\([0-9.]*\)'.*/\1/p" xoops_version.php)
+          test -n "$version"
+          test -s "sql/newbb_${version//./_}_migrate.yml"
           mkdir "$RUNNER_TEMP/module"
           git archive HEAD | tar -x -C "$RUNNER_TEMP/module"
           cd "$RUNNER_TEMP/module"
           cmp CHANGELOG.md docs/changelog.txt
+          version=$(sed -n "s/^ *'version' *=> *'\([0-9.]*\)'.*/\1/p" xoops_version.php)
+          test -n "$version"
+          test -s "sql/newbb_${version//./_}_migrate.yml"
           for file in xoops_version.php sql/mysql.sql docs/changelog.txt docs/readme.txt testdata/index.php LICENSE; do
             test -s "$file"
           done
