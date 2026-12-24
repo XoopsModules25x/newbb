@@ -1,15 +1,16 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
 
 use Xmf\Request;
+use XoopsModules\Newbb\Utility;
 use XoopsModules\Newbb\{
     OnlineHandler,
     Post,
@@ -24,6 +25,9 @@ use XoopsModules\Newbb\{
 require_once __DIR__ . '/header.php';
 
 $ok = Request::getInt('ok', 0, 'POST');
+if ($ok) {
+    Utility::requireFormToken();
+}
 
 foreach (['forum', 'topic_id', 'post_id', 'order', 'pid', 'act'] as $getint) {
     ${$getint} = Request::getInt($getint, 0, 'POST');
@@ -132,7 +136,7 @@ if ($ok) {
         redirect_header(XOOPS_URL . "/modules/newbb/viewforum.php?forum=$forum", 2, _MD_NEWBB_POSTSDELETED);
     }
 } else {
-    require_once $GLOBALS['xoops']->path('header.php');
+    require_once XOOPS_ROOT_PATH . '/header.php';
     //xoops_confirm(array('post_id' => $post_id, 'viewmode' => $viewmode, 'order' => $order, 'forum' => $forum, 'topic_id' => $topic_id, 'ok' => 1), 'delete.php', _MD_NEWBB_DEL_ONE);
     echo '<div class="confirmMsg">' . _MD_NEWBB_DEL_ONE . '<br>
           <form method="post" action="' . XOOPS_URL . '/modules/newbb/delete.php">';
@@ -162,5 +166,5 @@ if ($ok) {
             _MD_NEWBB_DEL_RELATED
         );
     }
-    require_once $GLOBALS['xoops']->path('footer.php');
+    require_once XOOPS_ROOT_PATH . '/footer.php';
 }

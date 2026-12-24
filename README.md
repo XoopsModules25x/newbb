@@ -1,21 +1,46 @@
-![alt XOOPS CMS](https://xoops.org/images/logoXoopsPhp81.png)
-## NewBB 5.x module for [XOOPS CMS 2.5.11+](https://xoops.org)
-[![XOOPS CMS Module](https://img.shields.io/badge/XOOPS%20CMS-Module-blue.svg)](https://xoops.org)
-[![Software License](https://img.shields.io/badge/license-GPL-brightgreen.svg?style=flat)](https://www.gnu.org/licenses/gpl-2.0.html)
- 
-[![Scrutinizer Code Quality](https://img.shields.io/scrutinizer/g/mambax7/newbb.svg?style=flat)](https://scrutinizer-ci.com/g/mambax7/newbb5/?branch=master)
-[![Codacy Badge](https://api.codacy.com/project/badge/grade/2d27c0023ee54f0b9ba2b5d17a68b2a5)](https://www.codacy.com/app/mambax7/newbb5)
-[![Code Climate](https://img.shields.io/codeclimate/github/mambax7/newbb.svg?style=flat)](https://codeclimate.com/github/mambax7/newbb5)
-[![Latest Pre-Release](https://img.shields.io/github/tag/XoopsModules25x/newbb.svg?style=flat)](https://github.com/XoopsModules25x/newbb/tags/)
-[![Latest Version](https://img.shields.io/github/release/XoopsModules25x/newbb.svg?style=flat)](https://github.com/XoopsModules25x/newbb/releases/)
+# NewBB 5.1.1
 
-Forum module for [XOOPS CMS](https://xoops.org) for discussions
+Create discussion forums with group permissions, moderated topics, attachments and optional polls.
 
-[![Tutorial Available](https://xoops.org/images/tutorial-available-blue.svg)](https://xoops.gitbook.io/newbb-tutorial/) Tutorial: see [here](https://xoops.gitbook.io/newbb-tutorial/).
-To contribute to the Tutorial, [fork it on GitHub](https://github.com/XoopsDocs/newbb-tutorial)
+**Requires PHP 8.2 or later and XOOPS 2.7.5 or later.**
 
-[![Translations on Transifex](https://xoops.org/images/translations-transifex-blue.svg)](https://www.transifex.com/xoops) 
+## 5.1.1 Final
 
-Please visit us on  [https://xoops.org](https://xoops.org)
+This release closes a security hole. Please update every site with NewBB.
 
-Current and upcoming "next generation" versions of XOOPS CMS are crafted on GitHub at: https://github.com/XOOPS
+## 5.1.0 Final
+
+English and Arabic Harbor Photo Club samples are available on the administration dashboard. Named guests display their names and unnamed guests use the site label. Install the matching XOOPS 2.7.5 theme updates and refresh any custom NewBB moderation form overrides before using them.
+
+[Releases](https://github.com/mambax7/newbb/releases)
+
+## Installation
+
+Extract the source ZIP and rename the directory containing `xoops_version.php` to `newbb`. Place it in `htdocs/modules/` and install or update **NewBB** in System → Modules. Back up your database and uploads before updating. Import sample data only on a disposable site because it can replace existing data.
+
+[Installation and configuration](docs/readme.txt) · [Release history](CHANGELOG.md) · [License](LICENSE)
+
+## Changes in RC2
+
+- Require XOOPS 2.7.5 or later and stop installation on older versions before changing any tables.
+- Restore keyword and author searches, date and topic filters, and global and forum-specific moderation.
+- Include unread posts without a read marker and repair forums with missing or invalid parents.
+- Restore cascading cleanup when deleting forums, topics and posts.
+
+## Changes in RC1
+
+- Apply built-in forum permissions until an administrator saves a template. Registered users can post directly. Guests can read the starter forum only by default.
+- Show the effective defaults in administration and the installation log. Respect saved templates, including groups left out of the template.
+- Use the installed module ID for sample permissions. Keep temporary attachments available while a post is being written.
+- Support polls with XoopsPoll 2.0.1 or later and correct poll voting.
+- Restore PHP 8.2 compatibility and correct the Userlog integration signature.
+
+## Testing
+
+The PHP 8.2 unit suite on XOOPS 2.7.5 RC2 reproduced the RC1 results. Of 267 tests, 6 passed, 216 were incomplete, 44 had errors and 1 failed. The earlier live forum permission and attachment checks passed on RC1.
+
+[Report a security concern privately](https://github.com/mambax7/newbb/security/advisories/new). Keep sensitive details out of public issues.
+
+[Report a bug](https://github.com/mambax7/newbb/issues) with your module, XOOPS, PHP and database versions, the affected user group, and steps to reproduce it.
+
+[Module tutorial](https://xoops.gitbook.io/newbb-tutorial/) · [Translations](https://github.com/XoopsLanguages) · [XOOPS](https://xoops.org/)

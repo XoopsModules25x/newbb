@@ -15,7 +15,7 @@ declare(strict_types=1);
  * Migration for XOOPS modules
  *
  * @copyright      XOOPS Project  (https://xoops.org)
- * @license        GNU GPL 2 or later (https://www.gnu.org/licenses/gpl-2.0.html)
+ * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Richard Griffith <richard@geekwright.com>
  * @author         Michael Beck <mambax7@gmail.com>
  */
@@ -25,19 +25,34 @@ use Xmf\Request;
 use XoopsModules\Newbb\{
     Common\Configurator,
     Common\Migrate,
-    Helper
+    Helper,
+    Utility
 };
 
 /** @var Admin $adminObject */
 /** @var Helper $helper */
 /** @var Configurator $configurator */
 require_once __DIR__ . '/admin_header.php';
+
+$op = Request::getCmd('op', 'show', 'POST');
+foreach (['show', 'migrate', 'schema'] as $button) {
+    if (Request::hasVar($button, 'POST')) {
+        $op = $button;
+        break;
+    }
+}
+if (in_array($op, ['migrate', 'confirmwrite'], true)) {
+    Utility::requireFormToken();
+}
+
 xoops_cp_header();
 
 $adminObject->displayNavigation(basename(__FILE__));
 
+$token = $GLOBALS['xoopsSecurity']->getTokenHTML();
 echo <<<EOF
-    <form method="post" class="form-inline">
+    <form method="post" action="migrate.php" class="form-inline">
+    {$token}
     <div class="form-group">
     <input name="show" class="btn btn-default" type="submit" value="Show SQL">
     </div>
@@ -56,14 +71,6 @@ $configurator = new Configurator();
 
 $migrator = new Migrate($configurator);
 
-$op        = Request::getCmd('op', 'show');
-$opShow    = Request::getCmd('show', null, 'POST');
-$opMigrate = Request::getCmd('migrate', null, 'POST');
-$opSchema  = Request::getCmd('schema', null, 'POST');
-$op        = !empty($opShow) ? 'show' : $op;
-$op        = !empty($opMigrate) ? 'migrate' : $op;
-$op        = !empty($opSchema) ? 'schema' : $op;
-
 $message = '';
 
 switch ($op) {
@@ -80,17 +87,14 @@ switch ($op) {
         break;
     case 'migrate':
         $migrator->synchronizeSchema();
-        $message = constant('CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_OK');
+        $message = constant('_CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_OK');
         break;
     case 'schema':
-        xoops_confirm(['op' => 'confirmwrite'], 'migrate.php', constant('CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_WARNING'), constant('CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
+        xoops_confirm(['op' => 'confirmwrite'], 'migrate.php', constant('_CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_WARNING'), constant('_CO_' . $moduleDirNameUpper . '_' . 'CONFIRM'));
         break;
     case 'confirmwrite':
-        if ($GLOBALS['xoopsSecurity']->check()) {
-            $migrator->saveCurrentSchema();
-
-            $message = constant('CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_SCHEMA_OK');
-        }
+        $migrator->saveCurrentSchema();
+        $message = constant('_CO_' . $moduleDirNameUpper . '_' . 'MIGRATE_SCHEMA_OK');
         break;
 }
 

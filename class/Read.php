@@ -28,19 +28,11 @@ namespace XoopsModules\Newbb;
  */
 class Read extends \XoopsObject
 {
-    public $read_id;
-    public $uid;
-    public $read_item;
-    public $post_id;
-    public $read_time;
-
     /**
      * @internal param $type
      */
     public function __construct()
     {
-        // parent::__construct("newbb_reads_" . $type);
-        parent::__construct();
         $this->initVar('read_id', \XOBJ_DTYPE_INT);
         $this->initVar('uid', \XOBJ_DTYPE_INT);
         $this->initVar('read_item', \XOBJ_DTYPE_INT);

@@ -3,7 +3,7 @@
     <span class="delimiter">&raquo;</span>
     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php"><{$smarty.const._SR_SEARCH}></a>
 </div>
-<{if $search_info}>
+<{if isset($search_info)}>
     <{include file="db:newbb_searchresults.tpl" results=$results}>
 <{/if}>
 <form name="Search" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php" method="get">
@@ -44,7 +44,7 @@
     <div class="head search_col floatleft right"><strong><{$smarty.const._MD_NEWBB_SHOWSEARCH}></strong>&nbsp;</div>
     <div class="even _col_end"><{$show_search_radio}></div>
     <div class="clear"></div>
-    <{if $search_rule}>
+    <{if isset($search_rule)}>
         <div class="head search_col floatleft right"><strong><{$smarty.const._SR_SEARCHRULE}></strong>&nbsp;</div>
         <div class="even _col_end"><{$search_rule}></div>
         <div class="clear"></div>

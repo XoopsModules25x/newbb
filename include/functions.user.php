@@ -10,7 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
@@ -100,11 +100,10 @@ function newbbIsAdministrator($user = -1, $mid = 0)
 /**
  * Function to check if a user is a moderator of a forum
  *
- * @param mixed                        $forum
  * @param int|array |string|\XoopsUser $user
  * @return bool
  */
-function newbbIsModerator(&$forum, $user = -1)
+function newbbIsModerator(mixed &$forum, $user = -1)
 {
     if (!is_object($forum)) {
         $forum_id = (int)$forum;
@@ -181,7 +180,7 @@ function newbbIsModuleAdministrators(array $uid = [])
     $xoopsGroupPermHandler = xoops_getHandler('groupperm');
     $xoopsGroupPermTable   = $xoopsGroupPermHandler->table;
 
-    if (!(bool)$uid) {
+    if (!$uid) {
         return $module_administrators;
     }
     $mid = $xoopsModule->getVar('mid');
@@ -201,8 +200,8 @@ function newbbIsModuleAdministrators(array $uid = [])
            . ' GROUP BY l.uid';
 
     $result = $GLOBALS['xoopsDB']->query($sql);
-    if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-        while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    if ($result) {
+        while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
             if (!empty($myrow['count'])) {
                 $module_administrators[] = $myrow['uid'];
             }
@@ -228,15 +227,51 @@ function newbbIsForumModerators(array $uid = [], $mid = 0)
 
     $sql    = 'SELECT forum_moderator FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_forums');
     $result = $GLOBALS['xoopsDB']->query($sql);
-    if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-        while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    if ($result) {
+        while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
             if (empty($myrow['forum_moderator'])) {
                 continue;
             }
-            $forum_moderators = array_merge($forum_moderators, (array)unserialize($myrow['forum_moderator']));
+            $moderators = unserialize((string)$myrow['forum_moderator'], ['allowed_classes' => false]);
+            $forum_moderators = array_merge($forum_moderators, is_array($moderators) ? $moderators : []);
         }
     }
 
     return array_unique($forum_moderators??[]);
+}
+
+/**
+ * Default shape of a "poster" array.
+ *
+ * Registered posters come from $viewtopic_users and carry the full key set, but
+ * anonymous and deleted posters were given a three-key stub. The thread templates
+ * read poster.regdate, poster.rank.title and friends unconditionally, so those
+ * posts raised "Undefined array key" on every render.
+ *
+ * Merge a stub over these defaults (stub values win) to guarantee the full shape:
+ *     $poster = array_merge(newbbPosterDefaults(), $poster);
+ *
+ * @return array
+ */
+function newbbPosterDefaults()
+{
+    return [
+        'uid'        => 0,
+        'poster_uid' => 0,
+        'name'       => '',
+        'link'       => '',
+        'avatar'     => 'avatars/blank.gif',
+        'regdate'    => 0,
+        'last_login' => 0,
+        'signature'  => '',
+        'from'       => '',
+        'groups'     => '',
+        'posts'      => 0,
+        'digests'    => 0,
+        'level'      => 0,
+        'status'     => '',
+        'title'      => '',
+        'rank'       => ['title' => '', 'image' => ''],
+    ];
 }
 //ENDIF;

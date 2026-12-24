@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -91,15 +91,26 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
      * @param int $forum_id
      * @return string
      */
+//    function newbbMakeJumpbox($forum_id = 0)
+//    {
+//        $box = '<form name="forum_jumpbox" method="get" action="' . XOOPS_URL . '/modules/newbb/viewforum.php" onsubmit="javascript: if (document.forum_jumpbox.forum.value &lt; 1) {return false;}">';
+//        $box .= '<select class="select" name="forum" onchange="if (this.options[this.selectedIndex].value >0) { document.forms.forum_jumpbox.submit();}">';
+//        $box .= '<option value=0>-- ' . _MD_NEWBB_SELFORUM . ' --</option>';
+//        $box .= newbbForumSelectBox($forum_id);
+//        $box .= "</select> <input type='submit' class='button' value='" . _GO . "' ></form>";
+//        //        unset($forums, $categories);
+//
+//        return $box;
+//    }
+
+
     function newbbMakeJumpbox($forum_id = 0)
     {
-        $box = '<form name="forum_jumpbox" method="get" action="' . XOOPS_URL . '/modules/newbb/viewforum.php" onsubmit="javascript: if (document.forum_jumpbox.forum.value &lt; 1) {return false;}">';
-        $box .= '<select class="select" name="forum" onchange="if (this.options[this.selectedIndex].value >0) { document.forms.forum_jumpbox.submit();}">';
+        $box = '<form name="forum_jumpbox" method="get" action="' . XOOPS_URL . '/modules/newbb/viewforum.php" onsubmit="javascript: if (document.forum_jumpbox.forum.value < 1) {return false;}" class="d-flex gap-2 align-items-center">';
+        $box .= '<select class="select form-control w-auto" name="forum" onchange="if (this.options[this.selectedIndex].value >0) { document.forms.forum_jumpbox.submit();}">';
         $box .= '<option value=0>-- ' . _MD_NEWBB_SELFORUM . ' --</option>';
         $box .= newbbForumSelectBox($forum_id);
-        $box .= "</select> <input type='submit' class='button' value='" . _GO . "' ></form>";
-        //        unset($forums, $categories);
-
+        $box .= "</select> <input type='submit' class='button btn btn-primary' value='" . _GO . "' ></form>";
         return $box;
     }
 
@@ -179,8 +190,8 @@ if (!defined('NEWBB_FUNCTIONS_FORUM')) {
         if (0 == $forum_id) {
             return $list;
         }
-
-        return @$list[$forum_id];
+        $ret = $list[$forum_id] ?? null;
+        return $ret;
     }
 
     /**

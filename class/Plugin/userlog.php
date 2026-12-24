@@ -14,20 +14,21 @@ namespace XoopsModules\Newbb\Plugin;
 
 use Xmf\Request;
 use XoopsModules\Newbb\Helper;
-use XoopsModules\Userlog;
+use XoopsModules\Userlog\Plugin\PluginAbstract;
+use XoopsModules\Userlog\Plugin\PluginInterface;
 
 /** @var Helper $helper */
 
 /**
  *  userlog module
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2 (https://www.gnu.org/licenses/old-licenses/gpl-2.0.html)
  * @since           4.31
  * @author          irmtfan (irmtfan@yahoo.com)
  * @author          XOOPS Project <www.xoops.org> <www.xoops.ir>
  */
-class userlog extends Userlog\Plugin\PluginAbstract implements Userlog\Plugin\PluginInterface
+class userlog extends PluginAbstract implements PluginInterface
 {
     /**
      * @param string $subscribe_from Name of the script
@@ -53,7 +54,7 @@ class userlog extends Userlog\Plugin\PluginAbstract implements Userlog\Plugin\Pl
      * !empty($subscribe_from):
      * @return bool|array $item["item_name"] name of the item, $item["item_id"] id of the item
      */
-    public function item(string $subscribe_from)
+    public function item($subscribe_from)
     {
         if (empty($subscribe_from)) {
             $script_arr             = [];

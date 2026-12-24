@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -11,6 +11,7 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
+    Utility,
     Category,
     CategoryHandler,
     Forum,
@@ -98,10 +99,10 @@ if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
 $xoopsOption['template_main']                                        = 'newbb_edit_post.tpl';
 $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 
 /*
-$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)));
+$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars($GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)));
 
 $categoryHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
 $categoryObject = $categoryHandler->get($forumObject->getVar('cat_id'), array("cat_title"));
@@ -155,7 +156,7 @@ foreach ($posts_contextObject as $post_contextObject) {
         $p_name = newbbGetUnameFromId($post_contextObject->getVar('uid'), $GLOBALS['xoopsModuleConfig']['show_realname']);
     } else {
         $poster_name = $post_contextObject->getVar('poster_name');
-        $p_name      = empty($poster_name) ? htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
+        $p_name      = empty($poster_name) ? htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
     }
     $p_date    = formatTimestamp($post_contextObject->getVar('post_time'));
     $p_subject = $post_contextObject->getVar('subject');
@@ -163,10 +164,10 @@ foreach ($posts_contextObject as $post_contextObject) {
     $posts_context[] = [
         'subject' => $p_subject,
         'meta'    => _MD_NEWBB_BY . ' ' . $p_name . ' ' . _MD_NEWBB_ON . ' ' . $p_date,
-        'content' => $p_message,
+        'content' => Utility::quoteDirection((string) $p_message),
     ];
 }
-$xoopsTpl->assign_by_ref('posts_context', $posts_context);
+$xoopsTpl->assignByRef('posts_context', $posts_context);
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

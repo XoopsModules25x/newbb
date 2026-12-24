@@ -11,7 +11,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       phppp (D.J., infomax@gmail.com)
  * @author       XOOPS Development Team
@@ -48,11 +48,11 @@ if ('' !== $forumSet) {
 //$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
 $validForums = $forumHandler->getIdsByPermission(); // get all accessible forums
 
-if ($forums && is_array($forums)) {
+if ($forums && \is_array($forums)) {
     $validForums = array_intersect($forums, $validForums);
 } elseif ($category > 0) {
     $crit_top = new \CriteriaCompo(new \Criteria('cat_id', $category));
-    $crit_top->add(new \Criteria('forum_id', '(' . implode(', ', $validForums) . ')', 'IN'));
+    $crit_top->add(new \Criteria('forum_id', array_map('intval', $validForums), 'IN'));
     $forums_top  = $forumHandler->getIds($crit_top);
     $validForums = array_intersect($forums_top, $validForums);
 }
@@ -70,13 +70,13 @@ $tpl                 = new \XoopsTpl();
 $tpl->caching        = 2;
 $tpl->cache_lifetime = $GLOBALS['xoopsModuleConfig']['rss_cachetime'] * 60;
 if (!empty($GLOBALS['xoopsConfig']['rewrite'])) {
-    $tpl->load_filter('output', 'xoRewriteModule');
+    $tpl->loadFilter('output', 'xoRewriteModule');
 }
 
 //mod_loadFunctions('cache');
 $xoopsCachedTemplateId = "newbbb_rss_$forumSet";
 $compile_id            = null;
-if (!$tpl->is_cached('db:newbb_rss.tpl', $xoopsCachedTemplateId, $compile_id)) {
+if (!$tpl->isCached('db:newbb_rss.tpl', $xoopsCachedTemplateId, $compile_id)) {
     require_once __DIR__ . '/include/functions.time.php';
 
     //    $xmlrssHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Xmlrss');
@@ -115,7 +115,7 @@ if (!$tpl->is_cached('db:newbb_rss.tpl', $xoopsCachedTemplateId, $compile_id)) {
     unset($validForums);
     $approveCriteria = ' AND t.approved = 1 AND p.approved = 1';
 
-    $sql = 'SELECT'
+    $query = 'SELECT'
              . '    f.forum_id, f.forum_name,'
              . '    t.topic_id, t.topic_title, t.type_id,'
              . '    p.post_id, p.post_time, p.subject, p.uid, p.poster_name, p.post_karma, p.require_reply, '
@@ -138,16 +138,14 @@ if (!$tpl->is_cached('db:newbb_rss.tpl', $xoopsCachedTemplateId, $compile_id)) {
              . $approveCriteria
              . ' ORDER BY p.post_id DESC';
     $limit = (int)($GLOBALS['xoopsModuleConfig']['rss_maxitems'] * 1.5);
-    $result = $GLOBALS['xoopsDB']->query($sql, $limit);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        //                \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
+    if (!$result = $GLOBALS['xoopsDB']->query($query, $limit)) {
         newbbTrackbackResponse(1, _MD_NEWBB_ERROR);
         //xoops_error($GLOBALS['xoopsDB']->error());
         //return $xmlrssHandler->get($rss);
     }
     $rows  = [];
     $types = [];
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $users[$row['uid']] = 1;
         if ($row['type_id'] > 0) {
             $types[$row['type_id']] = 1;
@@ -162,7 +160,7 @@ if (!$tpl->is_cached('db:newbb_rss.tpl', $xoopsCachedTemplateId, $compile_id)) {
     $users = newbbGetUnameFromIds(array_keys($users), $GLOBALS['xoopsModuleConfig']['show_realname']);
     if (count($types) > 0) {
         //        $typeHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Type');
-        $type_list = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', array_keys($types)) . ')', 'IN'));
+        $type_list = $typeHandler->getList(new \Criteria('type_id', array_map('intval', array_keys($types)), 'IN'));
     }
 
     foreach ($rows as $topic) {
@@ -175,7 +173,7 @@ if (!$tpl->is_cached('db:newbb_rss.tpl', $xoopsCachedTemplateId, $compile_id)) {
         if (!empty($users[$topic['uid']])) {
             $topic['uname'] = $users[$topic['uid']];
         } else {
-            $topic['uname'] = $topic['poster_name'] ? htmlspecialchars((string)$topic['poster_name'], ENT_QUOTES | ENT_HTML5) : htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5);
+            $topic['uname'] = $topic['poster_name'] ? htmlspecialchars((string) $topic['poster_name'], ENT_QUOTES | ENT_HTML5) : htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5);
         }
         $description            = $topic['forum_name'] . '::';
         $topic['topic_subject'] = empty($type_list[$topic['type_id']]) ? '' : '[' . $type_list[$topic['type_id']] . '] ';
@@ -183,9 +181,9 @@ if (!$tpl->is_cached('db:newbb_rss.tpl', $xoopsCachedTemplateId, $compile_id)) {
         $description            .= $myts->displayTarea($topic['post_text'], $topic['dohtml'], $topic['dosmiley'], $topic['doxcode'], $topic['dobr']);
         $label                  = _MD_NEWBB_BY . ' ' . $topic['uname'];
         $time                   = formatTimestamp($topic['post_time'], 'rss');
-        $link                   = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/viewtopic.php?post_id=' . $topic['post_id'] . '';
+        $link                   = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/viewtopic.php?post_id=' . $topic['post_id'];
         if (!empty($GLOBALS['xoopsModuleConfig']['do_rewrite'])) {
-            $link   = XOOPS_URL . '/' . REAL_MODULE_NAME . '/viewtopic.php?post_id=' . $topic['post_id'] . '';
+            $link   = XOOPS_URL . '/' . REAL_MODULE_NAME . '/viewtopic.php?post_id=' . $topic['post_id'];
             $oldurl = '<a href=\'' . $link . '\'>';
             $newurl = seo_urls($oldurl);
             $newurl = str_replace('<a href=\'', '', $newurl);

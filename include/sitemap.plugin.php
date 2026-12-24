@@ -26,29 +26,29 @@ function b_sitemap_newbb()
 
     $forumHandler = Helper::getInstance()->getHandler('Forum');
     /* Allowed forums */
-    $forums_allowed = $forumHandler->getIdsByPermission();
+    $forums_allowed = array_map('intval', $forumHandler->getIdsByPermission());
 
     /* fetch top forums */
     $forums_top_id = [];
     if (!empty($forums_allowed)) {
         $crit_top = new \CriteriaCompo(new \Criteria('parent_forum', 0));
         //$crit_top->add(new \Criteria("cat_id", "(".implode(", ", array_keys($categories)).")", "IN"));
-        $crit_top->add(new \Criteria('forum_id', '(' . implode(', ', $forums_allowed) . ')', 'IN'));
+        $crit_top->add(new \Criteria('forum_id', $forums_allowed, 'IN'));
         $forums_top_id = $forumHandler->getIds($crit_top);
     }
 
     $forums_sub_id = [];
     if ($forums_top_id && $sitemap_configs['show_subcategoris']) {
-        $crit_sub = new \CriteriaCompo(new \Criteria('parent_forum', '(' . implode(', ', $forums_top_id) . ')', 'IN'));
-        $crit_sub->add(new \Criteria('forum_id', '(' . implode(', ', $forums_allowed) . ')', 'IN'));
+        $crit_sub = new \CriteriaCompo(new \Criteria('parent_forum', array_map('intval', $forums_top_id), 'IN'));
+        $crit_sub->add(new \Criteria('forum_id', $forums_allowed, 'IN'));
         $forums_sub_id = $forumHandler->getIds($crit_sub);
     }
 
     /* Fetch forum data */
-    $forums_available = array_merge($forums_top_id, $forums_sub_id);
+    $forums_available = array_unique(array_map('intval', array_merge($forums_top_id, $forums_sub_id)));
     $forums_array     = [];
     if (!empty($forums_available)) {
-        $crit_forum = new \Criteria('forum_id', '(' . implode(', ', $forums_available) . ')', 'IN');
+        $crit_forum = new \Criteria('forum_id', $forums_available, 'IN');
         $crit_forum->setSort('cat_id ASC, parent_forum ASC, forum_order');
         $crit_forum->setOrder('ASC');
         $forums_array = $forumHandler->getAll($crit_forum, ['forum_name', 'parent_forum', 'cat_id'], false);

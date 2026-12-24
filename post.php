@@ -10,7 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
@@ -18,12 +18,14 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
+    TemporaryAttachments,
     Uploader,
     ForumHandler,
     TopicHandler,
     OnlineHandler,
     Post,
-    PostHandler
+    PostHandler,
+    Utility
 };
 
 /** @var ForumHandler $forumHandler */
@@ -79,7 +81,7 @@ if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
 $error_message = [];
 
 if (Request::getString('contents_submit', '', 'POST')) {
-    $token_valid = $GLOBALS['xoopsSecurity']->check();
+    $token_valid = Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') !== '' && $GLOBALS['xoopsSecurity']->check();
 
     $captcha_invalid = false;
     if (!is_object($GLOBALS['xoopsUser']) && Request::hasVar('uname', 'POST') && Request::hasVar('pass', 'POST')) {
@@ -97,7 +99,7 @@ if (Request::getString('contents_submit', '', 'POST')) {
                 $_SESSION['xoopsUserId']     = $user->getVar('uid');
                 $_SESSION['xoopsUserGroups'] = $user->getGroups();
                 if ($GLOBALS['xoopsConfig']['use_mysession'] && '' !== $GLOBALS['xoopsConfig']['session_name']) {
-                    setcookie($GLOBALS['xoopsConfig']['session_name'], session_id(), time() + (60 * $GLOBALS['xoopsConfig']['session_expire']), '/', '', 0);
+                    \xoops_setcookie($GLOBALS['xoopsConfig']['session_name'], session_id(), time() + (60 * $GLOBALS['xoopsConfig']['session_expire']));
                 }
                 $user_theme = $user->getVar('theme');
                 if (in_array($user_theme, $GLOBALS['xoopsConfig']['theme_set_allowed'], true)) {
@@ -159,7 +161,7 @@ if (Request::getString('contents_submit', '', 'POST')) {
         }
 
         $delete_attach = Request::getArray('delete_attach', [], 'POST');
-        if ($delete_attach && is_array($delete_attach)) {
+        if ($delete_attach && \is_array($delete_attach)) {
             $postObject->deleteAttachment($delete_attach);
         }
     } else {
@@ -237,24 +239,28 @@ if (Request::getString('contents_submit', '', 'POST')) {
         $postObject->setPostEdit($poster_name, $editwhy);
     } // is reply
 
-    //    $attachments_tmp = [];
-    //    if (!empty($_POST["attachments_tmp"])) {
-    if (Request::getString('attachments_tmp', '', 'POST')) {
-        $attachments_tmp = unserialize(base64_decode(Request::getString('attachments_tmp', '', 'POST'), true));
-        if (Request::getArray('delete_tmp', null, 'POST') && count(Request::getArray('delete_tmp', null, 'POST')) > 1) {
-            foreach (Request::getArray('delete_tmp', null, 'POST') as $key) {
-                unlink($GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attachments_tmp[$key][0]));
-                unset($attachments_tmp[$key]);
+    $attachmentsFormId = TemporaryAttachments::formId(Request::getString('attachments_tmp', '', 'POST'));
+    $attachments_tmp   = TemporaryAttachments::load($attachmentsFormId);
+    foreach (Request::getArray('delete_tmp', [], 'POST') as $key) {
+        $key = (string)$key;
+        if (isset($attachments_tmp[$key])) {
+            $tmpFile = TemporaryAttachments::cachePath($attachments_tmp[$key][0]);
+            if (null !== $tmpFile) {
+                unlink($tmpFile);
             }
+            unset($attachments_tmp[$key]);
         }
     }
-    if (isset($attachments_tmp) && count($attachments_tmp)) {
-        foreach ($attachments_tmp as $key => $attach) {
-            if (rename(XOOPS_CACHE_PATH . '/' . $attach[0], $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attach[0]))) {
+    if (count($attachments_tmp) && $topicHandler->getPermission($forumObject, $topic_status, 'attach')) {
+        foreach ($attachments_tmp as $attach) {
+            $tmpFile = TemporaryAttachments::cachePath($attach[0]);
+            if (null !== $tmpFile
+                && rename($tmpFile, $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attach[0]))) {
                 $postObject->setAttachment($attach[0], $attach[1], $attach[2]);
             }
         }
     }
+    TemporaryAttachments::clear($attachmentsFormId);
     $error_upload = '';
 
     if (isset($_FILES['userfile']['name']) && '' !== $_FILES['userfile']['name']
@@ -266,17 +272,11 @@ if (Request::getString('contents_submit', '', 'POST')) {
         $uploader = new Uploader($uploaddir, $forumObject->getVar('attach_ext'), (int)$maxfilesize, (int)$GLOBALS['xoopsModuleConfig']['max_img_width'], (int)$GLOBALS['xoopsModuleConfig']['max_img_height']);
 
         if ($_FILES['userfile']['error'] > 0) {
-            switch ($_FILES['userfile']['error']) {
-                case 1:
-                    $error_message[] = _MD_NEWBB_MAXUPLOADFILEINI;
-                    break;
-                case 2:
-                    $error_message[] = sprintf(_MD_NEWBB_MAXKB, $forumObject->getVar('attach_maxkb'));
-                    break;
-                default:
-                    $error_message[] = _MD_NEWBB_UPLOAD_ERRNODEF;
-                    break;
-            }
+            $error_message[] = match ($_FILES['userfile']['error']) {
+                1 => _MD_NEWBB_MAXUPLOADFILEINI,
+                2 => sprintf(_MD_NEWBB_MAXKB, $forumObject->getVar('attach_maxkb')),
+                default => _MD_NEWBB_UPLOAD_ERRNODEF,
+            };
         } else {
             $uploader->setCheckMediaTypeByExt();
             $temp = Request::getArray('xoops_upload_file', [], 'POST');
@@ -285,7 +285,7 @@ if (Request::getString('contents_submit', '', 'POST')) {
                 $uploader->setPrefix($prefix);
                 if (!$uploader->upload()) {
                     $error_message[] = $error_upload = $uploader->getErrors();
-                } elseif (is_file($uploader->getSavedDestination())) {
+                } elseif (\is_file($uploader->getSavedDestination())) {
                     if (rename(XOOPS_CACHE_PATH . '/' . $uploader->getSavedFileName(), $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $uploader->getSavedFileName()))) {
                         $postObject->setAttachment($uploader->getSavedFileName(), $uploader->getMediaName(), $uploader->getMediaType());
                     }
@@ -299,9 +299,9 @@ if (Request::getString('contents_submit', '', 'POST')) {
     $postid = $postHandler->insert($postObject);
 
     if (!$postid) {
-        require_once $GLOBALS['xoops']->path('header.php');
+        require_once XOOPS_ROOT_PATH . '/header.php';
         xoops_error($postObject->getErrors());
-        require_once $GLOBALS['xoops']->path('footer.php');
+        require_once XOOPS_ROOT_PATH . '/footer.php';
     }
     newbbSetSession('LP', time()); // Recording last post time
     $topicObject = $topicHandler->get($postObject->getVar('topic_id'));
@@ -381,27 +381,15 @@ if (Request::getString('contents_submit', '', 'POST')) {
         // Update user
         if ($uid > 0) {
             $sql = 'SELECT count(*)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . '    WHERE approved=1 AND topic_poster =' . $uid;
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$xoopsDB->isResultSet($result)) {
-                \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
-            }
-            [$topics] = $GLOBALS['xoopsDB']->fetchRow($result);
-
+            $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+            [$topics] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
             $sql = '    SELECT count(*)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . '    WHERE approved=1 AND topic_digest > 0 AND topic_poster =' . $uid;
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$xoopsDB->isResultSet($result)) {
-                \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
-            }
-            [$digests] = $GLOBALS['xoopsDB']->fetchRow($result);
-
+            $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+            [$digests] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
             $sql = '    SELECT count(*), MAX(post_time)' . '    FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . '    WHERE approved=1 AND uid =' . $uid;
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$xoopsDB->isResultSet($result)) {
-                \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
-            }
-            [$posts, $lastpost] = $GLOBALS['xoopsDB']->fetchRow($result);
-
-            $GLOBALS['xoopsDB']->queryF('    REPLACE INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_user_stats') . "     SET uid = '{$uid}', user_topics = '{$topics}', user_posts = '{$posts}', user_digests = '{$digests}', user_lastpost = '{$lastpost}'");
+            $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+            [$posts, $lastpost] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null, null];
+            $GLOBALS['xoopsDB']->exec('    REPLACE INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_user_stats') . "     SET uid = '{$uid}', user_topics = '{$topics}', user_posts = '{$posts}', user_digests = '{$digests}', user_lastpost = '{$lastpost}'");
         }
 
         $redirect = XOOPS_URL . '/modules/newbb/viewtopic.php?topic_id=' . $topicObject->getVar('topic_id') . '&amp;post_id=' . $postid . '#forumpost' . $postid;
@@ -423,7 +411,7 @@ $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
 // irmtfan remove and move to footer.php
 //$xoopsOption['xoops_module_header']= $xoops_module_header;
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 //$xoopsTpl->assign('xoops_module_header', $xoops_module_header);
 
 if (Request::getString('contents_upload', null, 'POST')) {
@@ -435,35 +423,34 @@ if (Request::getString('contents_upload', null, 'POST')) {
     // was not working like it used to in CBB.
     //  if (Request::getArray('attachments_tmp', null, 'POST')) {
     //      $attachments_tmp = unserialize(base64_decode(Request::getArray('attachments_tmp', [], 'POST'), true));
-    if (Request::getString('attachments_tmp', '', 'POST')) {
-        $attachments_tmp = unserialize(base64_decode(Request::getString('attachments_tmp', [], 'POST'), true));
-        if (Request::getArray('delete_tmp', null, 'POST') && count(Request::getArray('delete_tmp', null, 'POST'))) {
-            foreach (Request::getArray('delete_tmp', '', 'POST') as $key) {
-                unlink($uploaddir = $GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attachments_tmp[$key][0]));
-                unset($attachments_tmp[$key]);
+    $attachmentsFormId = TemporaryAttachments::formId(Request::getString('attachments_tmp', '', 'POST'));
+    $attachments_tmp   = TemporaryAttachments::load($attachmentsFormId);
+    foreach (Request::getArray('delete_tmp', [], 'POST') as $key) {
+        $key = (string)$key;
+        if (isset($attachments_tmp[$key])) {
+            $tmpFile = TemporaryAttachments::cachePath($attachments_tmp[$key][0]);
+            if (null !== $tmpFile) {
+                unlink($tmpFile);
             }
+            unset($attachments_tmp[$key]);
         }
     }
 
-    $error_upload = '';
-    if (isset($_FILES['userfile']['name']) && '' !== $_FILES['userfile']['name']) {
+    $error_upload      = '';
+    $uploadTopicStatus = $topic_id ? $topicObject->getVar('topic_status') : 0;
+    if (isset($_FILES['userfile']['name']) && '' !== $_FILES['userfile']['name']
+        && $topicHandler->getPermission($forumObject, $uploadTopicStatus, 'attach')) {
         //        require_once $GLOBALS['xoops']->path('modules/' . $xoopsModule->getVar('dirname', 'n') . '/class/uploader.php');
         $maxfilesize = $forumObject->getVar('attach_maxkb') * 1024;
         $uploaddir   = XOOPS_CACHE_PATH;
 
         $uploader = new Uploader($uploaddir, $forumObject->getVar('attach_ext'), (int)$maxfilesize, (int)$GLOBALS['xoopsModuleConfig']['max_img_width'], (int)$GLOBALS['xoopsModuleConfig']['max_img_height']);
         if ($_FILES['userfile']['error'] > 0) {
-            switch ($_FILES['userfile']['error']) {
-                case 1:
-                    $error_message[] = _MD_NEWBB_MAXUPLOADFILEINI;
-                    break;
-                case 2:
-                    $error_message[] = sprintf(_MD_NEWBB_MAXKB, $forumObject->getVar('attach_maxkb'));
-                    break;
-                default:
-                    $error_message[] = _MD_NEWBB_UPLOAD_ERRNODEF;
-                    break;
-            }
+            $error_message[] = match ($_FILES['userfile']['error']) {
+                1 => _MD_NEWBB_MAXUPLOADFILEINI,
+                2 => sprintf(_MD_NEWBB_MAXKB, $forumObject->getVar('attach_maxkb')),
+                default => _MD_NEWBB_UPLOAD_ERRNODEF,
+            };
         } else {
             $uploader->setCheckMediaTypeByExt();
             $temp = Request::getArray('xoops_upload_file', [], 'POST');
@@ -472,7 +459,7 @@ if (Request::getString('contents_upload', null, 'POST')) {
                 $uploader->setPrefix($prefix);
                 if (!$uploader->upload()) {
                     $error_message[] = $error_upload = $uploader->getErrors();
-                } elseif (is_file($uploader->getSavedDestination())) {
+                } elseif (\is_file($uploader->getSavedDestination())) {
                     $attachments_tmp[(string)time()] = [
                         $uploader->getSavedFileName(),
                         $uploader->getMediaName(),
@@ -487,8 +474,9 @@ if (Request::getString('contents_upload', null, 'POST')) {
 }
 
 if (Request::getString('contents_preview', Request::getString('contents_preview', '', 'POST'), 'GET')) {
-    if (Request::getString('attachments_tmp', '', 'POST')) {
-        $attachments_tmp = unserialize(base64_decode(Request::getString('attachments_tmp', '', 'POST'), true));
+    if (!isset($attachments_tmp)) {
+        $attachmentsFormId = TemporaryAttachments::formId(Request::getString('attachments_tmp', '', 'POST'));
+        $attachments_tmp   = TemporaryAttachments::load($attachmentsFormId);
     }
 
     $p_subject = htmlspecialchars(Request::getString('subject', '', 'POST'), ENT_QUOTES | ENT_HTML5);
@@ -510,15 +498,15 @@ if (Request::getString('contents_preview', Request::getString('contents_preview'
         $p_name = newbbGetUnameFromId($postObject->getVar('uid'), $GLOBALS['xoopsModuleConfig']['show_realname']);
     }
     if (empty($p_name)) {
-        $p_name = Request::getString('poster_name', '', 'POST') ? htmlspecialchars(Request::getString('poster_name', '', 'POST'), ENT_QUOTES | ENT_HTML5) : htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5);
+        $p_name = Request::getString('poster_name', '', 'POST') ? htmlspecialchars(Request::getString('poster_name', '', 'POST'), ENT_QUOTES | ENT_HTML5) : htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5);
     }
 
     $post_preview = [
         'subject' => $p_subject,
         'meta'    => _MD_NEWBB_BY . ' ' . $p_name . ' ' . _MD_NEWBB_ON . ' ' . $p_date,
-        'content' => $p_message,
+        'content' => Utility::quoteDirection((string) $p_message),
     ];
-    $xoopsTpl->assign_by_ref('post_preview', $post_preview);
+    $xoopsTpl->assignByRef('post_preview', $post_preview);
 }
 
 if (Request::getString('contents_upload', null, 'POST') || Request::getString('contents_preview', null, 'POST')
@@ -554,4 +542,4 @@ if (Request::getString('contents_upload', null, 'POST') || Request::getString('c
 }
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

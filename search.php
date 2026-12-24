@@ -33,7 +33,7 @@ if (1 !== $xoopsConfigSearch['enable_search']) {
 
 $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
 $xoopsOption['template_main']                                        = 'newbb_search.tpl';
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 
 require_once __DIR__ . '/include/functions.render.php';
 require_once __DIR__ . '/include/functions.forum.php';
@@ -51,7 +51,7 @@ $sortby               = 'p.post_time'; // irmtfan remove DESC
 $criteriaExtra        = new \CriteriaCompo(); // irmtfan new \Criteria
 $searchin             = 'both';
 $sort                 = '';
-$since                = Request::getInt('since', null);
+$since                = Request::getInt('since', 0);
 $next_search['since'] = $since;
 $term                 = Request::getString('term', null);
 $uname                = Request::getString('uname', null);
@@ -67,7 +67,7 @@ if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
     $onlineHandler->init(0);
 }
 
-$xoopsTpl->assign('forumindex', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)));
+$xoopsTpl->assign('forumindex', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)));
 //$xoopsTpl->assign("img_folder", newbbDisplayImage($forumImage['topic']));
 
 if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
@@ -77,7 +77,7 @@ if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
     $next_search['selectlength'] = $selectlength;
 
     $start = Request::getInt('start', 0);
-    $forum = Request::getInt('forum', null);
+    $forum = Request::getInt('forum', 0);
     if (empty($forum) || 'all' === $forum || (is_array($forum) && in_array('all', $forum, true))) {
         $forum = [];
     } elseif (!is_array($forum)) {
@@ -105,29 +105,25 @@ if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
     if (!empty($search_username)) {
         $uname_required  = true;
         $search_username = $GLOBALS['xoopsDB']->escape($search_username);
-        $sql = 'SELECT uid FROM ' . $GLOBALS['xoopsDB']->prefix('users') . " WHERE uname LIKE '%$search_username%'";
-
-        $result = $GLOBALS['xoopsDB']->query($sql);
-        if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-            //                \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
+        if (!$result = $GLOBALS['xoopsDB']->query('SELECT uid FROM ' . $GLOBALS['xoopsDB']->prefix('users') . " WHERE uname LIKE '%$search_username%'")) {
             redirect_header(XOOPS_URL . '/search.php', 1, _MD_NEWBB_ERROROCCURED);
         }
         $uid = [];
-        while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+        while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
             $uid[] = $row['uid'];
         }
     } else {
         $uid = 0;
     }
 
-    $next_search['term'] = htmlspecialchars((string)$term, ENT_QUOTES);
+    $next_search['term'] = htmlspecialchars($term, ENT_QUOTES | ENT_HTML5);
     $query               = trim($term);
 
     if ('EXACT' !== $andor) {
         $ignored_queries = []; // holds keywords that are shorter than allowed minimum length
         $temp_queries    = str_getcsv($query, ' ', '"');
         foreach ($temp_queries as $q) {
-            $q = trim($q);
+            $q = trim((string) $q);
             if (mb_strlen($q) >= $xoopsConfigSearch['keyword_min']) {
                 $queries[] = $q;
             } else {
@@ -170,7 +166,7 @@ if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
         $results = newbb_search($queries, $andor, $limit, $start, $uid, $forum, $sortby, $searchin, $criteriaExtra);
     } // irmtfan $criteriaExtra
 
-    $search_info_keywords = Highlighter::apply(htmlspecialchars((string)$term, ENT_QUOTES), implode(' ', $queries), '<mark>', '</mark>');
+    $search_info_keywords = Highlighter::apply(htmlspecialchars($term, ENT_QUOTES | ENT_HTML5), implode(' ', $queries), '<mark>', '</mark>');
     $num_results          = count($results);
     if ($num_results < 1) {
         $xoopsTpl->assign('lang_nomatch', _SR_NOMATCH);
@@ -206,7 +202,7 @@ if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
         if (count($next_search) > 0) {
             $items = [];
             foreach ($next_search as $para => $val) {
-                $items[] = "{$para}=" . urlencode($val);
+                $items[] = "{$para}=" . urlencode((string)$val);
             }
             if (count($items) > 0) {
                 $paras = implode('&', $items);
@@ -225,14 +221,14 @@ if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
         if ($num_results == $limit) {
             $next            = $start + $limit;
             $queries         = implode(',', $queries);
-            $search_url_next = htmlspecialchars((string)$search_url . "&direction=next&start={$next}", ENT_QUOTES | ENT_HTML5);
+            $search_url_next = htmlspecialchars($search_url . "&direction=next&start={$next}", ENT_QUOTES | ENT_HTML5);
             $search_next     = '<a href="' . $search_url_next . '">' . _SR_NEXT . '</a>';
             $xoopsTpl->assign('search_next', $search_next);
             $xoopsTpl->assign('search_next_url', $search_url_next);
         }
         if ($start > 0) {
             $prev            = $start - $limit;
-            $search_url_prev = htmlspecialchars((string)$search_url . "&direction=previous&start={$prev}", ENT_QUOTES | ENT_HTML5);
+            $search_url_prev = htmlspecialchars($search_url . "&direction=previous&start={$prev}", ENT_QUOTES | ENT_HTML5);
             $search_prev     = '<a href="' . $search_url_prev . '">' . _SR_PREVIOUS . '</a>';
             $xoopsTpl->assign('search_prev', $search_prev);
             $xoopsTpl->assign('search_prev_url', $search_url_prev);
@@ -249,7 +245,7 @@ if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
         if ($search_info) {
             $search_info .= '<br>';
         }
-        $search_info .= _MD_NEWBB_USERNAME . ': ' . htmlspecialchars((string)$search_username, ENT_QUOTES | ENT_HTML5);
+        $search_info .= _MD_NEWBB_USERNAME . ': ' . htmlspecialchars((string) $search_username, ENT_QUOTES | ENT_HTML5);
     }
     // add num_results
     $search_info .= '<br>' . sprintf(_SR_SHOWING, $start + 1, $start + $num_results);
@@ -261,7 +257,7 @@ if (!empty($uname) || Request::getString('submit', '') || !empty($term)) {
 }
 // assign template vars for search
 /* term */
-$xoopsTpl->assign('search_term', htmlspecialchars((string)$term, ENT_QUOTES));
+$xoopsTpl->assign('search_term', htmlspecialchars($term, ENT_QUOTES | ENT_HTML5));
 
 /* andor */
 $andor_select = '<select name="andor" id="andor" class="form-control">';
@@ -283,11 +279,10 @@ $select_forum = '<select class="form-control" name="forum[]" id="forum" size="5"
 $select_forum .= '<option value="all">' . _MD_NEWBB_SEARCHALLFORUMS . '</option>';
 $select_forum .= newbbForumSelectBox($forum);
 $select_forum .= '</select>';
-$xoopsTpl->assign_by_ref('forum_selection_box', $select_forum);
+$xoopsTpl->assignByRef('forum_selection_box', $select_forum);
 
 /* searchin */
-$searchin_select = '';
-$searchin_select .= '<label class="radio-inline"><input type="radio" name="searchin" value="title"';
+$searchin_select = '<label class="radio-inline"><input type="radio" name="searchin" value="title"';
 if ('title' === $searchin) {
     $searchin_select .= ' checked';
 }
@@ -305,8 +300,7 @@ $searchin_select .= ' >' . _MD_NEWBB_SUBJECT . ' & ' . _MD_NEWBB_BODY . ' </labe
 $xoopsTpl->assign('searchin_radio', $searchin_select);
 
 /* show_search */
-$show_search_select = '';
-$show_search_select .= '<label class="radio-inline"><input type="radio" name="show_search" value="post"';
+$show_search_select = '<label class="radio-inline"><input type="radio" name="show_search" value="post"';
 if ('post' === $show_search) {
     $show_search_select .= ' checked';
 }
@@ -342,11 +336,11 @@ $xoopsTpl->assign('selectlength_select', $selectlength);
 // irmtfan get since from the user for selction box
 $since        = Request::getInt('since', $GLOBALS['xoopsModuleConfig']['since_default']);
 $select_since = newbbSinceSelectBox($since);
-$xoopsTpl->assign_by_ref('since_selection_box', $select_since);
+$xoopsTpl->assignByRef('since_selection_box', $select_since);
 
 if ($xoopsConfigSearch['keyword_min'] > 0) {
     $xoopsTpl->assign('search_rule', sprintf(_SR_KEYIGNORE, $xoopsConfigSearch['keyword_min']));
 }
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

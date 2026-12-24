@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -48,7 +48,7 @@ if ($viewcat) {
     if ($categoryHandler->getPermission($categoryObject)) {
         $categories[$viewcat] = $categoryObject->getValues();
     }
-    $forum_index_title = sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES));
+    $forum_index_title = sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5));
     $xoops_pagetitle   = $categoryObject->getVar('cat_title') . ' [' . $xoopsModule->getVar('name') . ']';
 } else {
     $categories        = $categoryHandler->getByPermission('access', null, false);
@@ -65,7 +65,7 @@ $xoopsOption['xoops_pagetitle'] = $xoops_pagetitle;
 // irmtfan remove and move to footer.php
 //$xoopsOption['xoops_module_header'] = $xoops_module_header;
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 require_once __DIR__ . '/include/functions.render.php';
 /* rss feed */
 // irmtfan new method
@@ -74,7 +74,7 @@ if (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
         'xoops_module_header',
         '
     <link rel="alternate" type="application/xml+rss" title="' . $xoopsModule->getVar('name') . '" href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname', 'n') . '/rss.php" >
-    ' . @$xoopsTpl->get_template_vars('xoops_module_header')
+    ' . @$xoopsTpl->getTemplateVars('xoops_module_header')
     );
 }
 $xoopsTpl->assign('xoops_pagetitle', $xoops_pagetitle);
@@ -92,15 +92,15 @@ $forumHandler = Helper::getInstance()->getHandler('Forum');
 //$postHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Post');
 
 /* Allowed forums */
-$forums_allowed = $forumHandler->getIdsByPermission();
+$forums_allowed = array_map('intval', $forumHandler->getIdsByPermission());
 
 /* fetch top forums */
 $forums_top = [];
 
 if (!empty($forums_allowed)) {
     $crit_top = new \CriteriaCompo(new \Criteria('parent_forum', 0));
-    $crit_top->add(new \Criteria('cat_id', '(' . implode(', ', array_keys($categories)) . ')', 'IN'));
-    $crit_top->add(new \Criteria('forum_id', '(' . implode(', ', $forums_allowed) . ')', 'IN'));
+    $crit_top->add(new \Criteria('cat_id', array_map('intval', array_keys($categories)), 'IN'));
+    $crit_top->add(new \Criteria('forum_id', $forums_allowed, 'IN'));
     $forums_top = $forumHandler->getIds($crit_top);
 }
 
@@ -108,30 +108,30 @@ if (!empty($forums_allowed)) {
 if ('hidden' === $GLOBALS['xoopsModuleConfig']['subforum_display'] || 0 === count($forums_top)) {
     $forums_sub = [];
 } else {
-    $crit_sub = new \CriteriaCompo(new \Criteria('parent_forum', '(' . implode(', ', $forums_top) . ')', 'IN'));
-    $crit_sub->add(new \Criteria('forum_id', '(' . implode(', ', $forums_allowed) . ')', 'IN'));
+    $crit_sub = new \CriteriaCompo(new \Criteria('parent_forum', array_map('intval', $forums_top), 'IN'));
+    $crit_sub->add(new \Criteria('forum_id', $forums_allowed, 'IN'));
     $forums_sub = $forumHandler->getIds($crit_sub);
 }
 
 /* Fetch forum data */
-$forums_available = array_merge($forums_top, $forums_sub);
+$forums_available = array_unique(array_map('intval', array_merge($forums_top, $forums_sub)));
 $forums_array     = [];
 $newtopics        = 0;
 $deletetopics     = 0;
 $newposts         = 0;
 $deleteposts      = 0;
 if (0 !== count($forums_available)) {
-    $crit_forum = new \Criteria('forum_id', '(' . implode(', ', $forums_available) . ')', 'IN');
+    $crit_forum = new \Criteria('forum_id', $forums_available, 'IN');
     $crit_forum->setSort('cat_id ASC, parent_forum ASC, forum_order');
     $crit_forum->setOrder('ASC');
     $forums       = $forumHandler->getAll($crit_forum, null, false);
     $newtopics    = $forumHandler->getTopicCount($forums, 0, 'pending');
     $deletetopics = $forumHandler->getTopicCount($forums, 0, 'deleted');
     $forums_array = $forumHandler->display($forums, $GLOBALS['xoopsModuleConfig']['length_title_index'], $GLOBALS['xoopsModuleConfig']['count_subforum']);
-    $crit         = new \CriteriaCompo(new \Criteria('forum_id', '(' . implode(', ', $forums_available) . ')', 'IN'));
+    $crit         = new \CriteriaCompo(new \Criteria('forum_id', $forums_available, 'IN'));
     $crit->add(new \Criteria('approved', '-1'));
     $deleteposts = $postHandler->getCount($crit);
-    $crit        = new \CriteriaCompo(new \Criteria('forum_id', '(' . implode(', ', $forums_available) . ')', 'IN'));
+    $crit        = new \CriteriaCompo(new \Criteria('forum_id', $forums_available, 'IN'));
     $crit->add(new \Criteria('approved', '0'));
     $newposts = $postHandler->getCount($crit);
 }
@@ -197,11 +197,11 @@ foreach (array_keys($categories) as $id) {
     }
 
     $cat_sponsor = [];
-    @[$url, $title] = array_map('\trim', explode(' ', $onecat['cat_url'], 2));
+    @[$url, $title] = array_map('\trim', explode(' ', (string) $onecat['cat_url'], 2));
     if ('' === $title) {
         $title = $url;
     }
-    $title = htmlspecialchars((string)$title, ENT_QUOTES | ENT_HTML5);
+    $title = htmlspecialchars($title??'', ENT_QUOTES | ENT_HTML5);
     if ('' !== $url) {
         $cat_sponsor = ['title' => $title, 'link' => formatURL($url)];
     }
@@ -225,13 +225,13 @@ foreach (array_keys($categories) as $id) {
 }
 
 unset($categories, $forums_array, $forumsByCat);
-$xoopsTpl->assign_by_ref('category_icon', $category_icon);
-$xoopsTpl->assign_by_ref('categories', $category_array);
+$xoopsTpl->assignByRef('category_icon', $category_icon);
+$xoopsTpl->assignByRef('categories', $category_array);
 $xoopsTpl->assign('notifyicon', $category_icon);
 
 $xoopsTpl->assign(
     [
-        'index_title' => sprintf(_MD_NEWBB_WELCOME, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)),
+        'index_title' => sprintf(_MD_NEWBB_WELCOME, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)),
         'index_desc'  => _MD_NEWBB_TOSTART,
     ]
 );
@@ -242,14 +242,16 @@ if (!empty($GLOBALS['xoopsModuleConfig']['statistik_enabled'])) {
     if (is_object($GLOBALS['xoopsUser'])) {
         //        $userstatsHandler         = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Userstats');
         $userstats_row            = $userstatsHandler->getStats($GLOBALS['xoopsUser']->getVar('uid'));
-        $userstats['topics']      = sprintf(_MD_NEWBB_USER_TOPICS, (int)(@$userstats_row['user_topics']));
-        $userstats['posts']       = sprintf(_MD_NEWBB_USER_POSTS, (int)(@$userstats_row['user_posts']));
-        $userstats['digests']     = sprintf(_MD_NEWBB_USER_DIGESTS, (int)(@$userstats_row['user_digests']));
-        $userstats['currenttime'] = sprintf(_MD_NEWBB_TIMENOW, formatTimestamp(time(), 's')); // irmtfan should be removed because it is for anon users too
-        $userstats['lastvisit']   = sprintf(_MD_NEWBB_USER_LASTVISIT, formatTimestamp($last_visit, 's')); // irmtfan should be removed because it is for anon users too
-        $userstats['lastpost']    = empty($userstats_row['user_lastpost']) ? _MD_NEWBB_USER_NOLASTPOST : sprintf(_MD_NEWBB_USER_LASTPOST, formatTimestamp($userstats_row['user_lastpost'], 's'));
+        if ($userstats_row) {
+            $userstats['topics']      = sprintf(_MD_NEWBB_USER_TOPICS, (int)(@$userstats_row['user_topics']));
+            $userstats['posts']       = sprintf(_MD_NEWBB_USER_POSTS, (int)(@$userstats_row['user_posts']));
+            $userstats['digests']     = sprintf(_MD_NEWBB_USER_DIGESTS, (int)(@$userstats_row['user_digests']));
+            $userstats['currenttime'] = sprintf(_MD_NEWBB_TIMENOW, formatTimestamp(time(), 's'));
+            $userstats['lastvisit']   = sprintf(_MD_NEWBB_USER_LASTVISIT, formatTimestamp($GLOBALS['xoopsUser']->getVar('last_login'), 's'));
+            $userstats['lastpost']    = empty($userstats_row['user_lastpost']) ? _MD_NEWBB_USER_NOLASTPOST : sprintf(_MD_NEWBB_USER_LASTPOST, formatTimestamp($userstats_row['user_lastpost'], 's'));
+        }
     }
-    $xoopsTpl->assign_by_ref('userstats', $userstats);
+    $xoopsTpl->assignByRef('userstats', $userstats);
     // irmtfan add lastvisit smarty variable for all users
     $xoopsTpl->assign('lastvisit', sprintf(_MD_NEWBB_USER_LASTVISIT, formatTimestamp($last_visit, 'l')));
     $xoopsTpl->assign('currenttime', sprintf(_MD_NEWBB_TIMENOW, formatTimestamp(time(), 'm')));
@@ -259,7 +261,7 @@ if (!empty($GLOBALS['xoopsModuleConfig']['statistik_enabled'])) {
 ///** @var Newbb\StatsHandler $statsHandler */
 //$statsHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Stats');
 $stats = $statsHandler->getStats(array_merge([0], $forums_available));
-$xoopsTpl->assign_by_ref('stats', $stats);
+$xoopsTpl->assignByRef('stats', $stats);
 $xoopsTpl->assign('subforum_display', $GLOBALS['xoopsModuleConfig']['subforum_display']);
 $xoopsTpl->assign('mark_read', XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname', 'n') . '/index.php?mark_read=1');
 $xoopsTpl->assign('mark_unread', XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname', 'n') . '/index.php?mark_read=2');
@@ -300,7 +302,7 @@ $xoopsTpl->assign(
 
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';
 //added missing php closing tag
 ?>
 <script>

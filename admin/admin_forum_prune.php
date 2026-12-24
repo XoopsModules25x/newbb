@@ -27,6 +27,10 @@
 
 use Xmf\Module\Admin;
 use Xmf\Request;
+use XoopsModules\Newbb\{
+    Helper,
+    Utility
+};
 
 /** @var Admin $adminObject */
 require_once __DIR__ . '/admin_header.php';
@@ -41,20 +45,22 @@ $adminObject->displayNavigation(basename(__FILE__));
 echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
 
 if (Request::hasVar('submit', 'POST')) {
+    if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('admin_forum_prune.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
     $post_list       = null;
     $topic_list      = null;
     $topics_number   = 0;
     $posts_number    = 0;
     $selected_forums = '';
     // irmtfan fix if it is array
-    $temp = Request::getArray('forums', null, 'POST');
-    if (!$temp || !$temp[0]) {
+    $selectedForumIds = array_values(
+        array_filter(array_map('intval', Request::getArray('forums', [], 'POST')), static fn (int $id): bool => $id > 0)
+    );
+    if ([] === $selectedForumIds) {
         redirect_header('admin_forum_prune.php', 1, _AM_NEWBB_PRUNE_FORUMSELERROR);
-    } elseif (is_array(Request::getArray('forums', '', 'POST'))) {
-        $selected_forums = implode(',', Request::getArray('forums', null, 'POST'));
-    } else {
-        $selected_forums = Request::getArray('forums', null, 'POST');
     }
+    $selected_forums = implode(',', $selectedForumIds);
 
     $prune_days  = Request::getInt('days', 0, 'POST');
     $prune_ddays = time() - $prune_days;
@@ -63,7 +69,7 @@ if (Request::hasVar('submit', 'POST')) {
     $digest      = Request::getInt('digest', 0, 'POST');
     $lock        = Request::getInt('lock', 0, 'POST');
     $hot         = Request::getInt('hot', 0, 'POST');
-    $store       = Request::getInt('store', null, 'POST');
+    $store       = Request::getInt('store', 0, 'POST');
 
     $sql = 'SELECT t.topic_id FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . ' t, ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . '  p
                     WHERE t.forum_id IN (' . $selected_forums . ')
@@ -85,13 +91,11 @@ if (Request::hasVar('submit', 'POST')) {
     $sql .= ' AND p.post_time<= ' . $prune_ddays . ' ';
     // Ok now we have the sql query completed, go for topic_id's and posts_id's
     $topics = [];
-    $result = $GLOBALS['xoopsDB']->query($sql);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        //        return _MD_NEWBB_ERROR;
-        \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
+    if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+        return _MD_NEWBB_ERROR;
     }
     // Dave_L code
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $topics[] = $row['topic_id'];
     }
     $topics_number = count($topics);
@@ -100,15 +104,13 @@ if (Request::hasVar('submit', 'POST')) {
 
     if ('' !== $topic_list) {
         $sql = 'SELECT post_id FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . ' WHERE topic_id IN (' . $topic_list . ')';
-        $posts = [];
-        $result = $GLOBALS['xoopsDB']->query($sql);
-        if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-            //        return _MD_NEWBB_ERROR;
-            \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-        }
 
+        $posts = [];
+        if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+            return _MD_NEWBB_ERROR;
+        }
         // Dave_L code
-        while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+        while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
             $posts[] = $row['post_id'];
         }
         $posts_number = count($posts);
@@ -119,41 +121,36 @@ if (Request::hasVar('submit', 'POST')) {
         // COPY POSTS TO OTHER FORUM
         if (null !== $store) {
             $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . " SET forum_id=$store WHERE topic_id IN ($topic_list)";
-            if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
 
             $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . " SET forum_id=$store WHERE topic_id IN ($topic_list)";
-            if (!$result = $GLOBALS['xoopsDB']->query($sql)) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
         } else {
             // ARCHIVING POSTS
             if (1 == $archive) {
                 $sql = 'SELECT p.topic_id, p.post_id, t.post_text FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . ' p, ' . $GLOBALS['xoopsDB']->prefix('newbb_posts_text') . " t WHERE p.post_id IN ($post_list) AND p.post_id=t.post_id";
-                $result = $GLOBALS['xoopsDB']->query($sql);
-                if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-                    while ([$topic_id, $post_id, $post_text] = $GLOBALS['xoopsDB']->fetchRow($result)) {
-                        $sql = $GLOBALS['xoopsDB']->query('INSERT INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_archive') . " (topic_id, post_id, post_text) VALUES ($topic_id, $post_id, $post_text)");
-                    }
+                $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+                while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) && ([$topic_id, $post_id, $post_text] = $_xfRow)) {
+                    $sql = $GLOBALS['xoopsDB']->exec('INSERT INTO ' . $GLOBALS['xoopsDB']->prefix('newbb_archive') . " (topic_id, post_id, post_text) VALUES ($topic_id, $post_id, $post_text)");
                 }
             }
             // DELETE POSTS
             $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . " WHERE topic_id IN ($topic_list)";
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$result) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
             // DELETE TOPICS
             $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . " WHERE topic_id IN ($topic_list)";
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$result) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
             // DELETE POSTS_TEXT
             $sql = 'DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_posts_text') . " WHERE post_id IN ($post_list)";
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$result) {
+            if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
                 return _MD_NEWBB_ERROR;
             }
             // SYNC FORUMS AFTER DELETE
@@ -170,7 +167,7 @@ if (Request::hasVar('submit', 'POST')) {
     $tform->addElement(new \XoopsFormLabel(_AM_NEWBB_PRUNE_RESULTS_POSTS, $posts_number));
     $tform->display();
 } else {
-    $sform = new \XoopsThemeForm(_AM_NEWBB_PRUNE_TITLE, 'prune', xoops_getenv('SCRIPT_NAME'));
+    $sform = new \XoopsThemeForm(_AM_NEWBB_PRUNE_TITLE, 'prune', xoops_getenv('SCRIPT_NAME'), 'post', true);
     $sform->setExtra('enctype="multipart/form-data"');
 
     /* Let User select the number of days
@@ -208,11 +205,11 @@ if (Request::hasVar('submit', 'POST')) {
     // PUAJJ I HATE IT, please tidy up
     $sql = "SELECT forum_name, forum_id FROM " . $GLOBALS['xoopsDB']->prefix("newbb_forums") . " ORDER BY forum_id";
     if ($result = $GLOBALS['xoopsDB']->query($sql)) {
-        if ($myrow = $GLOBALS['xoopsDB']->fetchArray($result)) {
+        if ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false)) {
             do {
                 $checkbox->addOption($myrow['forum_id'], $myrow['forum_name']);
                 $radiobox->addOption($myrow['forum_id'], $myrow['forum_name']);
-            } while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result)));
+            } while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false)));
         } else {
             echo "NO FORUMS";
         }

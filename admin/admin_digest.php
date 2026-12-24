@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, https://xoops.org/, http://jp.xoops.org/
  * @author       XOOPS Development Team
@@ -34,6 +34,7 @@ $start = Request::getInt('start', 0, 'GET');
 xoops_cp_header();
 switch ($op) {
     case 'delete':
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $digest_ids = Request::getArray('digest_id', [], 'POST');
         //        $digestHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Digest');
         foreach ($digest_ids as $did => $value) {
@@ -46,21 +47,16 @@ switch ($op) {
         xoops_confirm(['op' => 'digestconfirmed'], 'admin_digest.php', _AM_NEWBB_DIGEST_CONFIRM);
         break;
     case 'digestconfirmed':
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $message = '';
         if ('POST' === Request::getMethod()) {
             //            $digestHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Digest');
 
-            switch ($digestHandler->process(true)) {
-                case 0:
-                    $message = _AM_NEWBB_DIGEST_SENT;
-                    break;
-                case 4:
-                    $message = _AM_NEWBB_DIGEST_NOT_SENT;
-                    break;
-                default:
-                    $message = _AM_NEWBB_DIGEST_FAILED;
-                    break;
-            }
+            $message = match ($digestHandler->process(true)) {
+                0 => _AM_NEWBB_DIGEST_SENT,
+                4 => _AM_NEWBB_DIGEST_NOT_SENT,
+                default => _AM_NEWBB_DIGEST_FAILED,
+            };
         }
         redirect_header('admin_digest.php', 1, $message);
         break;
@@ -81,6 +77,7 @@ switch ($op) {
         echo '<li>' . _AM_NEWBB_DIGEST_HELP_4 . '</li></ul>';
         echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo '<form action="' . xoops_getenv('SCRIPT_NAME') . '" method="post">';
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
         echo "<tr align='center'>";
         echo "<th class='bg3' width='2%'>" . _DELETE . '</th>';
@@ -93,7 +90,7 @@ switch ($op) {
         foreach ($digests as $digest) {
             echo "<tr class='odd' align='left'>";
             echo "<td align='center' ><input type='checkbox' name='digest_id[" . $digest['digest_id'] . "]' value='1' ></td>";
-            echo '<td><strong>#' . $digest['digest_id'] . ' @ ' . formatTimestamp($digest['digest_time']) . '</strong><br>' . str_replace("\n", '<br>', $digest['digest_content']) . '</td>';
+            echo '<td><strong>#' . $digest['digest_id'] . ' @ ' . formatTimestamp($digest['digest_time']) . '</strong><br>' . \str_replace("\n", '<br>', $digest['digest_content']) . '</td>';
             echo '</tr>';
             echo "<tr colspan='2'><td height='2'></td></tr>";
         }

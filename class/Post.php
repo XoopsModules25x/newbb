@@ -29,36 +29,11 @@ use XoopsModules\Newbb;
  */
 class Post extends \XoopsObject
 {
-    public $post_id;
-    public $topic_id;
-    public $forum_id;
-    public $post_time;
-    //        public $poster_ip ;
-    public $poster_ip;
-    public $poster_name;
-    public $subject;
-    public $pid;
-    public $dohtml;
-    public $dosmiley;
-    public $doxcode;
-    public $doimage;
-    public $dobr;
-    public $uid;
-    public $icon;
-    public $attachsig;
-    public $approved;
-    public $post_karma;
-    public $require_reply;
-    public $attachment;
-    public $post_text;
-    public $post_edit;
     //class Post extends \XoopsObject {
     private $attachmentArray = [];
 
     public function __construct()
     {
-        parent::__construct();
-
         $this->initVar('post_id', \XOBJ_DTYPE_INT);
         $this->initVar('topic_id', \XOBJ_DTYPE_INT, 0, true);
         $this->initVar('forum_id', \XOBJ_DTYPE_INT, 0, true);
@@ -99,7 +74,11 @@ class Post extends \XoopsObject
         if (empty($attachment)) {
             $this->attachmentArray = [];
         } else {
-            $this->attachmentArray = @\unserialize(\base64_decode($attachment, true));
+            $decodedAttachment = \base64_decode((string) $attachment, true);
+            $this->attachmentArray = \is_string($decodedAttachment)
+                ? \unserialize($decodedAttachment, ['allowed_classes' => false])
+                : [];
+            $this->attachmentArray = \is_array($this->attachmentArray) ? $this->attachmentArray : [];
         }
 
         return $this->attachmentArray;
@@ -129,8 +108,8 @@ class Post extends \XoopsObject
             $attachmentSave = \base64_encode(\serialize($this->attachmentArray));
         }
         $this->setVar('attachment', $attachmentSave);
-        $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . ' SET attachment=' . $GLOBALS['xoopsDB']->quoteString($attachmentSave) . ' WHERE post_id = ' . $this->getVar('post_id');
-        if (!$result = $GLOBALS['xoopsDB']->queryF($sql)) {
+        $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_posts') . ' SET attachment=' . $GLOBALS['xoopsDB']->quote($attachmentSave) . ' WHERE post_id = ' . $this->getVar('post_id');
+        if (!$result = $GLOBALS['xoopsDB']->exec($sql)) {
             //xoops_error($GLOBALS['xoopsDB']->error());
             return false;
         }
@@ -228,7 +207,7 @@ class Post extends \XoopsObject
             $post_attachment  .= '<br><strong>' . \_MD_NEWBB_ATTACHMENT . '</strong>:';
             $post_attachment  .= '<br><hr size="1" noshade="noshade" ><br>';
             foreach ($attachments as $key => $att) {
-                $file_extension = \ltrim(mb_strrchr($att['name_saved'], '.'), '.');
+                $file_extension = \ltrim(mb_strrchr((string) $att['name_saved'], '.'), '.');
                 $filetype       = $file_extension;
                 if (\file_exists($GLOBALS['xoops']->path($mime_path . '/' . $filetype . '.gif'))) {
                     $icon_filetype = XOOPS_URL . '/' . $mime_path . '/' . $filetype . '.gif';
@@ -236,8 +215,8 @@ class Post extends \XoopsObject
                     $icon_filetype = XOOPS_URL . '/' . $mime_path . '/unknown.gif';
                 }
                 $file_size = @\filesize($GLOBALS['xoops']->path($GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $att['name_saved']));
-                $file_size = \number_format($file_size / 1024, 2) . ' KB';
-                $att['nameDisplay'] = $att['nameDisplay']??'';
+                $file_size = \number_format((float)$file_size / 1024, 2) . ' KB';
+                $att['nameDisplay'] ??= '';
                 if ($GLOBALS['xoopsModuleConfig']['media_allowed']
                     && \in_array(mb_strtolower($file_extension), $image_extensions, true)) {
                     $post_attachment .= '<br><img src="' . $icon_filetype . '" alt="' . $filetype . '" ><strong>&nbsp; ' . $att['nameDisplay'] . '</strong> <small>(' . $file_size . ')</small>';
@@ -332,7 +311,10 @@ class Post extends \XoopsObject
 
         $post_edits = $this->getVar('post_edit');
         if (!empty($post_edits)) {
-            $post_edits = \unserialize(\base64_decode($post_edits, true));
+            $decodedPostEdits = \base64_decode((string) $post_edits, true);
+            $post_edits = \is_string($decodedPostEdits)
+                ? \unserialize($decodedPostEdits, ['allowed_classes' => false])
+                : [];
         }
         if (!\is_array($post_edits)) {
             $post_edits = [];
@@ -359,7 +341,10 @@ class Post extends \XoopsObject
         $post_edit  = '';
         $post_edits = $this->getVar('post_edit');
         if (!empty($post_edits)) {
-            $post_edits = \unserialize(\base64_decode($post_edits, true));
+            $decodedPostEdits = \base64_decode((string) $post_edits, true);
+            $post_edits = \is_string($decodedPostEdits)
+                ? \unserialize($decodedPostEdits, ['allowed_classes' => false])
+                : [];
         }
         if (!isset($post_edits) || !\is_array($post_edits)) {
             $post_edits = [];
@@ -417,7 +402,7 @@ class Post extends \XoopsObject
             $post['text'] = $post_text . '<br>' . $this->displayAttachment();
         }
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $eachposter    = $memberHandler->getUser($this->getVar('uid'));
         if (\is_object($eachposter) && $eachposter->isActive()) {
             if ($newbbConfig['show_realname'] && $eachposter->getVar('name')) {
@@ -430,7 +415,7 @@ class Post extends \XoopsObject
             $post['author'] = $this->getVar('poster_name') ?: $GLOBALS['xoopsConfig']['anonymous'];
         }
 
-        $post['subject'] = \newbbhtmlspecialchars($this->vars['subject']['value']);
+        $post['subject'] = \newbbHtmlspecialchars($this->vars['subject']['value']);
 
         $post['date'] = $this->getVar('post_time');
 
@@ -496,7 +481,7 @@ class Post extends \XoopsObject
         /** @var TopicHandler $topicHandler */
         $topicHandler = Helper::getInstance()->getHandler('Topic');
         if (null === $name_anonymous) {
-            $name_anonymous = \htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
+            $name_anonymous = \htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
         }
 
         require_once \dirname(__DIR__) . '/include/functions.time.php';
@@ -519,7 +504,7 @@ class Post extends \XoopsObject
         $uid = \is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
 
         ++$post_NO;
-        if ('desc' === \mb_strtolower($order)) {
+        if ('desc' === \mb_strtolower((string) $order)) {
             $post_no = $total_posts - ($start + $post_NO) + 1;
         } else {
             $post_no = $start + $post_NO;
@@ -559,6 +544,9 @@ class Post extends \XoopsObject
                 'link'       => $name,
             ];
         }
+        // Anonymous/deleted posters only get the stub above, but the templates read
+        // the full key set (regdate, rank.title, ...). Fill in whatever is missing.
+        $poster = array_merge(newbbPosterDefaults(), $poster);
 
         $posticon = $this->getVar('icon');
         if ($posticon) {
@@ -587,12 +575,12 @@ class Post extends \XoopsObject
                 $edit_ok = ($isAdmin || ($this->checkIdentity() && $this->checkTimelimit('edit_timelimit')));
 
                 if ($edit_ok) {
-                    $thread_buttons['edit']['image'] = \newbbDisplayImage('p_edit', _EDIT);
+                    $thread_buttons['edit']['image'] = \newbbDisplayImage('p_edit', \_EDIT);
                     $thread_buttons['edit']['link']  = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . "/edit.php?{$page_query}";
-                    $thread_buttons['edit']['name']  = _EDIT;
-                    $mod_buttons['edit']['image']    = \newbbDisplayImage('p_edit', _EDIT);
+                    $thread_buttons['edit']['name']  = \_EDIT;
+                    $mod_buttons['edit']['image']    = \newbbDisplayImage('p_edit', \_EDIT);
                     $mod_buttons['edit']['link']     = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . "/edit.php?{$page_query}";
-                    $mod_buttons['edit']['name']     = _EDIT;
+                    $mod_buttons['edit']['name']     = \_EDIT;
                 }
             }
 
@@ -600,12 +588,12 @@ class Post extends \XoopsObject
                 $delete_ok = ($isAdmin || ($this->checkIdentity() && $this->checkTimelimit('delete_timelimit')));
 
                 if ($delete_ok) {
-                    $thread_buttons['delete']['image'] = \newbbDisplayImage('p_delete', _DELETE);
+                    $thread_buttons['delete']['image'] = \newbbDisplayImage('p_delete', \_DELETE);
                     $thread_buttons['delete']['link']  = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . "/delete.php?{$page_query}";
-                    $thread_buttons['delete']['name']  = _DELETE;
-                    $mod_buttons['delete']['image']    = \newbbDisplayImage('p_delete', _DELETE);
+                    $thread_buttons['delete']['name']  = \_DELETE;
+                    $mod_buttons['delete']['image']    = \newbbDisplayImage('p_delete', \_DELETE);
                     $mod_buttons['delete']['link']     = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . "/delete.php?{$page_query}";
-                    $mod_buttons['delete']['name']     = _DELETE;
+                    $mod_buttons['delete']['name']     = \_DELETE;
                 }
             }
             if ($topicHandler->getPermission($forum_id, $topic_status, 'reply')) {
@@ -618,13 +606,13 @@ class Post extends \XoopsObject
                 $thread_buttons['quote']['name']  = \_MD_NEWBB_QUOTE;
             }
         } else {
-            $mod_buttons['edit']['image'] = \newbbDisplayImage('p_edit', _EDIT);
+            $mod_buttons['edit']['image'] = \newbbDisplayImage('p_edit', \_EDIT);
             $mod_buttons['edit']['link']  = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . "/edit.php?{$page_query}";
-            $mod_buttons['edit']['name']  = _EDIT;
+            $mod_buttons['edit']['name']  = \_EDIT;
 
-            $mod_buttons['delete']['image'] = \newbbDisplayImage('p_delete', _DELETE);
+            $mod_buttons['delete']['image'] = \newbbDisplayImage('p_delete', \_DELETE);
             $mod_buttons['delete']['link']  = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . "/delete.php?{$page_query}";
-            $mod_buttons['delete']['name']  = _DELETE;
+            $mod_buttons['delete']['name']  = \_DELETE;
 
             $thread_buttons['reply']['image'] = \newbbDisplayImage('p_reply', \_MD_NEWBB_REPLY);
             $thread_buttons['reply']['link']  = XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . "/reply.php?{$page_query}";
@@ -656,7 +644,7 @@ class Post extends \XoopsObject
 
         if ($GLOBALS['xoopsModuleConfig']['show_sociallinks']) {
             $full_title  = $this->getVar('subject');
-            $clean_title = \preg_replace('/[^A-Za-z0-9-]+/', '+', $this->getVar('subject'));
+            $clean_title = \preg_replace('/[^A-Za-z0-9-]+/', '+', (string) $this->getVar('subject'));
             // BigKev73 - added to make page scroll to the last post
             $full_link = XOOPS_URL . '/modules/newbb/viewtopic.php?post_id=' . $post_id . '#forumpost=' . $post_id;
             //$full_link   = XOOPS_URL . '/modules/newbb/viewtopic.php?post_id=' . $post_id;
@@ -685,10 +673,20 @@ class Post extends \XoopsObject
             $thread_action['social_delicious']['name']   = \_MD_NEWBB_SHARE_DELICIOUS;
             $thread_action['social_delicious']['target'] = '_blank';
 
+            $thread_action['social_digg']['image']  = \newbbDisplayImage('digg', \_MD_NEWBB_SHARE_DIGG);
+            $thread_action['social_digg']['link']   = 'https://digg.com/submit?phase=2&amp;title=' . $full_title . '&amp;url=' . $full_link;
+            $thread_action['social_digg']['name']   = \_MD_NEWBB_SHARE_DIGG;
+            $thread_action['social_digg']['target'] = '_blank';
+
             $thread_action['social_reddit']['image']  = \newbbDisplayImage('reddit', \_MD_NEWBB_SHARE_REDDIT);
             $thread_action['social_reddit']['link']   = 'https://reddit.com/submit?title=' . $full_title . '&amp;url=' . $full_link;
             $thread_action['social_reddit']['name']   = \_MD_NEWBB_SHARE_REDDIT;
             $thread_action['social_reddit']['target'] = '_blank';
+
+            $thread_action['social_wong']['image']  = \newbbDisplayImage('wong', \_MD_NEWBB_SHARE_MRWONG);
+            $thread_action['social_wong']['link']   = 'https://www.mister-wong.de/index.php?action=addurl&bm_url=' . $full_link;
+            $thread_action['social_wong']['name']   = \_MD_NEWBB_SHARE_MRWONG;
+            $thread_action['social_wong']['target'] = '_blank';
         }
 
         $post = [
@@ -698,11 +696,11 @@ class Post extends \XoopsObject
             'post_image'      => $post_image,
             'post_title'      => $post_title,
             // irmtfan $post_title to add highlight keywords
-            'post_text'       => $post_text,
+            'post_text'       => Utility::quoteDirection((string) $post_text),
             'post_attachment' => $post_attachment,
             'post_edit'       => $this->displayPostEdit(),
             'post_no'         => $post_no,
-            'post_signature'  => $this->getVar('attachsig') ? @$poster['signature'] : '',
+            'post_signature'  => $this->getVar('attachsig') ? ($poster['signature'] ?? '') : '',
             //            'poster_ip'       => ($isAdmin && $GLOBALS['xoopsModuleConfig']['show_ip']) ? long2ip($this->getVar('poster_ip')) : '',
             'poster_ip'       => ($isAdmin
                                   && $GLOBALS['xoopsModuleConfig']['show_ip']) ? $this->getVar('poster_ip') : '',

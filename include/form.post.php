@@ -10,7 +10,7 @@
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
@@ -23,6 +23,7 @@ use XoopsModules\Newbb\{
     ModerateHandler,
     Post,
     PostHandler,
+    TemporaryAttachments,
     Topic,
     TopicHandler,
     TypeHandler
@@ -39,7 +40,7 @@ use XoopsModules\Tag\FormTag;
 /** @var PostHandler $postHandler */
 require_once $GLOBALS['xoops']->path('class/xoopsformloader.php');
 
-$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)));
+$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)));
 
 $categoryHandler = Helper::getInstance()->getHandler('Category');
 $categoryObject  = $categoryHandler->get($forumObject->getVar('cat_id'), ['cat_title']);
@@ -59,7 +60,7 @@ if (!$moderateHandler->verifyUser($moderated_id, '', $moderated_forum)) {
     $tage = ($mod[0]['mod_end'] - $mod[0]['mod_start']) / 60 / 60 / 24;
     $msg  = $myts->displayTarea(sprintf(_MD_NEWBB_SUSPEND_TEXT, newbbGetUnameFromId($moderated_id), (int)$tage, $mod[0]['mod_desc'], formatTimestamp($mod[0]['mod_end'])), 1);
     xoops_error($msg, _MD_NEWBB_SUSPEND_NOACCESS);
-    require_once $GLOBALS['xoops']->path('footer.php');
+    require_once XOOPS_ROOT_PATH . '/footer.php';
     exit();
 }
 
@@ -122,7 +123,7 @@ $topic_status = $topicHandler->get(@$topic_id, 'topic_status');
 
 //$filname = XOOPS_URL.$_SERVER['REQUEST_URI'];
 
-$forum_form = new \XoopsThemeForm(htmlspecialchars((string)@$form_title, ENT_QUOTES | ENT_HTML5), 'form_post', XOOPS_URL . '/modules/newbb/post.php', 'post', true);
+$forum_form = new \XoopsThemeForm(htmlspecialchars(@$form_title, ENT_QUOTES | ENT_HTML5), 'form_post', XOOPS_URL . '/modules/newbb/post.php', 'post', true);
 $forum_form->setExtra('enctype="multipart/form-data"');
 
 if ($editby) {
@@ -279,7 +280,7 @@ if ($topicHandler->getPermission($forumObject, $topic_status, 'attach')) {
     $forum_form->addElement($upload_tray);
 }
 
-if (!empty($attachments) && is_array($attachments) && count($attachments)) {
+if (!empty($attachments) && \is_array($attachments) && count($attachments)) {
     $delete_attach_checkbox = new \XoopsFormCheckBox(_MD_NEWBB_THIS_FILE_WAS_ATTACHED_TO_THIS_POST, 'delete_attach[]');
     foreach ($attachments as $key => $attachment) {
         $attach = ' ' . _DELETE . ' <a href=' . XOOPS_URL . '/' . $GLOBALS['xoopsModuleConfig']['dir_attachments'] . '/' . $attachment['name_saved'] . ' rel="external">' . $attachment['nameDisplay'] . '</a><br>';
@@ -289,17 +290,20 @@ if (!empty($attachments) && is_array($attachments) && count($attachments)) {
     unset($delete_attach_checkbox);
 }
 
-if (!empty($attachments_tmp) && is_array($attachments_tmp) && count($attachments_tmp)) {
+if (!empty($attachments_tmp) && \is_array($attachments_tmp) && count($attachments_tmp)) {
     $delete_attach_checkbox = new \XoopsFormCheckBox(_MD_NEWBB_REMOVE, 'delete_tmp[]');
     $url_prefix             = str_replace(XOOPS_ROOT_PATH, XOOPS_URL, XOOPS_CACHE_PATH);
     foreach ($attachments_tmp as $key => $attachment) {
-        $attach = ' <a href="' . $url_prefix . '/' . $attachment[0] . '" rel="external">' . $attachment[1] . '</a><br>';
+        $attach = ' <a href="' . $url_prefix . '/' . rawurlencode($attachment[0]) . '" rel="external">' . htmlspecialchars($attachment[1], ENT_QUOTES | ENT_HTML5) . '</a><br>';
         $delete_attach_checkbox->addOption($key, $attach);
     }
     $forum_form->addElement($delete_attach_checkbox);
     unset($delete_attach_checkbox);
-    $attachments_tmp = base64_encode(serialize($attachments_tmp));
-    $forum_form->addElement(new \XoopsFormHidden('attachments_tmp', $attachments_tmp));
+    $attachmentsFormId = empty($attachmentsFormId) ? TemporaryAttachments::newFormId() : $attachmentsFormId;
+    TemporaryAttachments::save($attachmentsFormId, $attachments_tmp);
+    $forum_form->addElement(new \XoopsFormHidden('attachments_tmp', $attachmentsFormId));
+} elseif (!empty($attachmentsFormId)) {
+    TemporaryAttachments::clear($attachmentsFormId);
 }
 $radiobox = null;
 if ($GLOBALS['xoopsModuleConfig']['enable_karma'] || $GLOBALS['xoopsModuleConfig']['allow_require_reply']) {
@@ -309,7 +313,7 @@ if ($GLOBALS['xoopsModuleConfig']['enable_karma'] || $GLOBALS['xoopsModuleConfig
         $radiobox->addOption('require_reply', _MD_NEWBB_REQUIRE_REPLY);
     }
     if ($GLOBALS['xoopsModuleConfig']['enable_karma']) {
-        $karmas = array_map('\trim', explode(',', $GLOBALS['xoopsModuleConfig']['karma_options']));
+        $karmas = array_map('\trim', explode(',', (string) $GLOBALS['xoopsModuleConfig']['karma_options']));
         if (count($karmas) > 1) {
             foreach ($karmas as $karma) {
                 $karma_array[(string)$karma] = (int)$karma;

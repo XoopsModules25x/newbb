@@ -40,6 +40,7 @@ class GroupPermForm extends \XoopsGroupPermForm
     /**
      * @return string
      */
+    #[\Override]
     public function render()
     {
         // load all child ids for javascript codes
@@ -48,9 +49,9 @@ class GroupPermForm extends \XoopsGroupPermForm
             $this->_loadAllChildItemIds($item_id, $this->_itemTree[$item_id]['allchild']);
         }
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $glist         = $memberHandler->getGroupList();
         foreach (\array_keys($glist) as $i) {
             // get selected item id(s) for each group
@@ -61,8 +62,8 @@ class GroupPermForm extends \XoopsGroupPermForm
             unset($ele);
         }
         $tray = new \XoopsFormElementTray('');
-        $tray->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
-        $tray->addElement(new \XoopsFormButton('', 'reset', _CANCEL, 'reset'));
+        $tray->addElement(new \XoopsFormButton('', 'submit', \_SUBMIT, 'submit'));
+        $tray->addElement(new \XoopsFormButton('', 'reset', \_CANCEL, 'reset'));
         $this->addElement($tray);
         $ret      = '<br><strong>' . $this->getTitle() . '</strong><br>' . $this->_permDesc . '<br>';
         $ret      .= "<form name='" . $this->getName() . "' id='" . $this->getName() . "' action='" . $this->getAction() . "' method='" . $this->getMethod() . "'" . $this->getExtra() . ">\n<table width='100%' class='outer' cellspacing='1' valign='top'>\n";

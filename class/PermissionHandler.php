@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -38,7 +38,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
      * @param \XoopsDatabase|null $db
      * @param Helper|null $helper
      */
-    public function __construct(\XoopsDatabase $db = null, $helper = null)
+    public function __construct(?\XoopsDatabase $db = null, $helper = null)
     {
         $this->cacheHelper = new Cache('newbb');
         if (null === $helper) {
@@ -59,7 +59,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
         if (!isset($this->_handler[$name])) {
             //            $className             = '\\XoopsModules\\Newbb\\Permission' . \ucfirst($name) . 'Handler';
             //            $this->_handler[$name] = new $className($this->db);
-            $this->_handler[$name] = $this->helper->getHandler('Permission' . \ucfirst($name));
+            $this->_handler[$name] = $this->helper->getHandler('Permission' . \ucfirst((string) $name));
         }
 
         return $this->_handler[$name];
@@ -74,6 +74,25 @@ class PermissionHandler extends \XoopsGroupPermHandler
         $handler = $this->loadHandler('Forum');
 
         return $handler->getValidPerms($fullname);
+    }
+
+    /**
+     * Invalidate every cached permission table.
+     *
+     * createPermData() writes one flat cache key per gperm name
+     * ("permission_forum_reply", "permission_category_access", ...), so each
+     * key must be deleted individually — XoopsCache has no wildcard delete,
+     * and deleting "permission_forum" alone leaves every real key stale.
+     */
+    public function clearCachedPermissions(): void
+    {
+        $names   = $this->getValidForumPerms(true);
+        $names[] = 'forum_all';
+        $names[] = 'category_access';
+        $names[] = 'category_all';
+        foreach ($names as $name) {
+            $this->cacheHelper->delete('permission_' . $name);
+        }
     }
 
     /**
@@ -96,7 +115,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
      */
     public function deleteByForum($forum_id)
     {
-        $this->cacheHelper->delete('permission_forum');
+        $this->clearCachedPermissions();
         $handler = $this->loadHandler('Forum');
 
         return $handler->deleteByForum($forum_id);
@@ -108,7 +127,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
      */
     public function deleteByCategory($cat_id)
     {
-        $this->cacheHelper->delete('permission_category');
+        $this->clearCachedPermissions();
         $handler = $this->loadHandler('Category');
 
         return $handler->deleteByCategory($cat_id);
@@ -121,7 +140,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
      */
     public function setCategoryPermission($category, array $groups = [])
     {
-        $this->cacheHelper->delete('permission_category');
+        $this->clearCachedPermissions();
         $handler = $this->loadHandler('Category');
 
         return $handler->setCategoryPermission($category, $groups);
@@ -192,7 +211,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
             return $ret;
         }
 
-        if (!$_cachedPerms = $this->loadPermData($perm_name, $type)) {
+        if (!$_cachedPerms = $this->loadPermData($perm_name)) {
             return $ret;
         }
 
@@ -240,7 +259,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
             $modid = $xoopsModule->getVar('mid');
         } else {
             /** @var \XoopsModuleHandler $moduleHandler */
-            $moduleHandler = \xoops_getHandler('module');
+            $moduleHandler = xoops_getHandler('module');
             $module        = $moduleHandler->getByDirname('newbb');
             $modid         = $module->getVar('mid');
             unset($module);
@@ -248,7 +267,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
 
         if (\in_array($perm_name, ['forum_all', 'category_all'], true)) {
             /** @var \XoopsMemberHandler $memberHandler */
-            $memberHandler = \xoops_getHandler('member');
+            $memberHandler = xoops_getHandler('member');
             $groups        = \array_keys($memberHandler->getGroupList());
 
             $type = ('category_all' === $perm_name) ? 'Category' : 'Forum';
@@ -259,7 +278,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
                 $perms[$perm_name][$item_id] = $groups;
             }
         } else {
-            $grouppermHandler = \xoops_getHandler('groupperm');
+            $grouppermHandler = xoops_getHandler('groupperm');
             $criteria         = new \CriteriaCompo(new \Criteria('gperm_modid', $modid));
             if (!empty($perm_name) && 'forum_all' !== $perm_name && 'category_all' !== $perm_name) {
                 $criteria->add(new \Criteria('gperm_name', $perm_name));
@@ -309,7 +328,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
                 $mid = $GLOBALS['xoopsModule']->getVar('mid');
             } else {
                 /** @var \XoopsModuleHandler $moduleHandler */
-                $moduleHandler = \xoops_getHandler('module');
+                $moduleHandler = xoops_getHandler('module');
                 $mod           = $moduleHandler->getByDirname('newbb');
                 $mid           = $mod->getVar('mid');
                 unset($mod);
@@ -318,7 +337,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
         if ($this->myCheckRight($perm, $itemid, $groupid, $mid)) {
             return true;
         }
-        $this->cacheHelper->delete('permission');
+        $this->clearCachedPermissions();
         $this->addRight($perm, $itemid, $groupid, $mid);
 
         return true;
@@ -368,21 +387,26 @@ class PermissionHandler extends \XoopsGroupPermHandler
      */
     public function deleteRight($perm, $itemid, $groupid, $mid = null)
     {
-        $this->cacheHelper->delete('permission');
+        $this->clearCachedPermissions();
         if (null === $mid) {
             if (\is_object($GLOBALS['xoopsModule']) && 'newbb' === $GLOBALS['xoopsModule']->getVar('dirname')) {
                 $mid = $GLOBALS['xoopsModule']->getVar('mid');
             } else {
                 /** @var \XoopsModuleHandler $moduleHandler */
-                $moduleHandler = \xoops_getHandler('module');
+                $moduleHandler = xoops_getHandler('module');
                 $mod           = $moduleHandler->getByDirname('newbb');
                 $mid           = $mod->getVar('mid');
                 unset($mod);
             }
         }
-        if (\is_callable('parent::deleteRight')) {
-            return parent::deleteRight($perm, $itemid, $groupid, $mid);
-        }
+//        if (\is_callable('parent::deleteRight')) {
+//            return parent::deleteRight($perm, $itemid, $groupid, $mid);
+//        }
+
+        // Directly call the parent method
+//        if (method_exists(get_parent_class($this), 'deleteRight')) {
+//            return parent::deleteRight($perm, $itemid, $groupid, $mid);
+//        }
         $criteria = new \CriteriaCompo(new \Criteria('gperm_name', $perm));
         $criteria->add(new \Criteria('gperm_groupid', $groupid));
         $criteria->add(new \Criteria('gperm_itemid', $itemid));
@@ -405,7 +429,7 @@ class PermissionHandler extends \XoopsGroupPermHandler
      */
     public function applyTemplate($forum, $mid = 0)
     {
-        $this->cacheHelper->delete('permission_forum');
+        $this->clearCachedPermissions();
         $handler = $this->loadHandler('Forum');
 
         return $handler->applyTemplate($forum, $mid);

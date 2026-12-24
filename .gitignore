@@ -1,5 +1,88 @@
-# no backup files, editor temp
+# .gitignore — XOOPS module DevOps baseline
+# xoops-overlay:profile=core27
+#
+# Keeps dependencies, build output, tool caches, and local/IDE/OS files out of git.
+# Release ZIP exclusions are handled by .gitattributes `export-ignore`, not here.
+#
+
+# --- IDE / editor ---
+/.idea/
+/.vscode/
+*.code-workspace
+*.iml
+*.swp
+*.swo
 *~
 \#*
+\#*\#
+.#*
 *.bak
+*.orig
+*.rej
 
+# --- OS files ---
+.DS_Store
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+desktop.ini
+
+# --- Dependencies ---
+/vendor/
+/node_modules/
+composer.lock
+package-lock.json
+
+# --- Build, reports & coverage ---
+/.build/
+/build/
+/coverage/
+/docs/api/
+/htmlcov/
+/reports/
+/tests/_output/
+/tests/coverage/
+*.lcov
+
+# --- Tool caches (specific names — avoid *.cache / *.neon wildcards) ---
+/.php-cs-fixer.cache
+/.php_cs.cache
+/.php_cs
+/.phpunit.result.cache
+/.phpunit.cache/
+/.phpstan.cache/
+/.psalm.cache/
+/.rector-cache/
+/.rector.cache
+/.scannerwork/
+
+# --- Local overrides of committed *.dist configs ---
+/.php-cs-fixer.php
+/phpunit.xml
+/psalm.xml
+
+# --- Environment, logs & secrets ---
+.env
+.env.*
+!.env.example
+!.env.dist
+*.log
+
+# --- XOOPS / Smarty runtime (inside the module checkout) ---
+/templates_c/
+
+# --- Baseline / overlay installer conflict artifacts ---
+*.overlay-new
+
+# Local Qodana results and caches
+/.qodana/
+
+# Local analysis output
+/phpstan_analysis.txt
+/phpunitgen.txt
+
+# --- private working folders ---
+00/

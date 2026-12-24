@@ -1,0 +1,924 @@
+-
+    stats_id: 0
+    stats_value: 27
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 0
+    stats_value: 129
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 0
+    stats_value: 4832
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 0
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 1
+    stats_value: 5
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 1
+    stats_value: 15
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 1
+    stats_value: 975
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 1
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 2
+    stats_value: 3
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 2
+    stats_value: 17
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 2
+    stats_value: 342
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 2
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 3
+    stats_value: 3
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 3
+    stats_value: 10
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 3
+    stats_value: 619
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 3
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 4
+    stats_value: 2
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 4
+    stats_value: 16
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 4
+    stats_value: 335
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 4
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 5
+    stats_value: 2
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 5
+    stats_value: 6
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 5
+    stats_value: 1139
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 5
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 6
+    stats_value: 4
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 6
+    stats_value: 27
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 6
+    stats_value: 554
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 6
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 7
+    stats_value: 3
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 7
+    stats_value: 12
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 7
+    stats_value: 328
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 7
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 8
+    stats_value: 2
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 8
+    stats_value: 6
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 8
+    stats_value: 125
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 8
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 9
+    stats_value: 2
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 9
+    stats_value: 7
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 9
+    stats_value: 149
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 9
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 10
+    stats_value: 1
+    stats_type: 0
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 0
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 0
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 0
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 10
+    stats_value: 13
+    stats_type: 1
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 1
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 1
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 1
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'
+-
+    stats_id: 10
+    stats_value: 266
+    stats_type: 3
+    stats_period: 0
+    time_update: today
+    time_format: ''
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 3
+    stats_period: 1
+    time_update: today
+    time_format: '%Y%j'
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 3
+    stats_period: 2
+    time_update: today
+    time_format: '%Y%u'
+-
+    stats_id: 10
+    stats_value: 0
+    stats_type: 3
+    stats_period: 3
+    time_update: today
+    time_format: '%Y%m'

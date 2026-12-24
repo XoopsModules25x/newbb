@@ -13,7 +13,7 @@ namespace XoopsModules\Newbb;
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       phppp (D.J., infomax@gmail.com)
  * @author       XOOPS Development Team
@@ -27,8 +27,8 @@ if (!\class_exists('ObjectTree')) {
     class ObjectTree extends \XoopsObjectTree
     {
         /**
-         * @param      $objectArr
-         * @param null $rootId
+         * @param array       $objectArr
+         * @param string|null $rootId
          */
         public function __construct($objectArr, $rootId = null)
         {
@@ -144,7 +144,7 @@ if (!\class_exists('ObjectTree')) {
             $extra = ''
         ) { //makeSelBox($name, $prefix = '-', $selected = '', $EmptyOption = false, $key = 0)
             $trace = \debug_backtrace(\DEBUG_BACKTRACE_IGNORE_ARGS, 1);
-            \trigger_error("makeSelBox() is deprecated since 2.5.9, please use makeSelectElement(), accessed from {$trace[0]['file']} line {$trace[0]['line']},");
+            \trigger_error("makeSelBox() is deprecated since 2.5.9, please use makeSelectElement(), accessed from {$trace[0]['file']} line {$trace[0]['line']},", E_USER_DEPRECATED);
 
             $ret = '<select name=' . $name . '>';
             if (!empty($addEmptyOption)) {

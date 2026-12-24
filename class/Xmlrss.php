@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -106,13 +106,13 @@ class Xmlrss
      */
     public function cleanup($text, $trim = 0)
     {
-        if ('utf-8' === \mb_strtolower($this->xml_encoding) && \strncasecmp(_CHARSET, $this->xml_encoding, 5)) {
+        if ('utf-8' === \mb_strtolower((string) $this->xml_encoding) && \strncasecmp(_CHARSET, (string) $this->xml_encoding, 5)) {
             $text = \XoopsLocal::convert_encoding($text, 'utf-8');
         }
         if (!empty($trim)) {
             $text = \xoops_substr($text, 0, (int)$trim);
         }
-        $text = \htmlspecialchars((string)$text, \ENT_QUOTES);
+        $text = \htmlspecialchars((string) $text, \ENT_QUOTES | ENT_HTML5);
 
         return $text;
     }

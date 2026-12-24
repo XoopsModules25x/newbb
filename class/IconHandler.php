@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -161,7 +161,7 @@ class IconHandler
      * @param         $image
      * @param string  $alt
      * @param string  $extra
-     * @return mixed
+     * @return string
      */
     public function getImage($image, $alt = '', $extra = '')
     {
@@ -181,7 +181,7 @@ class IconHandler
         $this->setImage($image, $alt, $extra);
         // START hacked by irmtfan - improve function to CSS3 buttons - add alt and title attributes - use span instead of button to support IE7&8
         $tag = 'span';
-        if ("class='forum_icon'" === $extra && \in_array(mb_substr($image, 0, 2), ['t_', 'p_', 'up'], true)) {
+        if ("class='forum_icon'" === $extra && \in_array(mb_substr((string) $image, 0, 2), ['t_', 'p_', 'up'], true)) {
             $extra = "class='forum_icon forum_button'";
         }
 
@@ -205,7 +205,7 @@ class IconHandler
      */
     public function render()
     {
-        //$this->template->assign_by_ref("image", $this->images);
+        //$this->template->assignByRef("image", $this->images);
         $this->template->assign($this->images);
 
         return \count($this->images);

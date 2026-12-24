@@ -13,7 +13,7 @@ namespace XoopsModules\Newbb;
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       phppp (D.J., infomax@gmail.com)
  * @author       XOOPS Development Team
@@ -72,14 +72,12 @@ class Tree extends XoopsTree
     }
 
     // returns an array of first child objects for a given id($sel_id)
-
     /**
-     * @param mixed  $postTree_array
      * @param int    $pid
      * @param string $prefix
      * @return bool
      */
-    public function getPostTree(&$postTree_array, $pid = 0, $prefix = '&nbsp;&nbsp;')
+    public function getPostTree(mixed &$postTree_array, $pid = 0, $prefix = '&nbsp;&nbsp;')
     {
         if (!\is_array($postTree_array)) {
             $postTree_array = [];

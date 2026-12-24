@@ -1,4 +1,4 @@
-<{if $topic_resultform}>
+<{if isset($topic_resultform)}>
     <{$topic_resultform}>
 <{else}>
 <div class="poll outer">
@@ -10,7 +10,7 @@
     </div>
     <div class="clear"></div>
     <div class="forum_table">
-        <{foreach item=option from=$poll.options}>
+        <{foreach item=option from=$poll.options|default:null}>
             <div class="forum_row">
                 <div class="poll_text even"><{$option.text}></div>
                 <div class="poll_col2 odd" ><{$option.image}> <{$option.percent}></div>

@@ -10,16 +10,17 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, https://xoops.org/, http://jp.xoops.org/
  * @author       XOOPS Development Team
  */
 
 use Xmf\Request;
+use Xoops\ModuleTools\Common\TestdataButtons;
 use Xmf\Module\Admin;
 use XoopsModules\Newbb\{
-    Common\TestdataButtons,
+    Common\TestdataButtons as LocalTestdataButtons,
     Helper,
     Utility
 };
@@ -47,7 +48,7 @@ function newbb_admin_mkdir($target, $mode = 0777)
     $target = str_replace('..', '', $target);
 
     // https://www.php.net/manual/en/function.mkdir.php
-    return is_dir($target) || (newbb_admin_mkdir(dirname($target), $mode) && (!mkdir($target, $mode) && !is_dir($target)));
+    return is_dir($target) || (newbb_admin_mkdir(dirname($target), $mode) && (!is_dir($target) && !mkdir($target, $mode) && !is_dir($target)));
 }
 
 /**
@@ -65,36 +66,69 @@ function newbb_admin_chmod($target, $mode = 0777)
 /**
  * @return array
  */
+function getPhpInfo($section = INFO_GENERAL)
+{
+    static $infoCache = [];
+
+    if (!isset($infoCache[$section])) {
+        ob_start();
+        phpinfo($section);
+        $infoCache[$section] = ob_get_clean();
+    }
+
+    return $infoCache[$section];
+}
+
+/**
+ * @return array
+ */
 function newbb_getImageLibs()
 {
     $imageLibs = [];
-    //    unset($output, $status);
-    if (1 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
-        $path = empty($GLOBALS['xoopsModuleConfig']['path_magick']) ? '' : $GLOBALS['xoopsModuleConfig']['path_magick'] . '/';
-        @exec($path . 'convert -version', $output, $status);
-        if (empty($status) && !empty($output) && preg_match("/imagemagick[ \t]+([0-9\.]+)/i", $output[0], $matches)) {
-            $imageLibs['imagemagick'] = $matches[0];
-        }
 
-        unset($output, $status);
-    }
-    if (2 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
-        $path = empty($GLOBALS['xoopsModuleConfig']['path_netpbm']) ? '' : $GLOBALS['xoopsModuleConfig']['path_netpbm'] . '/';
-        @exec($path . 'jpegtopnm -version 2>&1', $output, $status);
-        if (empty($status) && !empty($output) && preg_match("/netpbm[ \t]+([0-9\.]+)/i", $output[0], $matches)) {
-            $imageLibs['netpbm'] = $matches[0];
-        }
-        unset($output, $status);
-    }
-
+    // Check for GD library
     if (function_exists('gd_info')) {
         $tmpInfo         = gd_info();
         $imageLibs['gd'] = $tmpInfo['GD Version'];
     }
 
+    $info = (array)getPhpInfo();
+
+    // Check for ImageMagick
+    if (1 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
+        if (preg_match("/ImageMagick\s+([0-9\.]+)/i", implode(" ", $info), $matches)) {
+            $imageLibs['imagemagick'] = $matches[1];
+        }
+    }
+
+    // Check for NetPBM
+    if (2 == $GLOBALS['xoopsModuleConfig']['image_lib'] || 0 == $GLOBALS['xoopsModuleConfig']['image_lib']) {
+        if (preg_match("/netpbm\s+([0-9\.]+)/i", implode(" ", $info), $matches)) {
+            $imageLibs['netpbm'] = $matches[1];
+        }
+    }
+
     return $imageLibs;
 }
 
+
+$op = Request::getCmd('op', Request::getCmd('op', '', 'GET'), 'POST');
+if (in_array($op, ['hide_buttons', 'show_buttons'], true)) {
+    if ('POST' !== Request::getMethod()) {
+        xoops_cp_header();
+        $label = $op === 'hide_buttons' ? _CO_NEWBB_HIDE_SAMPLEDATA_BUTTONS : _CO_NEWBB_SHOW_SAMPLEDATA_BUTTONS;
+        xoops_confirm(['op' => $op], 'index.php', $label);
+        require __DIR__ . '/admin_footer.php';
+        return;
+    }
+    Utility::requireFormToken();
+    if ('hide_buttons' === $op) {
+        LocalTestdataButtons::hideButtons();
+    } else {
+        LocalTestdataButtons::showButtons();
+    }
+    return;
+}
 xoops_cp_header();
 
 $imageLibs = newbb_getImageLibs();
@@ -120,6 +154,11 @@ if ($postmaxsize_iniphp < $memlimit_iniphp) {
 }
 
 $adminObject->addInfoBox(_AM_NEWBB_PREFERENCES);
+$templateNotice = $helper->getHandler('PermissionForum')->getTemplateNotice();
+if (null !== $templateNotice) {
+    $adminObject->addInfoBoxLine($templateNotice, 'information');
+}
+
 // START irmtfan better poll module display link and version - check if xoops poll module is available
 if ($isOK) {
     $pollLink = _AM_NEWBB_AVAILABLE . ': ';
@@ -136,7 +175,7 @@ $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_IMAGEMAGICK . ' %s', array_key_ex
 $adminObject->addInfoBoxLine(sprintf('NetPBM' . ': %s', array_key_exists('netpbm', $imageLibs) ? _AM_NEWBB_AUTODETECTED . $imageLibs['netpbm'] : _AM_NEWBB_NOTAVAILABLE));
 $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_GDLIB . ' %s', array_key_exists('gd', $imageLibs) ? _AM_NEWBB_AUTODETECTED . $imageLibs['gd'] : _AM_NEWBB_NOTAVAILABLE));
 $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_UPLOAD . ' %s', $uploadlimit));
-$adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_INDEX_PDF_PAGE . '', ''));
+$adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_INDEX_PDF_PAGE, ''));
 
 $adminObject->addInfoBox(_AM_NEWBB_BOARDSUMMARY);
 $adminObject->addInfoBoxLine(sprintf(_AM_NEWBB_TOTALTOPICS . ': %s', getTotalTopics()));
@@ -157,17 +196,7 @@ $adminObject->displayNavigation(basename(__FILE__));
 
 //------------- Test Data Buttons ----------------------------
 if ($helper->getConfig('displaySampleButton')) {
-    TestdataButtons::loadButtonConfig($adminObject);
-    $adminObject->displayButton('left', '');
-}
-$op = Request::getString('op', 0, 'GET');
-switch ($op) {
-    case 'hide_buttons':
-        TestdataButtons::hideButtons();
-        break;
-    case 'show_buttons':
-        TestdataButtons::showButtons();
-        break;
+    echo TestdataButtons::renderHtml($helper);
 }
 //------------- End Test Data Buttons ----------------------------
 
@@ -191,19 +220,12 @@ function return_bytes($sizeAsString, $b = false)
         $base   = log($sizeAsString) / log(1024);
         $suffix = ['', 'KB', 'MB', 'GB', 'TB'];
 
-        return round(pow(1024, $base - floor($base))) . ' ' . $suffix[(int)floor($base)];
+        return round(1024 ** ($base - floor($base))) . ' ' . $suffix[(int)floor($base)];
     }
-    switch (mb_substr($sizeAsString, -1)) {
-        case 'M':
-        case 'm':
-            return (int)$sizeAsString * 1048576;
-        case 'K':
-        case 'k':
-            return (int)$sizeAsString * 1024;
-        case 'G':
-        case 'g':
-            return (int)$sizeAsString * 1073741824;
-        default:
-            return $sizeAsString;
-    }
+    return match (mb_substr((string) $sizeAsString, -1)) {
+        'M', 'm' => (int)$sizeAsString * 1048576,
+        'K', 'k' => (int)$sizeAsString * 1024,
+        'G', 'g' => (int)$sizeAsString * 1073741824,
+        default => $sizeAsString,
+    };
 }

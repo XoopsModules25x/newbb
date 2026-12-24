@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -25,13 +25,12 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
      * @param $text
      * @return array|string|string[]|null
      */
-    function newbbhtmlspecialchars($text)
+    function newbbHtmlspecialchars($text)
     {
         return preg_replace(['/&amp;/i', '/&nbsp;/i'], ['&', '&amp;nbsp;'], htmlspecialchars((string)$text, ENT_QUOTES | ENT_HTML5));
     }
 
     /**
-     * @param mixed $text
      * @param int   $html
      * @param int   $smiley
      * @param int   $xcode
@@ -39,13 +38,13 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
      * @param int   $br
      * @return mixed
      */
-    function &newbbDisplayTarea(&$text, $html = 0, $smiley = 1, $xcode = 1, $image = 1, $br = 1)
+    function &newbbDisplayTarea(mixed &$text, $html = 0, $smiley = 1, $xcode = 1, $image = 1, $br = 1)
     {
         global $myts;
 
         if (1 !== $html) {
             // html not allowed
-            $text = newbbhtmlspecialchars($text);
+            $text = newbbHtmlspecialchars($text);
         }
         $text = $myts->codePreConv($text, $xcode); // Ryuji_edit(2003-11-18)
         $text = $myts->makeClickable($text);
@@ -77,7 +76,7 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
      */
     function newbbHtml2text($document)
     {
-        $text = strip_tags($document);
+        $text = strip_tags((string) $document);
 
         return $text;
     }
@@ -148,9 +147,13 @@ if (!defined('NEWBB_FUNCTIONS_RENDER')) {
             return $iconHandler;
         }
 
-        //        if (!class_exists('IconHandler')) {
-        //            require_once \dirname(__DIR__) . '/class/icon.php';
-        //        }
+        // Fallback when the module autoloader is not registered in this render
+        // context (e.g. a newbb block rendered from the homepage/theme). The class
+        // file is class/IconHandler.php — the old commented include pointed at a
+        // stale lowercase filename, which is why it was disabled.
+        if (!class_exists(IconHandler::class)) {
+            require_once \dirname(__DIR__) . '/class/IconHandler.php';
+        }
 
         $iconHandler           = IconHandler::getInstance();
         $iconHandler->template = $xoTheme->template;

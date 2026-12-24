@@ -10,41 +10,30 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, https://xoops.org/, http://jp.xoops.org/
  * @author       XOOPS Development Team
  */
 
 use Xmf\Request;
+use XoopsModules\Newbb\{
+    Helper,
+    Utility
+};
 
 require_once __DIR__ . '/admin_header.php';
 
-$op = $op = Request::getString('op', Request::getCmd('op', '', 'POST'), 'GET'); //!empty($_GET['op'])? $_GET['op'] : (!empty($_POST['op'])?$_POST['op']:"");
+$op = Request::getCmd('op', '', 'POST');
 
 switch ($op) {
     case 'delvotes':
-        $rid      = Request::getInt('rid', 0, 'GET');
-        $topic_id = Request::getInt('topic_id', 0, 'GET');
-        $sql      = $GLOBALS['xoopsDB']->queryF('DELETE FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_votedata') . " WHERE ratingid = $rid");
-        $GLOBALS['xoopsDB']->query($sql);
-
-        $query      = 'SELECT rating FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_votedata') . ' WHERE topic_id = ' . $topic_id . ' ';
-        $voteresult = $GLOBALS['xoopsDB']->query($query);
-        if (!$GLOBALS['xoopsDB']->isResultSet($voteresult)) {
-            \trigger_error("Query Failed! SQL: $query- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-        }
-        $votesDB     = $GLOBALS['xoopsDB']->getRowsNum($voteresult);
-        $totalrating = 0;
-        while ([$rating] = $GLOBALS['xoopsDB']->fetchRow($voteresult)) {
-            $totalrating += $rating;
-        }
-        $finalrating = $totalrating / $votesDB;
-        $finalrating = number_format($finalrating, 4);
-        $sql         = sprintf('UPDATE `%s` SET rating = %u, votes = %u WHERE topic_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_topics'), $finalrating, $votesDB, $topic_id);
-        $GLOBALS['xoopsDB']->queryF($sql);
-
-        redirect_header('admin_votedata.php', 1, _AM_NEWBB_VOTEDELETED);
+        Utility::requireFormToken();
+        $deleted = $helper->getHandler('Rate')->deleteVote(
+            Request::getInt('rid', 0, 'POST'),
+            Request::getInt('topic_id', 0, 'POST')
+        );
+        redirect_header('admin_votedata.php', 1, $deleted ? _AM_NEWBB_VOTEDELETED : _AM_NEWBB_DATABASEERROR);
         break;
     case 'main':
     default:
@@ -53,28 +42,22 @@ switch ($op) {
         $uservotes     = '0';
 
         $sql     = 'SELECT * FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_votedata') . ' ORDER BY ratingtimestamp DESC';
-        $results = $GLOBALS['xoopsDB']->query($sql, 20, $start);
-        if (!$GLOBALS['xoopsDB']->isResultSet($results)) {
-            \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-        }
-        $votes = $GLOBALS['xoopsDB']->getRowsNum($results);
+        $results = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql, 20, $start);
+        $votes   = (($GLOBALS['xoopsDB']->isResultSet($results) && ($results instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->getRowsNum($results) : 0);
 
-        $sql     = 'SELECT rating FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_votedata') . ' ';
-        $result2 = $GLOBALS['xoopsDB']->query($sql, 20, $start);
-        if (!$GLOBALS['xoopsDB']->isResultSet($result2)) {
-            \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-        }
-        $uservotes     = $GLOBALS['xoopsDB']->getRowsNum($result2);
+        $sql           = 'SELECT rating FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_votedata') . ' ';
+        $result2       = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql, 20, $start);
+        $uservotes     = (($GLOBALS['xoopsDB']->isResultSet($result2) && ($result2 instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->getRowsNum($result2) : 0);
         $useravgrating = 0;
 
-        while ([$rating2] = $GLOBALS['xoopsDB']->fetchRow($result2)) {
+        while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result2) && ($result2 instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result2) : false)) && ([$rating2] = $_xfRow)) {
             //            $useravgrating = $useravgrating + $rating2;
             $useravgrating += $rating2;
         }
         if ($useravgrating > 0) {
             //            $useravgrating = $useravgrating / $uservotes;
             $useravgrating /= $uservotes;
-            $useravgrating = number_format($useravgrating, 2);
+            $useravgrating = number_format((float)$useravgrating, 2);
         }
 
         xoops_cp_header();
@@ -101,13 +84,9 @@ switch ($op) {
         if (0 == $votes) {
             echo "<tr><td align='center' colspan='7' class='head'>" . _AM_NEWBB_VOTE_NOVOTES . '</td></tr>';
         }
-        while ([$ratingid, $topic_id, $ratinguser, $rating, $ratinghostname, $ratingtimestamp] = $GLOBALS['xoopsDB']->fetchRow($results)) {
-            $sql    = 'SELECT topic_title FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . ' WHERE topic_id=' . $topic_id . ' ';
-            $result = $GLOBALS['xoopsDB']->query($sql);
-            if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-                \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-            }
-            $down_array = $GLOBALS['xoopsDB']->fetchArray($result);
+        while (\is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($results) && ($results instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($results) : false)) && ([$ratingid, $topic_id, $ratinguser, $rating, $ratinghostname, $ratingtimestamp] = $_xfRow)) {
+            $sql        = 'SELECT topic_title FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . ' WHERE topic_id=' . $topic_id . ' ';
+            $down_array = ((($_xoopsFetchResult = $GLOBALS['xoopsDB']->query($sql)) && $GLOBALS['xoopsDB']->isResultSet($_xoopsFetchResult) && ($_xoopsFetchResult instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($_xoopsFetchResult) : false);
 
             $formatted_date = formatTimestamp($ratingtimestamp, _DATESTRING);
             $ratinguname    = newbbGetUnameFromId($ratinguser, $GLOBALS['xoopsModuleConfig']['show_realname']);
@@ -116,10 +95,18 @@ switch ($op) {
         <td class='head' align='center'>$ratingid</td>\n
         <td class='even' align='center'>$ratinguname</td>\n
         <td class='even' align='center' >$ratinghostname</td>\n
-        <td class='even' align='left'><a href='" . XOOPS_URL . '/modules/newbb/viewtopic.php?topic_id=' . $topic_id . "' target='topic'>" . htmlspecialchars((string)(isset($down_array['topic_title'])??''), ENT_QUOTES | ENT_HTML5) . "</a></td>\n
+        <td class='even' align='left'><a href='" . XOOPS_URL . '/modules/newbb/viewtopic.php?topic_id=' . $topic_id . "' target='topic'>" . htmlspecialchars($down_array['topic_title'] ?? '', ENT_QUOTES | ENT_HTML5) . "</a></td>\n
         <td class='even' align='center'>$rating</td>\n
         <td class='even' align='center'>$formatted_date</td>\n
-        <td class='even' align='center'><strong><a href='admin_votedata.php?op=delvotes&amp;topic_id=$topic_id&amp;rid=$ratingid'>" . newbbDisplayImage('p_delete', _DELETE) . "</a></strong></td>\n
+        <td class='even' align='center'>
+            <form method='post' action='admin_votedata.php'>
+                " . $GLOBALS['xoopsSecurity']->getTokenHTML() . "
+                <input type='hidden' name='op' value='delvotes'>
+                <input type='hidden' name='topic_id' value='" . (int) $topic_id . "'>
+                <input type='hidden' name='rid' value='" . (int) $ratingid . "'>
+                <button type='submit'>" . _DELETE . "</button>
+            </form>
+        </td>\n
         </tr>\n";
         }
         echo '</table>';
@@ -128,7 +115,7 @@ switch ($op) {
         require_once $GLOBALS['xoops']->path('class/pagenav.php');
         $page    = ($votes > 10) ? _AM_NEWBB_INDEX_PAGE : '';
         $pagenav = new \XoopsPageNav($page, 20, $start, 'start');
-        echo '<div align="right" style="padding: 8px;">' . $page . '' . $pagenav->renderImageNav(4) . '</div>';
+        echo '<div align="right" style="padding: 8px;">' . $page . $pagenav->renderImageNav(4) . '</div>';
         echo '<fieldset>';
         echo '<legend>&nbsp;' . _MI_NEWBB_ADMENU_VOTE . '&nbsp;</legend>';
         echo _AM_NEWBB_HELP_VOTE_TAB;

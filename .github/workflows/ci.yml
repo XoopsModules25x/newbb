@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [master, main, 'release/**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  qa:
+    name: Check (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['8.2', '8.3', '8.4', '8.5']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@eb7c497e18156a6bbabfef1d3a82760b9eda3962 # v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+
+      - name: Check tracked PHP files
+        run: git ls-files -z -- '*.php' | xargs -0 -n 1 php -n -l
+
+      - name: Check the XOOPS minimum before installation
+        run: |
+          php tests/check-install.php 'XOOPS 2.5.11.5'
+          php tests/check-install.php 'XOOPS 2.7.4.2'
+          php tests/check-install.php 'XOOPS 2.7.5-RC2' accept
+          php tests/check-install.php 'XOOPS 2.7.5' accept
+
+      - name: Check installable archive
+        run: |
+          cmp CHANGELOG.md docs/changelog.txt
+          mkdir "$RUNNER_TEMP/module"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/module"
+          cd "$RUNNER_TEMP/module"
+          cmp CHANGELOG.md docs/changelog.txt
+          for file in xoops_version.php sql/mysql.sql docs/changelog.txt docs/readme.txt testdata/index.php LICENSE; do
+            test -s "$file"
+          done
+          for path in .github .scrutinizer.yml tests test phpstan.neon qodana.yaml; do
+            test ! -e "$path"
+          done
+
+      - name: Check out XOOPS 2.7.5 RC1 for the permission test
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: XOOPS/XoopsCore27
+          ref: 793ffa2a0c9a01c0dd32d88dc4f8f13acc8d90d0
+          path: .build/core
+          persist-credentials: false
+
+      - name: Check default and saved permissions
+        run: php tests/check-permission-template.php .build/core/htdocs/xoops_lib/vendor/autoload.php

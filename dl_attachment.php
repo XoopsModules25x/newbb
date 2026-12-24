@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -22,7 +22,7 @@ use XoopsModules\Newbb\{
 /** @var ForumHandler $forumHandler */
 ob_start();
 require_once __DIR__ . '/header.php';
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 
 $attachId = Request::getInt('attachid', 0, 'GET');
 $postId   = Request::getInt('post_id', 0, 'GET');

@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>, irmtfan <irmtfan@users.sourceforge.net>
  * @since          4.3
@@ -46,7 +46,7 @@ function newbb_search(
     $forums = 0,
     $sortby = 0,
     $searchin = 'both',
-    \CriteriaCompo $criteriaExtra = null
+    ?\CriteriaCompo $criteriaExtra = null
 ) {
     global $myts, $xoopsDB;
     // irmtfan - in XOOPSCORE/search.php $GLOBALS['xoopsModuleConfig'] is not set
@@ -60,25 +60,25 @@ function newbb_search(
     }
 
     $forumHandler = Helper::getInstance()->getHandler('Forum');
-    $validForums  = $forumHandler->getIdsByValues($forums); // can we use view permission? $forumHandler->getIdsByValues($forums, "view")
+    $validForums = array_intersect($forumHandler->getIdsByValues($forums), $forumHandler->getIdsByPermission('view'));
+    if (!$validForums) {
+        return [];
+    }
 
     $criteriaPost = new \CriteriaCompo();
-    $criteriaPost->add(new \Criteria('p.approved', 1), 'AND'); // only active posts
+    $criteriaPost->add(new \Criteria('p.approved', 1)); // only active posts
 
-    $forum_list = []; // get forum lists just for forum names
-    if (count($validForums) > 0) {
-        $criteriaPermissions = new \CriteriaCompo();
-        $criteriaPermissions->add(new \Criteria('p.forum_id', '(' . implode(',', $validForums) . ')', 'IN'), 'AND');
-        $forum_list = $forumHandler->getAll(new \Criteria('forum_id', '(' . implode(', ', $validForums) . ')', 'IN'), ['forum_name'], false);
-    }
+    $validForums = array_map('intval', $validForums);
+    $criteriaPost->add(new \Criteria('p.forum_id', $validForums, 'IN'));
+    $forum_list = $forumHandler->getAll(new \Criteria('forum_id', $validForums, 'IN'), ['forum_name'], false);
 
     if (is_numeric($userid) && 0 !== $userid) {
         $criteriaUser = new \CriteriaCompo();
         $criteriaUser->add(new \Criteria('p.uid', $userid), 'OR');
-    } elseif ($userid && is_array($userid)) {
+    } elseif ($userid && \is_array($userid)) {
         $userid       = array_map('\intval', $userid);
         $criteriaUser = new \CriteriaCompo();
-        $criteriaUser->add(new \Criteria('p.uid', '(' . implode(',', $userid) . ')', 'IN'), 'OR');
+        $criteriaUser->add(new \Criteria('p.uid', $userid, 'IN'), 'OR');
     }
 
     $count = 0;
@@ -104,18 +104,15 @@ function newbb_search(
         $highlightKey = str_replace(' ', '+', $highlightKey);
     }
     $criteria = new \CriteriaCompo();
-    $criteria->add($criteriaPost, 'AND');
-    if (null !== $criteriaPermissions) {
-        $criteria->add($criteriaPermissions, 'AND');
-    }
+    $criteria->add($criteriaPost);
     if (isset($criteriaUser)) {
-        $criteria->add($criteriaUser, 'AND');
+        $criteria->add($criteriaUser);
     }
     if (isset($criteriaKeywords)) {
-        $criteria->add($criteriaKeywords, 'AND');
+        $criteria->add($criteriaKeywords);
     }
     if (isset($criteriaExtra)) {
-        $criteria->add($criteriaExtra, 'AND');
+        $criteria->add($criteriaExtra);
     }
     //$criteria->setLimit($limit); // no need for this
     //$criteria->setStart($offset); // no need for this
@@ -142,7 +139,7 @@ function newbb_search(
         $ret[$i]['link']       = XOOPS_URL . '/modules/newbb/viewtopic.php?post_id=' . $post->getVar('post_id') . $highlightKey; // add highlight key
         $ret[$i]['title']      = $post_data['subject'];
         $ret[$i]['time']       = $post_data['date'];
-        $ret[$i]['forum_name'] = htmlspecialchars((string)$forum_list[$post->getVar('forum_id')]['forum_name'], ENT_QUOTES | ENT_HTML5);
+        $ret[$i]['forum_name'] = htmlspecialchars((string) $forum_list[$post->getVar('forum_id')]['forum_name'], ENT_QUOTES | ENT_HTML5);
         $ret[$i]['forum_link'] = XOOPS_URL . '/modules/newbb/viewforum.php?forum=' . $post->getVar('forum_id');
         $ret[$i]['post_text']  = $post_data['text'];
         $ret[$i]['uid']        = $post->getVar('uid');

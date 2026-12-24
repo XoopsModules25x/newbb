@@ -3,17 +3,20 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
 
-use XoopsModules\Newbb;
-use XoopsModules\Tag;
-
+use XoopsModules\Newbb\{
+    Topic
+};
+use XoopsModules\Tag\{
+    Helper as TagHelper
+};
 \defined('NEWBB_FUNCTIONS_INI') || require $GLOBALS['xoops']->path('modules/newbb/include/functions.ini.php');
 
 /**
@@ -24,7 +27,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'newbb_topics', Topic::class, 'topic_id', 'topic_title');
     }
@@ -34,6 +37,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
      * @param null|array $fields
      * @return mixed|null
      */
+    #[\Override]
     public function get($id = null, $fields = null) //get($id, $var = null)
     {
         $var  = $fields;
@@ -58,6 +62,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
      * @param bool $force
      * @return mixed
      */
+    #[\Override]
     public function insert(\XoopsObject $object, $force = true)
     {
         if (!$object->getVar('topic_time')) {
@@ -91,7 +96,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         } else {
             $sql = 'UPDATE ' . $this->db->prefix('newbb_topics') . " SET approved = 1 WHERE topic_id = {$topic_id}";
         }
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }
@@ -131,10 +136,10 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         if (!empty($action)) {
             $sql    = 'SELECT * FROM ' . $this->table . ' WHERE 1=1' . (($forum_id > 0) ? ' AND forum_id=' . (int)$forum_id : '') . ' AND topic_id ' . (($action > 0) ? '>' : '<') . (int)$topic_id . ' ORDER BY topic_id ' . (($action > 0) ? 'ASC' : 'DESC') . ' LIMIT 1';
             $result = $this->db->query($sql);
-            if ($this->db->isResultSet($result)) {
-                $row = $this->db->fetchArray($result);
+            if ($result) {
+                $row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
                 if ($row) {
-                    $topic = $this->create(false);
+                    $topic = $this->create();
                     $topic->assignVars($row);
 
                     return $topic;
@@ -156,12 +161,12 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         $sql    = 'SELECT t.* FROM ' . $this->db->prefix('newbb_topics') . ' t, ' . $this->db->prefix('newbb_posts') . ' p
                 WHERE t.topic_id = p.topic_id AND p.post_id = ' . (int)$post_id;
         $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
+        if (!$result) {
             //xoops_error($this->db->error());
             return $topic;
         }
-        $row   = $this->db->fetchArray($result);
-        $topic = $this->create(false);
+        $row   = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
+        $topic = $this->create();
         $topic->assignVars($row);
 
         return $topic;
@@ -174,17 +179,11 @@ class TopicHandler extends \XoopsPersistableObjectHandler
      */
     public function getPostCount($topic, $type = '')
     {
-        switch ($type) {
-            case 'pending':
-                $approved = 0;
-                break;
-            case 'deleted':
-                $approved = -1;
-                break;
-            default:
-                $approved = 1;
-                break;
-        }
+        $approved = match ($type) {
+            'pending' => 0,
+            'deleted' => -1,
+            default => 1,
+        };
         $criteria = new \CriteriaCompo(new \Criteria('topic_id', $topic->getVar('topic_id')));
         $criteria->add(new \Criteria('approved', $approved));
         /** @var Newbb\PostHandler $postHandler */
@@ -208,13 +207,13 @@ class TopicHandler extends \XoopsPersistableObjectHandler
             AND t.post_id = p.post_id';
 
         $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
+        if (!$result) {
             //xoops_error($this->db->error());
             return $post;
         }
         /** @var Newbb\PostHandler $postHandler */
         $postHandler = Helper::getInstance()->getHandler('Post');
-        $myrow       = $this->db->fetchArray($result);
+        $myrow       = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
         /** @var Newbb\Post $post */
         $post = $postHandler->create(false);
         $post->assignVars($myrow);
@@ -229,14 +228,12 @@ class TopicHandler extends \XoopsPersistableObjectHandler
     public function getTopPostId($topic_id)
     {
         $sql    = 'SELECT MIN(post_id) AS post_id FROM ' . $this->db->prefix('newbb_posts') . ' WHERE topic_id = ' . $topic_id . ' AND pid = 0';
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
-//            \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
+        $result = Utility::queryAndCheck($this->db, $sql);
+        if (!$result) {
             //xoops_error($this->db->error());
             return false;
         }
-        [$post_id] = $this->db->fetchRow($result);
-
+        [$post_id] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         return $post_id;
     }
 
@@ -250,14 +247,12 @@ class TopicHandler extends \XoopsPersistableObjectHandler
     public function getNextPostId($topic_id, $lastreadpost_id)
     {
         $sql    = 'SELECT MIN(post_id) AS post_id FROM ' . $this->db->prefix('newbb_posts') . ' WHERE topic_id = ' . $topic_id . ' AND post_id > ' . $lastreadpost_id . ' ORDER BY post_id LIMIT 1';
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
-            //            \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
+        $result = Utility::queryAndCheck($this->db, $sql);
+        if (!$result) {
             //xoops_error($this->db->error());
             return false;
         }
-        [$post_id] = $this->db->fetchRow($result);
-
+        [$post_id] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         return $post_id;
     }
 
@@ -275,17 +270,11 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         $ret     = [];
         $perpage = ((int)$perpage > 0) ? (int)$perpage : (empty($GLOBALS['xoopsModuleConfig']['posts_per_page']) ? 10 : $GLOBALS['xoopsModuleConfig']['posts_per_page']);
         $start   = (int)$start;
-        switch ($type) {
-            case 'pending':
-                $approveCriteria = ' AND p.approved = 0';
-                break;
-            case 'deleted':
-                $approveCriteria = ' AND p.approved = -1';
-                break;
-            default:
-                $approveCriteria = ' AND p.approved = 1';
-                break;
-        }
+        $approveCriteria = match ($type) {
+            'pending' => ' AND p.approved = 0',
+            'deleted' => ' AND p.approved = -1',
+            default => ' AND p.approved = 1',
+        };
 
         if ($post_id) {
             if ('DESC' === $order) {
@@ -296,24 +285,23 @@ class TopicHandler extends \XoopsPersistableObjectHandler
             }
             //$approveCriteria = ' AND approved = 1'; // any others?
             $sql    = 'SELECT COUNT(*) FROM ' . $this->db->prefix('newbb_posts') . ' AS p WHERE p.topic_id=' . (int)$topic->getVar('topic_id') . $approveCriteria . " AND p.post_id $operator_for_position $post_id";
-            $result = $this->db->query($sql);
-            if (!$this->db->isResultSet($result)) {
-                //            \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
+            $result = Utility::queryAndCheck($this->db, $sql);
+            if (!$result) {
                 //xoops_error($this->db->error());
                 return $ret;
             }
-            [$position] = $this->db->fetchRow($result);
+            [$position] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
             $start = (int)($position / $perpage) * $perpage;
         }
 
         $sql    = 'SELECT p.*, t.* FROM ' . $this->db->prefix('newbb_posts') . ' p, ' . $this->db->prefix('newbb_posts_text') . ' t WHERE p.topic_id=' . $topic->getVar('topic_id') . ' AND p.post_id = t.post_id' . $approveCriteria . " ORDER BY p.post_id $order";
         $result = $this->db->query($sql, $perpage, $start);
-        if (!$this->db->isResultSet($result)) {
+        if (!$result) {
             //xoops_error($this->db->error());
             return $ret;
         }
         $postHandler = Helper::getInstance()->getHandler('Post');
-        while (false !== ($myrow = $this->db->fetchArray($result))) {
+        while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             $post = $postHandler->create(false);
             $post->assignVars($myrow);
             $ret[$myrow['post_id']] = $post;
@@ -351,7 +339,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         $postArray['post_time'] = \newbbFormatTimestamp($postArray['post_time']);
 
         if (!empty($postArray['icon'])) {
-            $postArray['icon'] = '<img src="' . XOOPS_URL . '/images/subject/' . \htmlspecialchars((string)$postArray['icon'], \ENT_QUOTES | \ENT_HTML5) . '" alt="" >';
+            $postArray['icon'] = '<img src="' . XOOPS_URL . '/images/subject/' . \htmlspecialchars((string) $postArray['icon'], \ENT_QUOTES | \ENT_HTML5) . '" alt="" >';
         } else {
             $postArray['icon'] = '<a name="' . $postArray['post_id'] . '"><img src="' . XOOPS_URL . '/images/icons/no_posticon.gif" alt="" ></a>';
         }
@@ -365,7 +353,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
                 $postArray['poster'] = '<a href="' . XOOPS_URL . '/userinfo.php?uid=' . $postArray['uid'] . '">' . $viewtopic_users[$postArray['uid']]['name'] . '</a>';
             }
         } else {
-            $postArray['poster'] = empty($postArray['poster_name']) ? \htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5) : $postArray['poster_name'];
+            $postArray['poster'] = empty($postArray['poster_name']) ? \htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5) : $postArray['poster_name'];
         }
 
         return $postArray;
@@ -384,8 +372,8 @@ class TopicHandler extends \XoopsPersistableObjectHandler
             $sql .= ' AND approved = 1';
         }
         $result = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($myrow = $this->db->fetchArray($result))) {
+        if ($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) {
+            while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
                 $ret[] = $myrow['uid'];
             }
         }
@@ -398,6 +386,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
      * @param bool               $force
      * @return bool
      */
+    #[\Override]
     public function delete(\XoopsObject $topic, $force = true)
     {
         $topic_id = \is_object($topic) ? $topic->getVar('topic_id') : (int)$topic;
@@ -444,7 +433,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         if ($topic_locked && 'view' !== $type) {
             $permission = false;
         } else {
-            /** var Newbb\PermissionHandler $permHandler */
+            /** var PermissionHandler $permHandler */
             $permHandler = Helper::getInstance()->getHandler('Permission');
             $permission  = $permHandler->getPermission('forum', $type, $forum_id);
         }
@@ -463,8 +452,6 @@ class TopicHandler extends \XoopsPersistableObjectHandler
     public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
         $this->deleteAll(new \Criteria('topic_time', 0), true, true);
-        parent::cleanOrphan($this->db->prefix('newbb_forums'), 'forum_id');
-        parent::cleanOrphan($this->db->prefix('newbb_posts'), 'topic_id');
 
         return true;
     }
@@ -489,7 +476,7 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         $crit_expire = new \CriteriaCompo(new \Criteria('approved', 0, '<='));
         $crit_expire->add(new \Criteria('topic_time', \time() - (int)$expire, '<'));
 
-        return $this->deleteAll($crit_expire, true/*, true*/);
+        return $this->deleteAll($crit_expire/*, true*/);
     }
 
     // START irmtfan - rewrite topic synchronization function. add pid sync and remove hard-code db access
@@ -511,8 +498,8 @@ class TopicHandler extends \XoopsPersistableObjectHandler
         /** @var Newbb\PostHandler $postHandler */
         $postHandler = Helper::getInstance()->getHandler('Post');
         $criteria    = new \CriteriaCompo();
-        $criteria->add(new \Criteria('topic_id', (string)$object->getVar('topic_id')), 'AND');
-        $criteria->add(new \Criteria('approved', 1), 'AND');
+        $criteria->add(new \Criteria('topic_id', (string)$object->getVar('topic_id')));
+        $criteria->add(new \Criteria('approved', 1));
         $post_ids = $postHandler->getIds($criteria);
         if (empty($post_ids)) {
             return false;
@@ -527,11 +514,11 @@ class TopicHandler extends \XoopsPersistableObjectHandler
             $object->setVar('topic_replies', $topic_replies);
         }
         $b1 = $this->insert($object, $force);
-        $criteria->add(new \Criteria('post_id', $top_post, '<>'), 'AND');
-        $criteria->add(new \Criteria('pid', '(' . \implode(', ', $post_ids) . ')', 'NOT IN'), 'AND');
+        $criteria->add(new \Criteria('post_id', $top_post, '<>'));
+        $criteria->add(new \Criteria('pid', array_map('intval', $post_ids), 'NOT IN'));
         $b2       = $postHandler->updateAll('pid', $top_post, $criteria, $force);
         $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('post_id', $top_post, '='), 'AND');
+        $criteria->add(new \Criteria('post_id', $top_post, '='));
         $b3 = $postHandler->updateAll('pid', 0, $criteria, $force);
 
         return ($b1 && $b2 && $b3);

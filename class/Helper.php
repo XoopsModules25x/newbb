@@ -14,7 +14,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB module for xoops
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           5.0.0
  * @author          XOOPS Development Team <https://xoops.org>
@@ -25,14 +25,11 @@ namespace XoopsModules\Newbb;
  */
 class Helper extends \Xmf\Module\Helper
 {
-    public $debug;
-
     /**
      * @param bool $debug
      */
-    public function __construct($debug = false)
+    public function __construct(public $debug = false)
     {
-        $this->debug   = $debug;
         $moduleDirName = \basename(\dirname(__DIR__));
         parent::__construct($moduleDirName);
     }
@@ -96,7 +93,7 @@ class Helper extends \Xmf\Module\Helper
         $db     = \XoopsDatabaseFactory::getDatabaseConnection();
         $helper = self::getInstance();
         $ret    = new $class($db, $helper);
-        $this->addLog("Getting handler '{$name}'");
+        $this->addLog("Getting handler '$name'");
 
         return $ret;
     }

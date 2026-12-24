@@ -29,7 +29,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'newbb_posts', Post::class, 'post_id', 'subject');
     }
@@ -39,19 +39,21 @@ class PostHandler extends \XoopsPersistableObjectHandler
      * @param null  $var
      * @return null|\XoopsObject
      */
+    #[\Override]
     public function get($id = null, $var = null) //get($id)
     {
         $id    = (int)$id;
         $post  = null;
         $sql   = 'SELECT p.*, t.* FROM ' . $this->db->prefix('newbb_posts') . ' p LEFT JOIN ' . $this->db->prefix('newbb_posts_text') . ' t ON p.post_id=t.post_id WHERE p.post_id=' . $id;
-        $result = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            $array = $this->db->fetchArray($result);
-            if ($array) {
-                $post = $this->create(false);
-                $post->assignVars($array);
-            }
+        $array = ((($_xoopsFetchResult = $this->db->query($sql)) && $this->db->isResultSet($_xoopsFetchResult) && ($_xoopsFetchResult instanceof \mysqli_result)) ? $this->db->fetchArray($_xoopsFetchResult) : false);
+        if ($array) {
+            // create(false): a row was found, so the object is NOT new. Otherwise
+            // isNew() stays true and callers (e.g. include/form.post.php) treat an
+            // edited post as a reply, referencing the undefined $pid.
+            $post = $this->create(false);
+            $post->assignVars($array);
         }
+
         return $post;
     }
 
@@ -69,7 +71,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
     public function &getByLimit(
         $limit = 0,
         $start = 0,
-        \CriteriaElement $criteria = null,
+        ?\CriteriaElement $criteria = null,
         $fields = null,
         $asObject = true,
         $topic_id = 0,
@@ -88,9 +90,9 @@ class PostHandler extends \XoopsPersistableObjectHandler
                   . ' ORDER BY p.post_time DESC';
         $result = $this->db->query($sql, $limit, 0);
         $ret    = [];
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($myrow = $this->db->fetchArray($result))) {
-                $post = $this->create(false);
+        if ($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) {
+            while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
+                $post = $this->create();
                 $post->assignVars($myrow);
 
                 $ret[$myrow['post_id']] = $post;
@@ -107,7 +109,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
      */
     public function getPostForPDF($post)
     {
-        return $post->getPostBody(true);
+        return $post->getPostBody();
     }
 
     /**
@@ -169,7 +171,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
         // Update user stats
         if ($post->getVar('uid') > 0) {
             /** @var \XoopsMemberHandler $memberHandler */
-            $memberHandler = \xoops_getHandler('member');
+            $memberHandler = xoops_getHandler('member');
             $poster        = $memberHandler->getUser($post->getVar('uid'));
             if (\is_object($poster) && $post->getVar('uid') == $poster->getVar('uid')) {
                 $poster->setVar('posts', $poster->getVar('posts') + 1);
@@ -194,6 +196,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
      * @param bool $force
      * @return bool
      */
+    #[\Override]
     public function insert(\XoopsObject $post, $force = true) //insert(&$post, $force = true)
     {
         $topicObject = null;
@@ -291,6 +294,9 @@ class PostHandler extends \XoopsPersistableObjectHandler
                 }
             }
             $textObject = $textHandler->get($post->getVar('post_id'));
+            if (null === $textObject) {
+                return false;
+            }
             $textObject->setDirty();
             foreach ($post_text_vars as $key) {
                 $textObject->vars[$key] = $post->vars[$key];
@@ -319,6 +325,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
      * @param bool              $force
      * @return bool
      */
+    #[\Override]
     public function delete(\XoopsObject $post, $isDeleteOne = true, $force = false)
     {
         if (!\is_object($post) || 0 == $post->getVar('post_id')) {
@@ -342,7 +349,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
         $arr    = $mytree->getAllChild($post->getVar('post_id'));
         // irmtfan - delete childs in a reverse order
         for ($i = \count($arr) - 1; $i >= 0; $i--) {
-            $childpost = $this->create(false);
+            $childpost = $this->create();
             $childpost->assignVars($arr[$i]);
             $this->myDelete($childpost, $force);
             unset($childpost);
@@ -368,12 +375,12 @@ class PostHandler extends \XoopsPersistableObjectHandler
         /* Set active post as deleted */
         if ($post->getVar('approved') > 0 && empty($force)) {
             $sql = 'UPDATE ' . $this->db->prefix('newbb_posts') . ' SET approved = -1 WHERE post_id = ' . $post->getVar('post_id');
-            if (!$result = $this->db->queryF($sql)) {
+            if (!$result = $this->db->exec($sql)) {
             }
             /* delete pending post directly */
         } else {
             $sql = \sprintf('DELETE FROM `%s` WHERE post_id = %u', $this->db->prefix('newbb_posts'), $post->getVar('post_id'));
-            if (!$result = $this->db->queryF($sql)) {
+            if (!$result = $this->db->exec($sql)) {
                 $post->setErrors('delete post error: ' . $sql);
 
                 return false;
@@ -381,7 +388,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
             $post->deleteAttachment();
 
             $sql = \sprintf('DELETE FROM `%s` WHERE post_id = %u', $this->db->prefix('newbb_posts_text'), $post->getVar('post_id'));
-            if (!$result = $this->db->queryF($sql)) {
+            if (!$result = $this->db->exec($sql)) {
                 $post->setErrors('Could not remove post text: ' . $sql);
 
                 return false;
@@ -410,11 +417,11 @@ class PostHandler extends \XoopsPersistableObjectHandler
                 }
 
                 $sql = \sprintf('DELETE FROM `%s` WHERE topic_id = %u', $this->db->prefix('newbb_topics'), $post->getVar('topic_id'));
-                if (!$result = $this->db->queryF($sql)) {
+                if (!$result = $this->db->exec($sql)) {
                     //xoops_error($this->db->error());
                 }
                 $sql = \sprintf('DELETE FROM `%s` WHERE topic_id = %u', $this->db->prefix('newbb_votedata'), $post->getVar('topic_id'));
-                if (!$result = $this->db->queryF($sql)) {
+                if (!$result = $this->db->exec($sql)) {
                     //xoops_error($this->db->error());
                 }
             }
@@ -424,7 +431,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
                             SET t.topic_last_post_id = p.post_id
                             WHERE t.topic_last_post_id = ' . $post->getVar('post_id') . '
                                     AND p.post_id = (SELECT MAX(post_id) FROM ' . $this->db->prefix('newbb_posts') . ' WHERE topic_id=t.topic_id)';
-            if (!$result = $this->db->queryF($sql)) {
+            if (!$result = $this->db->exec($sql)) {
             }
         }
 
@@ -434,7 +441,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
             // Update user stats
             if ($post->getVar('uid') > 0) {
                 /** @var \XoopsMemberHandler $memberHandler */
-                $memberHandler = \xoops_getHandler('member');
+                $memberHandler = xoops_getHandler('member');
                 $poster        = $memberHandler->getUser($post->getVar('uid'));
                 if (\is_object($poster) && $post->getVar('uid') == $poster->getVar('uid')) {
                     $poster->setVar('posts', $poster->getVar('posts') - 1);
@@ -445,7 +452,7 @@ class PostHandler extends \XoopsPersistableObjectHandler
             // irmtfan - just update the pid for approved posts when the post is not topic (pid=0)
             if (!$post->isTopic()) {
                 $sql = 'UPDATE ' . $this->db->prefix('newbb_posts') . ' SET pid = ' . $post->getVar('pid') . ' WHERE approved=1 AND pid=' . $post->getVar('post_id');
-                if (!$result = $this->db->queryF($sql)) {
+                if (!$result = $this->db->exec($sql)) {
                     //xoops_error($this->db->error());
                 }
             }
@@ -472,15 +479,14 @@ class PostHandler extends \XoopsPersistableObjectHandler
         // LEFT JOIN
         $sql .= $join;
         // WHERE
-        if (($criteria instanceof \CriteriaCompo) || ($criteria instanceof \Criteria)) {
+         if (\is_object($criteria) && \is_subclass_of($criteria, 'CriteriaElement')) {
             $sql .= ' ' . $criteria->renderWhere();
         }
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
+        if (!$result = $this->db->query($sql)) {
             //xoops_error($this->db->error().'<br>'.$sql);
             return null;
         }
-        $myrow = $this->db->fetchArray($result);
+        $myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
         $count = $myrow['count'];
 
         return $count;
@@ -505,16 +511,16 @@ class PostHandler extends \XoopsPersistableObjectHandler
         if (!empty($join)) {
             $sql .= $join;
         }
-        if (($criteria instanceof \CriteriaCompo) || ($criteria instanceof \Criteria)) {
+         if (\is_object($criteria) && \is_subclass_of($criteria, 'CriteriaElement')) {
             $sql .= ' ' . $criteria->renderWhere();
             if ('' !== $criteria->getSort()) {
                 $sql .= ' ORDER BY ' . $criteria->getSort() . ' ' . $criteria->getOrder();
             }
         }
         $result = $this->db->query($sql, (int)$limit, (int)$start);
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($myrow = $this->db->fetchArray($result))) {
-                $post = $this->create(false);
+        if ($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) {
+            while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
+                $post = $this->create();
                 $post->assignVars($myrow);
                 $ret[$myrow['post_id']] = $post;
                 unset($post);
@@ -544,11 +550,9 @@ class PostHandler extends \XoopsPersistableObjectHandler
     public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
         $this->deleteAll(new \Criteria('post_time', 0), true, true);
-        parent::cleanOrphan($this->db->prefix('newbb_topics'), 'topic_id');
-        parent::cleanOrphan($this->db->prefix('newbb_posts_text'), 'post_id');
 
         $sql = 'DELETE FROM ' . $this->db->prefix('newbb_posts_text') . ' WHERE (post_id NOT IN ( SELECT DISTINCT post_id FROM ' . $this->table . ') )';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }
@@ -578,6 +582,6 @@ class PostHandler extends \XoopsPersistableObjectHandler
         $crit_expire->add(new \Criteria('post_time', \time() - (int)$expire, '<'));
 
         //}
-        return $this->deleteAll($crit_expire, true/*, true*/);
+        return $this->deleteAll($crit_expire/*, true*/);
     }
 }

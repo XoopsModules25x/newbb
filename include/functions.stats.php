@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -12,7 +12,8 @@
 use XoopsModules\Newbb\{Helper,
     PostHandler,
     StatsHandler,
-    TopicHandler
+    TopicHandler,
+    Utility
 };
 
 /** @var Helper $helper */
@@ -106,14 +107,11 @@ if (!defined('NEWBB_FUNCTIONS_STATS')) {
     function getTotalViews()
     {
         $sql = 'SELECT sum(topic_views) FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_topics') . ' ';
-        $result = $GLOBALS['xoopsDB']->query($sql);
-        if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-            //            \trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
+        $result = Utility::queryAndCheck($GLOBALS['xoopsDB'], $sql);
+        if (!$result) {
             return null;
         }
-        
-        [$total] = $GLOBALS['xoopsDB']->fetchRow($result);
-
+        [$total] = \is_array($_xfRow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchRow($result) : false)) ? $_xfRow : [null];
         return $total;
     }
 }

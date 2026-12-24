@@ -16,6 +16,7 @@
 
 use Xmf\Request;
 use XoopsModules\Newbb\{
+    Utility,
     Helper,
     ForumHandler,
     Post,
@@ -90,11 +91,11 @@ $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
 // irmtfan remove and move to footer.php
 //$xoopsOption['xoops_module_header']= $xoops_module_header;
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 //$xoopsTpl->assign('xoops_module_header', $xoops_module_header);
 
 /*
-$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)));
+$xoopsTpl->assign('lang_forum_index', sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars($GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)));
 
 $categoryHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
 $categoryObject = $categoryHandler->get($forumObject->getVar("cat_id"), array("cat_title"));
@@ -121,13 +122,13 @@ if ($postParentObject->getVar('uid')) {
     $r_name = newbbGetUnameFromId($postParentObject->getVar('uid'), $GLOBALS['xoopsModuleConfig']['show_realname']);
 } else {
     $poster_name = $postParentObject->getVar('poster_name');
-    $r_name      = empty($poster_name) ? htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
+    $r_name      = empty($poster_name) ? htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
 }
 
 $r_subject = $postParentObject->getVar('subject', 'E');
 
 $subject = $r_subject;
-if (!preg_match('/^(Re|' . _MD_NEWBB_RE . '):/i', $r_subject)) {
+if (!preg_match('/^(Re|' . _MD_NEWBB_RE . '):/i', (string) $r_subject)) {
     $subject = _MD_NEWBB_RE . ': ' . $r_subject;
 }
 
@@ -184,7 +185,7 @@ foreach ($posts_contextObject as $post_contextObject) {
         $p_name = newbbGetUnameFromId($post_contextObject->getVar('uid'), $GLOBALS['xoopsModuleConfig']['show_realname']);
     } else {
         $poster_name = $post_contextObject->getVar('poster_name');
-        $p_name      = empty($poster_name) ? htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
+        $p_name      = empty($poster_name) ? htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5) : $poster_name;
     }
     $p_date    = formatTimestamp($post_contextObject->getVar('post_time'));
     $p_subject = $post_contextObject->getVar('subject');
@@ -192,10 +193,10 @@ foreach ($posts_contextObject as $post_contextObject) {
     $posts_context[] = [
         'subject' => $p_subject,
         'meta'    => _MD_NEWBB_BY . ' ' . $p_name . ' ' . _MD_NEWBB_ON . ' ' . $p_date,
-        'content' => $p_message,
+        'content' => Utility::quoteDirection((string) $p_message),
     ];
 }
-$xoopsTpl->assign_by_ref('posts_context', $posts_context);
+$xoopsTpl->assignByRef('posts_context', $posts_context);
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

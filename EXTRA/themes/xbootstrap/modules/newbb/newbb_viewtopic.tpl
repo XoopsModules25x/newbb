@@ -5,13 +5,13 @@
         <li><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a></li>
 
         <li><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a></li>
-        <{if $parentforum}>
-            <{foreach item=forum from=$parentforum}>
+        <{if isset($parentforum)}>
+            <{foreach item=forum from=$parentforum|default:null}>
                 <li><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a></li>
             <{/foreach}>
         <{/if}>
         <li><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a></li>
-        <li class="active"><{$topic_title|strip_tags}> <{if $topicstatus}><{$topicstatus}><{/if}></li>
+        <li class="active"><{$topic_title|strip_tags}> <{if isset($topicstatus)}><{$topicstatus}><{/if}></li>
     </ol>
 
     <{if $tagbar|default:false}>
@@ -20,15 +20,15 @@
         </div><!-- .newbb-tagbar -->
     <{/if}>
 
-    <{if $online}>
+    <{if isset($online)}>
         <div class="newbb-online-users row mb10">
             <div class="col-md-12">
                 <strong><{$smarty.const._MD_NEWBB_BROWSING}> </strong>
-                <{foreach item=user from=$online.users}>
+                <{foreach item=user from=$online.users|default:null}>
                     <a href="<{$user.link}>">
-                        <{if $user.level eq 2}><!-- If is admin -->
+                        <{if $user.level == 2}><!-- If is admin -->
                             <label class="label label-success"><{$user.uname}></label>
-                        <{elseif $user.level eq 1}><!-- If is moderator -->
+                        <{elseif $user.level == 1}><!-- If is moderator -->
                             <label class="label label-warning"><{$user.uname}></label>
                         <{else}>
                             <label class="label label-info"><{$user.uname}></label>
@@ -44,31 +44,32 @@
     <{/if}>
 
     <div class="row mb10">
-                <{if $viewer_level gt 1}>
-                    <div class="col-sm-8 col-md-8">
-                        <{if $mode gt 1}>
-                        <form name="form_posts_admin" action="action.post.php" method="POST" onsubmit="if(window.document.form_posts_admin.op.value &lt; 1){return false;}">
-                            <{$smarty.const._ALL}>: <input type="checkbox" name="post_check" id="post_check" value="1" onclick="xoopsCheckAll('form_posts_admin', 'post_check');">
-                            <select name="op">
-                                <option value="0"><{$smarty.const._SELECT}></option>
-                                <option value="delete"><{$smarty.const._DELETE}></option>
-                                <{if $status eq "pending"}>
+        <{if $viewer_level >= 1}>
+            <div class="col-sm-8 col-md-8">
+                <{if $mode >= 1}>
+                    <form name="form_posts_admin" action="action.post.php" method="POST" onsubmit="if(window.document.form_posts_admin.op.value &lt; 1){return false;}">
+                        <{securityToken}>
+                    <{$smarty.const._ALL}>: <input type="checkbox" name="post_check" id="post_check" value="1" onclick="xoopsCheckAll('form_posts_admin', 'post_check');">
+                    <select name="op">
+                        <option value="0"><{$smarty.const._SELECT}></option>
+                        <option value="delete"><{$smarty.const._DELETE}></option>
+                        <{if $status == "pending"}>
                             <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
-                                <{elseif $status eq "deleted"}>
+                        <{elseif $status == "deleted"}>
                             <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
-                                <{/if}>
-                            </select>
-                            <input type="hidden" name="topic_id" value="<{$topic_id}>">
-                            <input type="submit" name="submit" value="<{$smarty.const._SUBMIT}>"> |
-                            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$topic_id}>" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_VIEW}>"><{$smarty.const._MD_NEWBB_TYPE_VIEW}></a>
-                            <{else}>
-                            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$topic_id}>&amp;status=active#admin" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>"><{$smarty.const._MD_NEWBB_TYPE_ADMIN}></a> |
-                            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$topic_id}>&amp;status=pending#admin" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{$smarty.const._MD_NEWBB_TYPE_PENDING}></a> |
-                            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$topic_id}>&amp;status=deleted#admin" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{$smarty.const._MD_NEWBB_TYPE_DELETED}></a>
-                            <{/if}>
-                    </div>
+                        <{/if}>
+                    </select>
+                    <input type="hidden" name="topic_id" value="<{$topic_id}>">
+                    <input type="submit" name="submit" value="<{$smarty.const._SUBMIT}>"> |
+                    <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$topic_id}>" target="_self" title="<{$smarty.const._MD_NEWBB_TYPE_VIEW}>"><{$smarty.const._MD_NEWBB_TYPE_VIEW}></a>
+                    <{else}>
+                    <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$topic_id}>&amp;status=active#admin" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>"><{$smarty.const._MD_NEWBB_TYPE_ADMIN}></a> |
+                    <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$topic_id}>&amp;status=pending#admin" title="<{$smarty.const._MD_NEWBB_TYPE_PENDING}>"><{$smarty.const._MD_NEWBB_TYPE_PENDING}></a> |
+                    <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewtopic.php?topic_id=<{$topic_id}>&amp;status=deleted#admin" title="<{$smarty.const._MD_NEWBB_TYPE_DELETED}>"><{$smarty.const._MD_NEWBB_TYPE_DELETED}></a>
+                <{/if}>
+            </div>
         <{/if}>
-        <div class="<{if $viewer_level gt 1}>col-sm-4 col-md-4<{else}>col-sm-12 col-md-12<{/if}> generic-pagination text-right">
+        <div class="<{if $viewer_level >= 1}>col-sm-4 col-md-4<{else}>col-sm-12 col-md-12<{/if}> generic-pagination text-right">
             <{$forum_page_nav|replace:'form':'div'|replace:'id="xo-pagenav"':''}>
         </div>
     </div>
@@ -87,7 +88,7 @@
         <div class="col-sm-6 col-md-6">
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/reply.php?topic_id=<{$topic_id}>" title="<{$smarty.const.THEME_FORUM_REPLY}>" class="btn btn-primary"><{$smarty.const.THEME_FORUM_REPLY}></a>
 
-            <{if $viewer_level gt 1}>
+            <{if $viewer_level >= 1}>
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/newtopic.php?forum=<{$forum_id}>" title="<{$smarty.const.THEME_FORUM_NEWTOPIC}>" class="btn btn-primary"><{$smarty.const.THEME_FORUM_NEWTOPIC}></a>
             <{else}>
                 <a href="<{$xoops_url}>/user.php" title="<{$smarty.const.THEME_FORUM_REGISTER}>" class="btn btn-success"><{$smarty.const.THEME_FORUM_REGISTER}></a>
@@ -135,18 +136,18 @@
     </div>
 
     <div class="row mb10">
-        <div class="<{if $rating_enable}>col-sm-4 col-md-4<{else}>col-sm-8 col-md-8<{/if}>">
+        <div class="<{if isset($rating_enable)}>col-sm-4 col-md-4<{else}>col-sm-8 col-md-8<{/if}>">
             <select class="form-control" name="topicoption" id="topicoption" onchange="if(this.options[this.selectedIndex].value.length >0 ) { window.document.location=this.options[this.selectedIndex].value;}">
                 <option value=""><{$smarty.const._MD_NEWBB_TOPICOPTION}></option>
-                <{if $viewer_level gt 1}>
-                    <{foreach item=act from=$admin_actions}>
+                <{if $viewer_level >= 1}>
+                    <{foreach item=act from=$admin_actions|default:null}>
                         <option value="<{$act.link}>"><{$act.name}></option>
                     <{/foreach}>
                 <{/if}>
                 <{if $adminpoll_actions|default:null|is_array && count($adminpoll_actions) > 0 }>
                     <option value="">--------</option>
                     <option value=""><{$smarty.const._MD_NEWBB_POLLOPTIONADMIN}></option>
-                    <{foreach item=actpoll from=$adminpoll_actions}>
+                    <{foreach item=actpoll from=$adminpoll_actions|default:null}>
                         <option value="<{$actpoll.link}>"><{$actpoll.name}></option>
                     <{/foreach}>
                 <{/if}>
@@ -169,24 +170,24 @@
         <div class="col-sm-4 col-md-4">
             <select class="form-control" name="viewmode" id="viewmode" onchange="if(this.options[this.selectedIndex].value.length >0 ) { window.location=this.options[this.selectedIndex].value;}">
                 <option value=""><{$smarty.const._MD_NEWBB_VIEWMODE}></option>
-                <{foreach item=act from=$viewmode_options}>
+                <{foreach item=act from=$viewmode_options|default:null}>
                     <option value="<{$act.link}>"><{$act.title}></option>
                 <{/foreach}>
             </select>
         </div>
     </div>
 
-    <{if $viewer_level gt 1 && $topic_status == 1}>
+    <{if $viewer_level >= 1 && $topic_status == 1}>
         <{$smarty.const._MD_NEWBB_TOPICLOCK}>
     <{/if}>
 
-    <{foreach item=topic_post from=$topic_posts}>
+    <{foreach item=topic_post from=$topic_posts|default:null}>
         <{include file="db:newbb_thread.tpl" topic_post=$topic_post mode=$mode}>
     <{foreachelse}>
         <{$smarty.const._MD_NEWBB_ERRORPOST}>
     <{/foreach}>
 
-    <{if $mode gt 1}>
+    <{if $mode >= 1}>
     </form>
     <{/if}>
 
@@ -195,7 +196,7 @@
         <div class="col-sm-6 col-md-6 hidden-xs">
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/reply.php?topic_id=<{$topic_id}>" title="<{$smarty.const.THEME_FORUM_REPLY}>" class="btn btn-primary"><{$smarty.const.THEME_FORUM_REPLY}></a>
 
-            <{if $viewer_level gt 1}>
+            <{if $viewer_level >= 1}>
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/newtopic.php?forum=<{$forum_id}>" title="<{$smarty.const.THEME_FORUM_NEWTOPIC}>" class="btn btn-primary"><{$smarty.const.THEME_FORUM_NEWTOPIC}></a>
             <{else}>
                 <a href="<{$xoops_url}>/user.php" title="<{$smarty.const.THEME_FORUM_REGISTER}>" class="btn btn-success"><{$smarty.const.THEME_FORUM_REGISTER}></a>

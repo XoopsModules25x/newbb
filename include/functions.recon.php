@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -19,7 +19,7 @@ if (!defined('NEWBB_FUNCTIONS_RECON')) {
     define('NEWBB_FUNCTIONS_RECON', 1);
 
     /**
-     * @param null $type
+     * @param string|string[]|null $type
      * @return bool
      */
     function newbbSynchronization($type = null)
@@ -36,7 +36,6 @@ if (!defined('NEWBB_FUNCTIONS_RECON')) {
             'readforum',
             'stats',
         ];
-        $type     = [];
         $type     = empty($type) ? $allTypes : (is_array($type) ? $type : [$type]);
         foreach ($type as $item) {
             /** @var \XoopsPersistableObjectHandler $handler */

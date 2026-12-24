@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
@@ -93,7 +93,7 @@ switch ($action) {
                 $checked      = in_array('forum_' . $perm, $selected, true) ? ' checked' : '';
                 $option_id    = $perm . '_' . $i;
                 $option_ids[] = $option_id;
-                $ret_ele      .= '<td><input name="perms[' . $i . '][' . 'forum_' . $perm . ']" id="' . $option_id . '" onclick="" value="1" type="checkbox"' . $checked . '>' . constant('_AM_NEWBB_CAN_' . \mb_strtoupper($perm)) . '<br></td>';
+                $ret_ele      .= '<td><input name="perms[' . $i . '][' . 'forum_' . $perm . ']" id="' . $option_id . '" onclick="" value="1" type="checkbox"' . $checked . '>' . constant('_AM_NEWBB_CAN_' . \mb_strtoupper((string) $perm)) . '<br></td>';
             }
             $ret_ele    .= '</tr></table></td><td class="even">';
             $ret_ele    .= _ALL . ' <input id="checkall[' . $i . ']" type="checkbox" value="" onclick="var optionids = new Array(' . implode(', ', $option_ids) . '); xoopsCheckAllElements(optionids, \'checkall[' . $i . ']\')" >';
@@ -103,6 +103,7 @@ switch ($action) {
         }
         $tray = new \XoopsFormElementTray('');
         $tray->addElement(new \XoopsFormHidden('action', 'template_save'));
+        $tray->addElement(new \XoopsFormHiddenToken());
         $tray->addElement(new \XoopsFormButton('', 'submit', _SUBMIT, 'submit'));
         $tray->addElement(new \XoopsFormButton('', 'reset', _CANCEL, 'reset'));
         $ret = '<br><strong>' . _AM_NEWBB_PERM_TEMPLATE . '</strong><br>' . _AM_NEWBB_PERM_TEMPLATE_DESC . '<br>';
@@ -117,7 +118,21 @@ switch ($action) {
         break;
     case 'template_save':
         //        $res = $permissionHandler->setTemplate($_POST['perms'], $groupid = 0);
-        $res = $permissionHandler->setTemplate(Request::getArray('perms', '', 'POST'), $groupid = 0);
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('admin_permissions.php?action=template', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
+        $templatePerms = [];
+        foreach (Request::getArray('perms', [], 'POST') as $groupId => $groupPerms) {
+            if (!is_array($groupPerms) || (int)$groupId < 1) {
+                continue;
+            }
+            foreach (array_keys($groupPerms) as $permName) {
+                if (1 === preg_match('/^forum_[a-z_]+$/', (string)$permName)) {
+                    $templatePerms[(int)$groupId][(string)$permName] = 1;
+                }
+            }
+        }
+        $res = $permissionHandler->setTemplate($templatePerms, $groupid = 0);
         if ($res) {
             redirect_header('admin_permissions.php', 2, _AM_NEWBB_PERM_TEMPLATE_CREATED);
         } else {
@@ -176,10 +191,13 @@ switch ($action) {
         require_once __DIR__ . '/admin_footer.php';
         break;
     case 'apply_save':
-        if (!Request::getArray('forums', '', 'POST')) {
+        if (!$GLOBALS['xoopsSecurity']->check()) {
+            redirect_header('admin_permissions.php?action=apply', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+        }
+        if (!Request::getArray('forums', [], 'POST')) {
             break;
         }
-        foreach (Request::getArray('forums', '', 'POST') as $forum) {
+        foreach (array_map('intval', Request::getArray('forums', [], 'POST')) as $forum) {
             if ($forum < 1) {
                 continue;
             }
@@ -234,9 +252,9 @@ switch ($action) {
             ],
         ];
         foreach ($perms as $perm) {
-            $op_options[$perm] = constant('_AM_NEWBB_CAN_' . \mb_strtoupper($perm));
+            $op_options[$perm] = constant('_AM_NEWBB_CAN_' . \mb_strtoupper((string) $perm));
             $fm_options[$perm] = [
-                'title'     => constant('_AM_NEWBB_CAN_' . \mb_strtoupper($perm)),
+                'title'     => constant('_AM_NEWBB_CAN_' . \mb_strtoupper((string) $perm)),
                 'item'      => 'forum_' . $perm,
                 'desc'      => '',
                 'anonymous' => true,
@@ -247,9 +265,9 @@ switch ($action) {
         $op      = \mb_strtolower(Request::getCmd('op', Request::getCmd('op', '', 'COOKIE'), 'GET'));
         if (empty($op)) {
             $op = $op_keys[0];
-            setcookie('op', $op_keys[1] ?? '');
+            \xoops_setcookie('op', $op_keys[1] ?? '');
         } elseif (false !== ($key = array_search($op, $op_keys, true))) {
-            setcookie('op', $op_keys[$key + 1] ?? '');
+            \xoops_setcookie('op', $op_keys[$key + 1] ?? '');
         }
 
         $opform    = new \XoopsSimpleForm('', 'opform', 'admin_permissions.php', 'get');

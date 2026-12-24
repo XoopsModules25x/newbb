@@ -1,36 +1,1161 @@
 -
-    post_id: '1'
-    post_text: "<p>This is a sample and demo forum post for NewBB.<br /><br />  Welcome to XOOPS Site forum.<br />    Feel free to register and login to start your topics.<br /><br />    If you have any question concerning NewBB usage, please visit your local support site or [url=https://xoops.org/modules/newbb/]XOOPS Support Site[/url].<br /><br />    ------- Example rules ----------<br /><br />    Forum Rules<br /><br />    1. Each participant of the Forum bears full responsibility for the information posted at the Forum. The Administration of the Forum is not responsible for the content of any topics and/or individual messages, except for messages posted by the administration.<br /><br />    2. You agree not to post on the forum and not send offensive, threatening, libelous messages, pornography, incitement to national hatred, messages degrading religious feelings or inciting hatred (racial, social or any other) against the members of the forum, and other messages.<br /><br />    Attempts to post such messages may lead to your disconnection from the forum (and your provider will be notified).<br />    Moderators have access to the IP addresses of all messages, which makes such a policy possible.<br /><br />    3. You agree not to publish materials in violation of copyright, not to send SPAM to the forum participants, not to use the forum for the distribution of advertisements of extraneous nature, the installation of pyramid schemes and other illegal commercial activities.<br /><br />    4. You agree not to engage in deliberate imitation-provocative activities on the forum:<br />    - bluff (persistent withdrawal of the discussion aside without explanation);<br />    - cartouches (a long mutual throwing of collateral counter-arguments without discussing the topic on the merits and ignoring the other participants in the discussion);<br />    - open or veiled ohayvaniem COB, CPE or individual people (criticism must be correct and reasoned);<br />    - manipulation of the minds of readers with the help of text techniques NLP;<br />    - etc.<br />    Corresponding messages will be moved to a separate section, or immediately deleted.<br /><br />    5. Our forum is designed to discuss events and opinions, but not to discuss the people who expressed these views.<br />    To \"clarify the relationship\" it is recommended to use \"Personal Messages\".<br />    Public \"clarification of relations\" are allowed only in the corresponding section, and only with the observance of ethical standards.<br />    There is no duplication of messages, except for important administration messages in all forums. Other identical messages are deleted.<br /><br />    6. Take care that the design of messages does not create difficulties when viewing. Avoid excessive citation. It is not recommended extensive citation of Internet sources, which can be given a hyperlink.<br />    Do not neglect the preview of the message before publishing.<br />    If necessary, edit your messages.<br /><br />    7. You acknowledge that:<br />    - the opinion of the forum administration may not coincide with the opinion of the authors of the messages;<br />    - the administration has the right to remove any information from the forum pages if, in its opinion, the messages carrying this information violate these Rules;<br />    - messages that violate these rules may be erased without notice to their authors, and accounts of these authors may be removed from the lists of the forum, if such violations are allowed in the future.<br /><br />    8. Moderation policy:<br /><br />    8.1. Off-topics are highlighted in separate topics, with cross-references.<br />    The request to participants to adhere to this rule: if you want to discuss the side branch - open a new topic and give cross-references.<br /><br />    8.2. Phrases with violation of ethical standards are removed entirely; in their place is inserted * censored *, or <deleted>, or <The message is deleted as contradicting the spirit and subject of our forum, in which in the honor of good manners and respect for the interlocutor><br /><br />    8.3. Flood and \"clarifying the relationship\" with ethical compliance: either deleted or transferred to the appropriate section (at the discretion of the moderator).<br />    Themes from the corresponding section can be deleted two weeks after the last replica in this topic.<br /><br />    8.4. To those who regularly violate the rules of our forum, the translation can be applied to \"pre-moderation\" (all messages of such participants get to the forum only after their approval by the moderator).<br /><br />    The information on sanctions for participants will be placed in the appropriate section.<br /><br />    9. Discussion of the actions of moderators and the administration of the forum is allowed only in a certain section and only in the correct form (that is politely and with the justification of their point of view).<br /><br />    For the solution of everyday questions on moderation, please contact the moderators and administrators via private messages.<br /><br />    All questions, suggestions and comments on the forum should be posted in the appropriate section, or sent to administrators via private messages or by e-mail.<br /><br />    10. As a user you are aware of the fact that the information you enter will be stored in the host's database. Check which information about you is publicly available by clicking on the \"profile\" link.<br />    Although this information will not be disclosed to third parties without your permission, the administration of the forums can not be responsible for the actions of hackers, which can lead to unauthorized access to it.<br />    Consider this feature of information exchange on the Internet.<br /><br />    The forum automatically uses cookies to store information on your computer. These cookies do not contain any information from your input and serve only to improve the quality of the forums. Your e-mail address is used only to confirm your registration, inform you of new messages and password (and to send a new password if you forget the current one).<br /><br />    The use of the Forum is evidence of your consent to these Rules.<br /></p>"
+    post_id: 1
+    post_text: "Welcome to the Harbor Photo Club! Open the red rowboat below and follow the rope out of the picture. Now cover the top right corner with your hand.\n\n[b]Does the boat feel closer?[/b] I keep going back and forth. The rope pulls me away, but the upside-down windows bring me straight back.\n\nTry this with a picture of your own. Post one frame and one question. When you reply, name a detail that made you stop."
     post_edit: null
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
 -
-    post_id: '2'
-    post_text: 'This is content to show how a post can look like.'
+    post_id: 2
+    post_text: "The first thing I saw was the coil of rope inside the boat. Now I see the straight line and the curly one as a pair. I'd keep both."
     post_edit: null
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
 -
-    post_id: '3'
-    post_text: 'Some content is posted here to demonstate a post in a subforum.'
+    post_id: 3
+    post_text: 'Closer, yes. But without the taut rope I start wondering where the boat is drifting. Funny how much work that thin line does.'
     post_edit: null
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
 -
-    post_id: '4'
-    post_text: 'This is some content to show how a post can look like.'
+    post_id: 4
+    post_text: "Meet at the clock above the ferry steps half an hour before sunset. Look for the yellow scarf. A phone is plenty.\n\n[b]Our route[/b]\n[ol][li]Ferry steps - follow a line.[/li][li]Boathouse Row - pair two colors.[/li][li]West Pier - catch a light and its reflection.[/li][/ol]\n\nThe attached ZIP has a one-page field card and a CSV shot log. Print the card or keep it on your phone. Pick just one picture to bring back to the gallery."
     post_edit: null
-    dohtml: '1'
-    dosmiley: '1'
-    doxcode: '1'
-    doimage: '1'
-    dobr: '1'
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 5
+    post_text: 'Can I join at Boathouse Row? My ferry gets in ten minutes after you start.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 6
+    post_text: "Yes! Take the level path past the ticket office. We'll be at the blue doors for the second ten minutes. Look for the yellow scarf if the bike has moved."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 7
+    post_text: "Two colors were supposed to be enough. Then I spotted the little harbor reflected in the window above the handlebars.\n\nI tried a square crop around the basket and daisies. It makes a nice postcard, but I miss the window. [b]Which detail would you save?[/b]"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 8
+    post_text: 'Keep the window. The white frame picks up the daisies, and the tiny boats tell me where the bike is parked.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 9
+    post_text: 'My vote goes to the wheels. Leave a sliver of cobbles underneath both tires so the bike has somewhere to stand.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 10
+    post_text: "The little moon almost disappeared when I made this small. Open the full frame and look in the upper left.\n\nThe bright stripe under the lighthouse is my favorite part. Would you trade some of that water for more sky?"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 11
+    post_text: "I'd keep every inch of water. The broken gold line looks like a ladder leading up to the lantern. How do you get the surface that smooth?"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 12
+    post_text: "Sam asked about the water in the lighthouse picture. Here's a little experiment for West Pier.\n\nSet your phone on a steady bench, tuck a folded glove underneath to adjust the angle and start a two-second timer. Take one frame in normal mode and one in night mode.\n\nZoom in on the rail around the lantern. If the rail stays sharp while the ripples soften, the camera held still."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 13
+    post_text: 'The timer made the difference! I tried the handrail first and got two moons every time someone walked past. The bench gave me one.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 14
+    post_text: 'That sounds like a vibrating rail. Keep the bench spot for the next ferry. Take a second frame just as the wake reaches the reflection and see how far the gold spreads.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 15
+    post_text: "This topic always shows what is coming up. I update it when something changes.\n\n[ol][li][b]Harbor walk[/b], every week. Meet at the clock above the ferry steps half an hour before sunset. Look for the yellow scarf.[/li][li][b]After dark[/b], once a month at blue hour on West Pier. Ellis posts each evening in the After dark forum.[/li][li][b]Club evening[/b], first Wednesday of the month, upstairs above the chandlery on Boathouse Row. Bring prints for the monthly theme.[/li][li][b]Exhibition[/b], once a year in the Waiting Room. Details in the Exhibition forum.[/li][/ol]\n\nPhones are as welcome as cameras on every walk."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 16
+    post_text: 'Could the calendar say what happens when it rains? Asking for the sky.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 17
+    post_text: 'We walk anyway. Rain makes the best reflections. Ask Kasia.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 18
+    post_text: 'Update: the [b]Sunday morning walk[/b] is on the calendar. It starts from the market square in ten days and then runs once a month. Thanks to Amy for the idea.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 19
+    post_text: "Short version, because nobody reads long rules.\n\n[ol][li]Post one frame and one question.[/li][li]When you reply, name the detail that made you stop.[/li][li]Be kind about the picture and honest about what you see. Both fit in one sentence.[/li][li]If people in your picture can be recognized, ask them first.[/li][li]Things to give away or swap go in Gear and swap table.[/li][/ol]\n\nThat's it. See you at the clock."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 20
+    post_text: 'Rule three should be painted on the wall of the club room.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 21
+    post_text: "Hello from the far shore. I take the ferry over most evenings, and for months I've watched people with cameras gather at the clock above the ferry steps. Tonight I finally looked the club up.\n\nI only have a phone. Mostly I photograph the water from the ferry deck, and the pictures always look flatter than what I saw. Is that something you can help with, or is it just the phone?"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 22
+    post_text: "Welcome, Sam! It's not just the phone. Come to a walk and stand next to me on West Pier. I'll show you two small tricks."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 23
+    post_text: "Hello and welcome. Water looks flat when it fills the whole frame. Next time, give it something to hold on to: a rope, a railing, a corner of the ferry. One line is enough.\n\nAnd you already know where the clock is, which puts you ahead of most of us."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 24
+    post_text: 'Welcome aboard. The walk calendar is pinned at the top of Club news and calendar.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 25
+    post_text: "Hi everyone, I'm Amy. I walk past the harbor every morning on my way to work, and I've finally stopped just looking.\n\nI only shoot on my phone, and almost everything in black and white. Color distracts me; I like to see the shapes first. Is that allowed here, or do I have to pair two colors like everybody else?"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 26
+    post_text: "Welcome, Amy! Black and white is more than allowed. I'm the club's welcome buddy, which mostly means I wait at the clock and wave. Come to a harbor walk and I'll wait for you."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 27
+    post_text: "Hello, Amy. Two colors was last month's theme, not a law. This month is all about reflections, and black and white suits it well: a reflection is mostly shape and light anyway."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 28
+    post_text: "Welcome! A small riddle for your first week: what is in every puddle and every window, copies you, but never speaks? The answer is this month's theme, so you're already ahead."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 29
+    post_text: "[quote]I'm the club's welcome buddy, which mostly means I wait at the clock and wave.[/quote]\nThank you, Nora, I'll look for the waving. And Yuki: a reflection, I hope. Otherwise I'm in trouble."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 30
+    post_text: 'Welcome. A warning from the weather department: the harbor in black and white looks dramatic even on a calm day. You will be accused of exaggerating.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 31
+    post_text: 'Welcome, Amy. If you like shapes, come to After dark one month. At blue hour the color drains out of the harbor by itself, and only the shapes are left.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 32
+    post_text: 'Hello and welcome! I write the club newsletter. May I mention you in the next one as our newest member? Just your first name and that you shoot in black and white.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 33
+    post_text: "Of course, Grace. That's very kind."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 34
+    post_text: 'Welcome, Amy. For the record, you are member number fifteen on the forum, which is a very satisfying number for my lists.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 35
+    post_text: 'Welcome from another fairly new one. If the whole walk feels like a lot at first, join at Boathouse Row like I do. Nobody minds, and the blue doors are easy to find.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 36
+    post_text: 'Welcome! One piece of advice from experience: always know where your lens cap is. I never do.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 37
+    post_text: "The harbor walk starts half an hour before sunset, and most weeks I'm still at work then. I don't think I'm the only one.\n\nWould anyone come to a morning walk once a month? Same idea as the evening walk: three stops, ten minutes each, one frame to bring back. The light is completely different early on, and the market square is full of crates and color while the stalls are setting up."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 38
+    post_text: "Yes. I'd come every time."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 39
+    post_text: "I like this a lot, Amy. The evening walk was once one person's idea too. Two questions: which day, and who leads it? I can't do both walks, but I'll happily lend out the yellow scarf."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 40
+    post_text: 'Count me in. The newsletter has wanted a morning picture of the harbor for two years.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 41
+    post_text: "Mornings have better weather here. I have no evidence for this, but I'll bring the forecast anyway."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 42
+    post_text: "I went through the replies to the walk topics from the last few months. At least five members said they couldn't come because of work. That's a third of the forum."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 43
+    post_text: 'Morning light is the same light as evening light, just running the other way. Everything you learned at the ferry steps still works.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 44
+    post_text: "Since the question of the day keeps coming up, I've started a poll: Saturday morning, Sunday morning or an early weekday morning. It closes in four days. Please vote even if you can only come sometimes."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 45
+    post_text: "The gulls are busiest in the morning, so I'm biased. Sunday morning gets my vote."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 46
+    post_text: "I'm in, on one condition: someone checks my pockets for my lens cap before we leave."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 47
+    post_text: "[quote]Morning light is the same light as evening light, just running the other way.[/quote]\nThat's the best reason I've heard. Thank you all, I didn't expect so many replies."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 48
+    post_text: 'The poll is closed. Sunday morning won with eleven votes. Thank you for voting.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 49
+    post_text: "Then it's decided: the Sunday morning walk starts in ten days from the market square and runs once a month. Amy, would you like to lead the first one with me? The scarf is ready."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 50
+    post_text: "The club's eighth exhibition opens in the Waiting Room in a few weeks. Each member can hang two prints. Please reply with two working titles; titles can change until hanging day. The print size will be decided separately.\n\nI'll start: [i]Bay at First Light[/i] and [i]Seven Masts[/i]."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 51
+    post_text: '[i]The Red Rowboat[/i] and [i]Yellow Bicycle, Blue Wall[/i]. No surprises from me this year.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 52
+    post_text: '[i]One Crescent, Two Lights[/i] and [i]The Rail Stayed Sharp[/i].'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 53
+    post_text: 'Two colors, two prints: [i]Green Door[/i] and [i]Orange Buoy[/i].'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 54
+    post_text: '[i]Coiled[/i] and [i]Low Tide, High Ropes[/i].'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 55
+    post_text: '[i]Number 14, Blue[/i] and [i]Hand-Painted[/i]. Both are doors on Boathouse Row. Yes, I have counted them all.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 56
+    post_text: "[i]Shed Window[/i] and [i]Waiting[/i]. I'll bring frames for anyone who needs one."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 57
+    post_text: "[i]Old Lens, New Harbor[/i] and [i]Grain[/i]. Both are on film, so I'll know what they look like in about a week."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 58
+    post_text: '[i]Small Things 1[/i] and [i]Small Things 2[/i]. The titles will improve. Probably.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 59
+    post_text: '[i]The Clock at Sunset[/i] and [i]Minutes of the Meeting[/i].'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 60
+    post_text: "Sorry I'm late! [i]After the Rain[/i] and [i]Puddle, Boathouse Row[/i]."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 61
+    post_text: 'Is it too bold to sign up for my first exhibition? If not: [i]From the Ferry Deck[/i] and [i]Wake[/i].'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 62
+    post_text: "Not too bold at all, Sam. You're on the list."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 63
+    post_text: 'The list is closed: 24 prints from 12 members. Thank you all. Astrid will post the plan for hanging day.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 64
+    post_text: "We need one print size for everyone, so the wall in the Waiting Room looks calm. Two options:\n\n[ol][li]8x10 on a white mat, in the club's plain frames.[/li][li]11x14 without a mat, clipped to a wire.[/li][/ol]\n\nBoth are in a poll. Reasons are welcome here."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 65
+    post_text: '8x10 on a mat. A white border gives a small picture room to breathe, and we already own the frames.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 66
+    post_text: '8x10 also keeps the printing within what we agreed for the exhibition. 11x14 would cost about twice as much per print.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 67
+    post_text: "I like the wire, but I trust Frank's frames more than my clips."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 68
+    post_text: 'The poll is closed: 8x10 on a white mat it is. Thank you for voting.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 69
+    post_text: 'Every exhibition has had a title, and this one needs one too. Short is good, and it has to make sense on a poster. Post your ideas here; the five favorites go into a poll.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 70
+    post_text: "[i]Half an Hour Before Sunset[/i]. It's when everything in this club starts."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 71
+    post_text: '[i]One Frame, One Question[/i].'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 72
+    post_text: '[i]Mostly Cloudy, with Bright Spells[/i]. I will not be taking questions.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 73
+    post_text: "[quote][i]One Frame, One Question[/i].[/quote]\nThis one. It says exactly what we do."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 74
+    post_text: 'Thank you! The poll is up with five titles and closes in nine days. Yes, Paolo, [i]Mostly Cloudy[/i] made the list.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 75
+    post_text: 'Hanging day is the day before the opening. I need four people for about two hours: two to measure, two to hang. The tea is on me.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 76
+    post_text: "I'll come, and I'll bring the long level and a spare roll of cord."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 77
+    post_text: "Last month's theme brought in 31 pictures. My three favorite pairs: yellow and blue on Boathouse Row, a red buoy against gray water, and an orange crate on a green bench.\n\nThank you all. The new theme is posted next door, as a riddle."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 78
+    post_text: 'The yellow bicycle had a busy month. I think it deserves a line in the newsletter.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 79
+    post_text: 'Already written, Susan.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 80
+    post_text: "I'm in every puddle and every window. I copy everything you do, but I never say a word. What am I?\n\nGuesses below. The theme runs until the end of the month, and prints for the club evening are welcome."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 81
+    post_text: 'A weather forecast.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 82
+    post_text: 'A reflection! Finally a theme where wet cobbles count.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 83
+    post_text: "Kasia has it. Nice try, Paolo. This month's theme: [b]Reflections[/b]."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 84
+    post_text: 'Does it have to be water? The ticket office has a very shiny window that I keep looking at.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 85
+    post_text: "Any surface counts: water, glass, a polished railing, even a phone screen if you're clever about it."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 86
+    post_text: 'West Pier after dark is full of reflections this month. Bring a steady bench and a lot of patience.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 87
+    post_text: "Next month's theme comes from a poll this time. The four candidates: Blue hour, Doors and windows, Small things and Shadows. The poll closes in a week. Please vote even if you only post once a month."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 88
+    post_text: "Weather didn't make the list. I'll vote for Shadows, since they at least need the sun."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 89
+    post_text: "After the rain on Boathouse Row, the cobbles turned into a hundred little mirrors, and each one caught a piece of a blue door.\n\nI held the camera very low and focused on the nearest stones. [b]Is the door too blurry to read as a door?[/b]"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 90
+    post_text: 'It reads as a door. The blue is enough.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 91
+    post_text: 'The first thing I saw was the brightest puddle on the right. Maybe crop a little from the left, so the eye starts there and walks back to the door.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 92
+    post_text: 'Good idea, Ellis. The cropped version is my favorite now, and it fits the theme. Thank you both.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 93
+    post_text: "Three gulls on the West Pier rail, perfectly lined up for about four seconds. Then one of them turned around.\n\nShould I keep the one facing backwards, or crop it out?"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 94
+    post_text: 'Keep it. Every club has one member facing the wrong way.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 95
+    post_text: 'Keep it. Three gulls looking one way is a pattern. One turned around makes it a story.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 96
+    post_text: 'I stitched six frames of the bay together from the end of West Pier. The ferry is in the middle, very small. Is the whole bay too wide to print?'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 97
+    post_text: "If you print it long and narrow, it would fit above the door of the club room. I'd like to see it there."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 98
+    post_text: "[b]Thanks for coming tonight[/b]\n\nEleven of us at the clock, and the light held all the way to West Pier. As promised: one frame each, and one sentence about why you kept it.\n\nMine is the rope at the ferry steps again. I know. It's still my favorite line in town."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 99
+    post_text: 'Made it to Boathouse Row with two minutes to spare, thanks to the level path. The bike had moved, so my frame is the empty spot by the blue doors where it usually stands.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 100
+    post_text: 'Blue doors, orange rope, nothing else. Two colors, still.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 101
+    post_text: 'My first walk! I kept the ferry steps in black and white: the clock, the steps and someone in a yellow scarf, seen from behind.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 102
+    post_text: "My frame is a puddle on West Pier with the lighthouse in it. My lens cap is somewhere near that puddle too, but that's a separate topic."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 103
+    post_text: 'The lantern and its reflection, from the bench with the timer. The wake of the late ferry reached the reflection at just the right moment.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 104
+    post_text: 'One gull, one bollard, one sunset. It actually waited for me, which never happens.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 105
+    post_text: "I photographed the clouds over the bay, and nobody can tell me that's not a reflection of my mood."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 106
+    post_text: 'Number 22 on Boathouse Row has a fresh coat of paint. It has joined my door collection.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 107
+    post_text: "[quote]I photographed the clouds over the bay, and nobody can tell me that's not a reflection of my mood.[/quote]\nPaolo, I'm borrowing this for the theme."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 108
+    post_text: 'A lovely set, everyone. Amy, the yellow scarf has never looked so serious as in black and white.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 109
+    post_text: 'Lost: one black lens cap, somewhere on West Pier between the benches and the lighthouse. It has a strip of orange tape on the side, which was supposed to make it impossible to lose.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 110
+    post_text: "Found it on my morning walk along the pier, under the second bench, right next to the puddle from your picture. The orange tape works. I'll bring it to the club evening."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 111
+    post_text: "Paolo, you're a hero. Coffee is on me, and so is a new strip of tape."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 112
+    post_text: "Thanks for coming out to West Pier tonight. Seven of us on two benches: three phones, four cameras and one thermos of tea.\n\nThe moon came up behind the lighthouse a little later than I promised. I'll have a word with it.\n\nIf you tried the folded glove trick, post your steadiest frame here."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 113
+    post_text: 'The glove trick again! One moon this time, in every frame.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 114
+    post_text: 'I learned that the rail shakes when a jogger goes past. Then I learned it again.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 115
+    post_text: 'My steadiest frame is the one where I forgot to touch anything and let the timer do it all.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 116
+    post_text: "[quote]I learned that the rail shakes when a jogger goes past. Then I learned it again.[/quote]\nThat's how we all learned it, Kasia. Next month: bench first, rail never."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 117
+    post_text: 'Beginner question. When I photograph the harbor in the late afternoon, the sky looks fine but the boats come out almost black. On the screen everything looked normal while I was taking it. What am I doing wrong?'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 118
+    post_text: "Nothing wrong. The camera is just making a choice for you: it sees the bright sky and darkens the whole picture to protect it.\n\nTwo things to try:\n\n[ol][li]Tap on the boats before you take the picture. Most phones then set the brightness for what you tapped.[/li][li]After tapping, slide the brightness control up a step or two. Watch the sky and stop before it turns pure white.[/li][/ol]"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 119
+    post_text: 'Or turn around and shoot with the sun behind you. The boats light up and the sky goes deep blue.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 120
+    post_text: "On my old film cameras this is called metering, and it has been fooling photographers for a hundred years. You're in good company."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 121
+    post_text: "Tapping on the boats worked straight away. Thank you, Ellis. And Frank, that's oddly comforting."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 122
+    post_text: 'Every picture I take from the ferry deck has a slightly tilted horizon. Is there a setting on the phone that helps, or is it just the ferry rocking?'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 123
+    post_text: "I'd like a longer lens for the gulls, and the swap table has made me brave enough to look at second-hand ones. What should I check before I hand over any money?"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 124
+    post_text: "Good question, and my favorite one. Take the lens outside, or hold it up to a window, and go through this list:\n\n[ol][li]Look through it against the light. A little dust is normal and won't show in pictures. Haze, or fine lines like a spider's web, are not.[/li][li]Turn the focus ring from one end to the other. It should feel smooth all the way, with no gritty patch.[/li][li]If it zooms, point it at the floor and check that it doesn't slide out on its own.[/li][li]Make sure it fits your camera. The same make isn't always enough, so ask the seller.[/li][li]Take three pictures with it on your own camera before you pay: one close, one far, one at the longest setting.[/li][/ol]\n\nAnd bring a friend who isn't in love with the lens. That's the most important item on the list."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 125
+    post_text: "[quote]And bring a friend who isn't in love with the lens.[/quote]\nFrank, are you volunteering?"
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 126
+    post_text: Always.
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 127
+    post_text: 'One more from me: ask how long the seller has had it. A lens that changed hands three times in one year usually has a reason.'
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 128
+    post_text: "Update: Frank and I checked one together in the club room. Clear glass, a smooth ring and three good test pictures. The gulls have no idea what's coming."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1
+-
+    post_id: 129
+    post_text: "For the swap table: one wide camera strap, hardly used, and two screw-in filters, a gray one and a polarizer. Free to a good home in the club. I'll bring them to the next club evening; reply here if you'd like one."
+    post_edit: null
+    dohtml: 0
+    dosmiley: 0
+    doxcode: 1
+    doimage: 1
+    dobr: 1

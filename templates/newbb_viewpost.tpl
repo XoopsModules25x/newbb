@@ -6,30 +6,31 @@
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <{if $parent_forum|default:''}>
             <span class="delimiter">&raquo;</span>
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$parent_forum}>"><{$parent_name}></a>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$parent_forum}>" dir="auto"><{$parent_name}></a>
             <span class="delimiter">&raquo;</span>
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
-        <{elseif $forum_name}>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
+        <{elseif $forum_name|default:''}>
             <span class="delimiter">&raquo;</span>
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
         <{/if}>
         <span class="delimiter">&raquo;</span>
         <strong><{$lang_title}></strong>
     </div>
 </div>
 <div class="clear"></div>
-<{if $viewer_level gt 1}>
+<{if $viewer_level >= 1}>
     <div class="right" id="admin">
-        <{if $mode gt 1}>
+        <{if $mode >= 1}>
         <{* irmtfan mistype forum_posts_admin => form_posts_admin  *}>
         <form name="form_posts_admin" action="action.post.php" method="POST" onsubmit="if(window.document.form_posts_admin.op.value &lt; 1) { return false; }">
+            <{securityToken}>
             <{$smarty.const._ALL}>: <input type="checkbox" name="post_check" id="post_check" value="1" onclick="xoopsCheckAll('form_posts_admin', 'post_check');">
             <select name="op">
                 <option value="0"><{$smarty.const._SELECT}></option>
                 <option value="delete"><{$smarty.const._DELETE}></option>
-                <{if $status eq "pending"}>
+                <{if $status == "pending"}>
                     <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
-                <{elseif $status eq "deleted"}>
+                <{elseif $status == "deleted"}>
                     <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
                 <{/if}>
             </select>
@@ -75,7 +76,7 @@
                 onchange="if(this.options[this.selectedIndex].value.length >0 )    { window.document.location=this.options[this.selectedIndex].value;}"
                 >
             <option value=""><{$smarty.const._MD_NEWBB_VIEWMODE}></option>
-            <{foreach item=act from=$viewmode_options}>
+            <{foreach item=act from=$viewmode_options|default:null}>
             <option value="<{$act.link}>"><{$act.title}></option>
             <{/foreach}>
         </select>
@@ -89,7 +90,7 @@
 <br>
 <br>
 
-<{foreach item=post from=$posts}>
+<{foreach item=post from=$posts|default:null}>
 <{include file="db:newbb_thread.tpl" topic_post=$post}>
 <{* irmtfan hardcode removed style="padding: 5px;float: right; text-align:right;" *}>
 <div class="pagenav">
@@ -104,7 +105,7 @@
 <br>
 <{/foreach}>
 
-<{if $mode gt 1}>
+<{if $mode >= 1}>
     </form>
 <{/if}>
 

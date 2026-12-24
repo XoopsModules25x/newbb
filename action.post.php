@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -23,23 +23,28 @@ use XoopsModules\Newbb\{
 /** @var Post $postObject */
 require_once __DIR__ . '/header.php';
 
+if (Request::getMethod() === 'GET' && Request::getCmd('op', '', 'GET') === 'split') {
+    $postId = Request::getInt('post_id', 0, 'GET');
+    $mode = Request::getInt('mode', 1, 'GET');
+    $labels = [1 => _MD_NEWBB_SPLIT_ONE, 2 => _MD_NEWBB_SPLIT_TREE, 3 => _MD_NEWBB_SPLIT_ALL];
+    if ($postId < 1 || !isset($labels[$mode])) {
+        redirect_header('index.php', 2, _MD_NEWBB_NO_SELECTION);
+    }
+    require XOOPS_ROOT_PATH . '/header.php';
+    xoops_confirm(['op' => 'split', 'post_id' => $postId, 'mode' => $mode], 'action.post.php', $labels[$mode]);
+    require XOOPS_ROOT_PATH . '/footer.php';
+    exit;
+}
+
+\XoopsModules\Newbb\Utility::requireFormToken();
 $topic_id = Request::getInt('topic_id', 0, 'POST');
-$post_id  = Request::getArray('post_id', Request::getArray('post_id', [], 'POST'), 'GET');
-// Change by BigKev73, changed this code back to what this was before as with this following change, trying to permanately delete a deleted post reports no selection made.
-//$post_id = Request::getInt('post_id', 0, 'GET');
-//if (Request::hasVar('post_id', 'POST')) {
-//    Request::getArray('post_id', $post_id, 'POST');
-//}*/
+$uid = Request::getInt('uid', 0, 'POST');
+$op = Request::getCmd('op', '', 'POST');
+$mode = Request::getInt('mode', 1, 'POST');
+$post_id = $op === 'split' ? Request::getInt('post_id', 0, 'POST') : Request::getArray('post_id', [], 'POST');
 
-//    !empty($_POST['post_id']) ? $_POST['post_id'] : $post_id;
-
-$uid = Request::getInt('uid', 0, 'GET');
-
-$op   = Request::getCmd('op', Request::getCmd('op', '', 'POST'), 'GET');
-$op   = in_array($op, ['approve', 'delete', 'restore', 'split'], true) ? $op : '';
-$mode = Request::getInt('mode', 1, 'GET');
-
-if (0 === $post_id || '' === $op) {
+if (!$post_id || !in_array($op, ['approve', 'delete', 'restore', 'split'], true)
+    || ($op === 'split' && !in_array($mode, [1, 2, 3], true))) {
     // irmtfan - issue with javascript:history.go(-1)
     redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, \_MD_NEWBB_NO_SELECTION);
 }
@@ -91,7 +96,7 @@ switch ($op) {
         sort($post_id);
         $topics      = [];
         $forums      = [];
-        $criteria    = new \Criteria('post_id', '(' . implode(',', $post_id) . ')', 'IN');
+        $criteria    = new \Criteria('post_id', array_map('intval', $post_id), 'IN');
         $postsObject = $postHandler->getObjects($criteria, true);
         foreach ($post_id as $post) {
             /** @var Post $postObject */
@@ -114,10 +119,10 @@ switch ($op) {
             break;
         }
 
-        $criteria_topic = new \Criteria('topic_id', '(' . implode(',', array_keys($topics)) . ')', 'IN');
+        $criteria_topic = new \Criteria('topic_id', array_map('intval', array_keys($topics)), 'IN');
         $topic_list     = $topicHandler->getList($criteria_topic);
 
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forum_list     = $forumHandler->getList($criteria_forum);
 
         require_once __DIR__ . '/include/notification.inc.php';
@@ -164,7 +169,7 @@ switch ($op) {
         break;
     case 'split':
         $postObject = $postHandler->get($post_id);
-        if ((is_array($post_id) && 0 === count($post_id)) || $postObject->isTopic()) {
+        if (!$postObject || $postObject->isTopic() || !newbbIsAdmin($postObject->getVar('forum_id'))) {
             break;
         }
         $topic_id = $postObject->getVar('topic_id');
@@ -196,7 +201,7 @@ switch ($op) {
             $mytree = new Tree($GLOBALS['xoopsDB']->prefix('newbb_posts'), 'post_id', 'pid');
             $posts  = $mytree->getAllChildId($post_id);
             if (count($posts) > 0) {
-                $criteria = new \Criteria('post_id', '(' . implode(',', $posts) . ')', 'IN');
+                $criteria = new \Criteria('post_id', array_map('intval', $posts), 'IN');
                 $postHandler->updateAll('topic_id', $new_topic_id, $criteria, true);
             }
             /* split a post and all posts coming after */
@@ -223,7 +228,7 @@ switch ($op) {
                 }
             }
             if (count($post_update)) {
-                $criteria = new \Criteria('post_id', '(' . implode(',', $post_update) . ')', 'IN');
+                $criteria = new \Criteria('post_id', array_map('intval', $post_update), 'IN');
                 $postHandler->updateAll('pid', $post_id, $criteria, true);
             }
         }
@@ -233,7 +238,7 @@ switch ($op) {
         $topicHandler->synchronization($new_topic_id);
         //        $sql    = sprintf('UPDATE "%s" SET forum_topics = forum_topics+1 WHERE forum_id = "%u"', $GLOBALS['xoopsDB']->prefix('newbb_forums'), $forum_id);
         $sql    = sprintf('UPDATE %s SET forum_topics = forum_topics+1 WHERE forum_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_forums'), $forum_id);
-        $result = $GLOBALS['xoopsDB']->queryF($sql);
+        $result = $GLOBALS['xoopsDB']->exec($sql);
 
         break;
 }
@@ -246,4 +251,4 @@ if (!empty($topic_id)) {
 }
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

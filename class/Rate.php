@@ -24,16 +24,8 @@ namespace XoopsModules\Newbb;
  */
 class Rate extends \XoopsObject
 {
-    public $ratingid;
-    public $topic_id;
-    public $ratinguser;
-    public $rating;
-    public $ratingtimestamp;
-    public $ratinghostname;
-
     public function __construct()
     {
-        parent::__construct();
         $this->initVar('ratingid', \XOBJ_DTYPE_INT);
         $this->initVar('topic_id', \XOBJ_DTYPE_INT);
         $this->initVar('ratinguser', \XOBJ_DTYPE_INT);

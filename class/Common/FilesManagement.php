@@ -15,7 +15,7 @@ namespace XoopsModules\Newbb\Common;
 use XoopsUser;
 
 /**
- * @copyright   XOOPS Project (https://xoops.org)
+ * @copyright   2000-2026 XOOPS Project (https://xoops.org)
  * @license     GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author      mamba <mambax7@gmail.com>
  */
@@ -59,8 +59,12 @@ trait FilesManagement
     {
         $dir = \opendir($src);
         //        @mkdir($dst);
-        if (!@\mkdir($dst) && !\is_dir($dst)) {
-            throw new \RuntimeException('The directory ' . $dst . ' could not be created.');
+        try {
+            if (!\is_dir($dst) && !\mkdir($dst) && !\is_dir($dst)) {
+                throw new \RuntimeException('The directory ' . $dst . ' could not be created.');
+            }
+        } catch (\RuntimeException $e) {
+            echo 'Caught exception: ', $e->getMessage(), "<br>\n";
         }
         while (false !== ($file = \readdir($dir))) {
             if (('.' !== $file) && ('..' !== $file)) {

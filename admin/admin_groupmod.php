@@ -11,7 +11,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Dirk Herrmann (AKA alfred) https://www.mymyxoops.org/, https://simple-xoops.de/
  * @author       XOOPS Development Team
@@ -30,11 +30,14 @@ $memberHandler = xoops_getHandler('member');
 ///** @var Newbb\ForumHandler $forumHandler */
 //$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
 if (Request::getString('submit', '', 'POST')) {
-    $fgroups = Request::getArray('group', '', 'POST'); // !empty($_POST['group']) ? $_POST['group'] : '';
+    if (Request::getString('XOOPS_TOKEN_REQUEST', '', 'POST') === '' || !$GLOBALS['xoopsSecurity']->check()) {
+        redirect_header('admin_groupmod.php', 3, implode('<br>', $GLOBALS['xoopsSecurity']->getErrors()));
+    }
+    $fgroups = array_map('intval', Request::getArray('group', [], 'POST'));
     $fforum  = Request::getInt('forenid', 0, 'POST'); // (int)($_POST['forenid']);
     $fuser   = [];
     if (0 !== $fforum) {
-        if ('' !== $fgroups) {
+        if ([] !== $fgroups) {
             $gg = [];
             foreach ($fgroups as $k) {
                 $gg = $memberHandler->getUsersByGroup($k, false);
@@ -50,7 +53,7 @@ if (Request::getString('submit', '', 'POST')) {
         } else {
             $sql = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('newbb_forums') . " SET forum_moderator='" . serialize($fuser) . "' WHERE forum_id =" . $fforum;
         }
-        if (is_array($fuser) && $GLOBALS['xoopsDB']->queryF($sql)) {
+        if (is_array($fuser) && $GLOBALS['xoopsDB']->exec($sql)) {
             $mess = _AM_NEWBB_GROUPMOD_ADDMOD;
         } else {
             $mess = _AM_NEWBB_GROUPMOD_ERRMOD . '<br><small>( ' . $sql . ' )</small>';
@@ -63,6 +66,7 @@ if (Request::getString('submit', '', 'POST')) {
 echo _AM_NEWBB_GROUPMOD_TITLEDESC;
 echo "<br><br><table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
 echo "<form name='reorder' method='post'>";
+echo $GLOBALS['xoopsSecurity']->getTokenHTML();
 ///** @var Newbb\CategoryHandler $categoryHandler */
 //$categoryHandler  = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
 $criteriaCategory = new \CriteriaCompo(new \Criteria('cat_id'));

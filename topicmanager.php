@@ -1,6 +1,7 @@
 <?php declare(strict_types=1);
 
 use Xmf\Request;
+use XoopsModules\Newbb\Utility;
 use XoopsModules\Newbb;
 
 /*
@@ -42,41 +43,16 @@ use XoopsModules\Newbb\{
 /** @var Post $post */
 require_once __DIR__ . '/header.php';
 
-if (Request::getString('submit', '', 'POST')) {
-    foreach (['forum', 'newforum', 'newtopic'] as $getint) {
-        ${$getint} = Request::getInt($getint, 0, 'POST'); // (int)(@$_POST[$getint]);
-    }
-    foreach (['topic_id'] as $getint) {
-        ${$getint} = Request::getInt($getint, 0, 'POST'); // (int)(@$_POST[$getint]);
-    }
-    if (!is_array($topic_id)) {
-        $topic_id = [$topic_id];
-    }
-} else {
-    foreach (['forum', 'topic_id'] as $getint) {
-        ${$getint} = Request::getInt($getint, 0, 'GET'); // (int)(@$_GET[$getint]);
-    }
+$submitted = Request::hasVar('submit', 'POST');
+if ($submitted) {
+    Utility::requireFormToken();
 }
-
-if (empty($topic_id)) {
-    $redirect = empty($forum_id) ? 'index.php' : 'viewforum.php?forum={$forum}';
-    $redirect = XOOPS_URL . '/modules/newbb/' . $redirect;
-    redirect_header($redirect, 2, _MD_NEWBB_ERRORTOPIC);
-}
-
-//$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
-///** @var Newbb\ForumHandler $forumHandler */
-//$forumHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Forum');
-
-if (!$forum) {
-    $topicObject = $topicHandler->get((int)$topic_id);
-    if (is_object($topicObject)) {
-        $forum = $topicObject->getVar('forum_id');
-    } else {
-        $redirect = XOOPS_URL . '/modules/newbb/viewtopic.php?topic_id=' . $topic_id;
-        redirect_header($redirect, 2, _MD_NEWBB_FORUMNOEXIST);
-    }
-    unset($topicObject);
+$source = $submitted ? 'POST' : 'GET';
+$mode = Request::getString('mode', '', $source);
+$topic_id = Request::getInt('topic_id', 0, $source);
+$forum = $topic_id > 0 ? (int) $topicHandler->get($topic_id, 'forum_id') : 0;
+if (!$forum || !$forumHandler->getPermission($forum, 'moderate')) {
+    redirect_header('index.php', 2, _NOPERM);
 }
 
 if ($GLOBALS['xoopsModuleConfig']['wol_enabled']) {
@@ -96,6 +72,9 @@ $action_array = [
     'digest',
     'undigest',
 ];
+if (!in_array($mode, $action_array, true)) {
+    redirect_header('index.php', 2, _NOPERM);
+}
 foreach ($action_array as $_action) {
     $action[$_action] = [
         'name'   => $_action,
@@ -114,11 +93,24 @@ $action['digest']['sql']   = 'topic_digest = 1, digest_time = ' . time();
 // Disable cache
 $GLOBALS['xoopsConfig']['module_cache'][$xoopsModule->getVar('mid')] = 0;
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 
-if (Request::getString('submit', '', 'POST')) {
-    $mode = Request::getString('mode', '', 'POST'); // $_POST['mode'];
-
+if ($submitted) {
+    $newforum = Request::getInt('newforum', 0, 'POST');
+    $newtopic = Request::getInt('newtopic', 0, 'POST');
+    if ('merge' === $mode) {
+        $destination = $newtopic > 0 ? (int) $topicHandler->get($newtopic, 'forum_id') : 0;
+        if (!$destination || $newtopic === $topic_id || !$forumHandler->getPermission($destination, 'reply')) {
+            redirect_header('index.php', 2, _NOPERM);
+        }
+    }
+    if ('move' === $mode) {
+        $destination = $newforum > 0 ? $forumHandler->get($newforum) : null;
+        if (!$destination || !$forumHandler->getPermission($destination, 'post')) {
+            redirect_header('index.php', 2, _NOPERM);
+        }
+    }
+    $topic_id = [$topic_id];
     if ('delete' === $mode) {
         foreach ($topic_id as $tid) {
             $topicObject = $topicHandler->get($tid);
@@ -135,7 +127,7 @@ if (Request::getString('submit', '', 'POST')) {
     } elseif ('restore' === $mode) {
         //$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
         $forums       = [];
-        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN'));
+        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', array_map('intval', $topic_id), 'IN'));
         foreach (array_keys($topicsObject) as $id) {
             $topicObject = $topicsObject[$id];
             $topicHandler->approve($topicObject);
@@ -143,7 +135,7 @@ if (Request::getString('submit', '', 'POST')) {
             $forums[$topicObject->getVar('forum_id')] = 1;
         }
         //irmtfan remove - no need to approve posts manually - see class/post.php approve function
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forumsObject   = $forumHandler->getAll($criteria_forum);
         foreach (array_keys($forumsObject) as $id) {
             $forumHandler->synchronization($forumsObject[$id]);
@@ -217,7 +209,7 @@ if (Request::getString('submit', '', 'POST')) {
             $forumHandler->synchronization($newforum);
             //hardcode remove force to delete old topic from database
             //$topicHandler->delete($topicObject,true); // cannot use this
-            $topicHandler->deleteAll($criteria_topic, true); // $force = true
+            $topicHandler->deleteAll($criteria_topic); // $force = true
             //delete poll if old topic had a poll
             $topicObject->deletePoll($poll_id);
             //sync forum after delete old topic
@@ -258,7 +250,7 @@ if (Request::getString('submit', '', 'POST')) {
 
             //$sql = sprintf('UPDATE "%s" SET forum_id = "%u" WHERE topic_id = "%u"', $GLOBALS['xoopsDB']->prefix('newbb_posts'), $newforum, $topic_id);
             $sql = sprintf('UPDATE %s SET forum_id = %u WHERE topic_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_posts'), $newforum, $topic_id);
-            if (!$r = $GLOBALS['xoopsDB']->query($sql)) {
+            if (!$r = $GLOBALS['xoopsDB']->exec($sql)) {
                 return false;
             }
             $forumHandler->synchronization($forum);
@@ -282,20 +274,9 @@ if (Request::getString('submit', '', 'POST')) {
         }
     } else {
         $topic_id  = $topic_id[0];
-        $forum     = $topicHandler->get($topic_id, 'forum_id');
-        $forum_new = !empty($newtopic) ? $topicHandler->get($newtopic, 'forum_id') : 0;
-
-        if (!$forumHandler->getPermission($forum, 'moderate')
-            || (!empty($forum_new)
-                && !$forumHandler->getPermission($forum_new, 'reply'))        // The forum for the topic to be merged to
-            || (!empty($newforum) && !$forumHandler->getPermission($newforum, 'post')) // The forum to be moved to
-        ) {
-            redirect_header(XOOPS_URL . "/modules/newbb/viewtopic.php?forum=$forum&amp;topic_id=$topic_id", 2, _NOPERM);
-        }
-
         if (!empty($action[$mode]['sql'])) {
             $sql = sprintf('UPDATE `%s` SET ' . $action[$mode]['sql'] . ' WHERE topic_id = %u', $GLOBALS['xoopsDB']->prefix('newbb_topics'), $topic_id);
-            if (!$r = $GLOBALS['xoopsDB']->query($sql)) {
+            if (!$r = $GLOBALS['xoopsDB']->exec($sql)) {
                 redirect_header(XOOPS_URL . "/modules/newbb/viewtopic.php?forum=$forum&amp;topic_id=$topic_id&amp;order=$order&amp;viewmode=$viewmode", 2, _MD_NEWBB_ERROR_BACK . '<br>sql: ' . $sql);
             }
         } else {
@@ -328,8 +309,8 @@ if (Request::getString('submit', '', 'POST')) {
              . '</a></p>';
     }
 } else {  // No submit
-    $mode = Request::getString('mode', '', 'GET'); //$_GET['mode'];
-    echo "<form action='" . Request::getString('SCRIPT_NAME', '', 'SERVER') . "' method='post'>";
+    echo '<form action="topicmanager.php" method="post">';
+    echo $GLOBALS['xoopsSecurity']->getTokenHTML();
     echo "<table border='0' cellpadding='1' cellspacing='0' align='center' width='95%'>";
     echo "<tr><td class='bg2'>";
     echo "<table border='0' cellpadding='1' cellspacing='1' width='100%'>";
@@ -375,8 +356,8 @@ if (Request::getString('submit', '', 'POST')) {
     echo "<input type='hidden' name='topic_id' value='" . $topic_id . "' >";
     echo "<input type='hidden' name='forum' value='" . $forum . "' >";
     echo "<input type='submit' name='submit' value='" . $action[$mode]['submit'] . "' >";
-    echo '</td></tr></form></table></td></tr></table>';
+    echo '</td></tr></table></td></tr></table></form>';
 }
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

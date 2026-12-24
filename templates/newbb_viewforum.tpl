@@ -1,20 +1,20 @@
 <div class="forum_header">
     <div class="forum_title">
-        <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$forum_index_title}></a></h2>
+        <h2><a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php" dir="auto"><{$forum_index_title}></a></h2>
         <hr class="align_left" width="50%" size="1">
         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php"><{$smarty.const._MD_NEWBB_FORUMHOME}></a>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>"><{$category.title}></a>
-        <{if $parentforum}>
-            <{foreach item=forum from=$parentforum}>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/index.php?cat=<{$category.id}>" dir="auto"><{$category.title}></a>
+        <{if isset($parentforum)}>
+            <{foreach item=forum from=$parentforum|default:null}>
             <span class="delimiter">&raquo;</span>
-            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>"><{$forum.forum_name}></a>
+            <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum.forum_id}>" dir="auto"><{$forum.forum_name}></a>
         <{/foreach}>
         <{/if}>
         <span class="delimiter">&raquo;</span>
-        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>"><{$forum_name}></a>
+        <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>" dir="auto"><{$forum_name}></a>
         <{if $forum_topictype|default:''}> <{$forum_topictype}> <{/if}>
-        <{if $forum_topicstatus}> [<{$forum_topicstatus}>]
+        <{if isset($forum_topicstatus)}> [<{$forum_topicstatus}>]
         <{else}> [
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$forum_id}>&amp;status=digest" title="<{$smarty.const._MD_NEWBB_DIGEST}>"><{$smarty.const._MD_NEWBB_DIGEST}></a>
             ]
@@ -30,25 +30,26 @@
     <br>
 <{/if}>
 
-<{if $mode gt 1}>
+<{if $mode >= 1}>
 <form name="form_topics_admin" action="<{$xoops_url}>/modules/<{$xoops_dirname}>/action.topic.php" method="POST" onsubmit="if(window.document.form_topics_admin.op.value &lt; 1) { return false; }">
+    <{securityToken}>
     <{/if}>
 
-    <{if $viewer_level gt 0}>
+    <{if $viewer_level >= 0}>
         <div class="left" style="padding: 5px;" id="admin">
             <{$forum_addpoll}> <{$forum_post_or_register}>
         </div>
         <div class="right" style="padding: 5px;">
-            <{if $mode gt 1}>
+            <{if $mode >= 1}>
                 <{$smarty.const._ALL}>:
                 <input type="checkbox" name="topic_check1" id="topic_check1" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check1');">
                 <select name="op">
                     <option value="0"><{$smarty.const._SELECT}></option>
                     <option value="delete"><{$smarty.const._DELETE}></option>
-                    <{if $status eq "pending"}>
+                    <{if $status == "pending"}>
                         <option value="approve"><{$smarty.const._MD_NEWBB_APPROVE}></option>
                         <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
-                    <{elseif $status eq "deleted"}>
+                    <{elseif $status == "deleted"}>
                         <option value="restore"><{$smarty.const._MD_NEWBB_RESTORE}></option>
                     <{else}>
                         <option value="move"><{$smarty.const._MD_NEWBB_MOVE}></option>
@@ -95,7 +96,7 @@
         <{* irmtfan hardcode removed align="left" *}>
         <tr class="head" class="align_left">
             <td width="5%" colspan="3">
-                <{if $mode gt 1}>
+                <{if $mode >= 1}>
                     <{$smarty.const._ALL}>:
                     <input type="checkbox" name="topic_check" id="topic_check" value="1" onclick="xoopsCheckAll('form_topics_admin', 'topic_check');">
                 <{else}>
@@ -108,7 +109,7 @@
             <td width="10%" align="center" nowrap="nowrap"><strong><a href="<{$h_publish_link}>"><{$smarty.const._MD_NEWBB_TOPICTIME}></a></strong></td>
             <td width="5%" align="center" nowrap="nowrap"><strong><a href="<{$h_reply_link}>"><{$smarty.const._MD_NEWBB_REPLIES}></a></strong></td>
             <td width="5%" align="center" nowrap="nowrap"><strong><a href="<{$h_views_link}>"><{$smarty.const._MD_NEWBB_VIEWS}></a></strong></td>
-            <{if $rating_enable}>
+            <{if isset($rating_enable)}>
                 <td width="5%" align="center" nowrap="nowrap"><strong><a href="<{$h_rating_link}>"><{$smarty.const._MD_NEWBB_RATINGS}></a></strong></td>
             <{/if}>
             <{* irmtfan _MD_NEWBB_DATE to _MD_NEWBB_LASTPOSTTIME *}>
@@ -118,7 +119,7 @@
         <{if $sticky > 0}>
             <tr class="head">
                 <td colspan="3">&nbsp;</td>
-                <{if $rating_enable}>
+                <{if isset($rating_enable)}>
                     <td colspan="7"><strong><{$smarty.const._MD_NEWBB_IMTOPICS}></strong></td>
                 <{else}>
                     <td colspan="6"><strong><{$smarty.const._MD_NEWBB_IMTOPICS}></strong></td>
@@ -127,14 +128,14 @@
         <{/if}>
 
         <{* start forum topic *}>
-        <div><strong><{$smarty.const._MD_NEWBB_FORUMDESCRIPTION}></strong> <{$forumDescription}></div>
+        <div><strong><{$smarty.const._MD_NEWBB_FORUMDESCRIPTION}></strong> <bdi dir="auto"><{$forumDescription}></bdi></div>
 
         <{foreach name=loop item=topic from=$topics}>
 
         <{if $topic.stick AND $smarty.foreach.loop.iteration == $sticky+1}>
             <tr class="head">
                 <td colspan="3">&nbsp;</td>
-                <{if $rating_enable}>
+                <{if isset($rating_enable)}>
                     <td colspan="7"><strong><{$smarty.const._MD_NEWBB_NOTIMTOPICS}></strong></td>
                 <{else}>
                     <td colspan="6"><strong><{$smarty.const._MD_NEWBB_NOTIMTOPICS}></strong></td>
@@ -144,8 +145,8 @@
         <tr class="<{cycle values="even,odd"}>">
             <{* irmtfan add topic-read/topic-new smarty variable  *}>
 
-            <td width="4%" align="center" class="<{if $topic.topic_read eq 1 }>topic-read<{else}>topic-new<{/if}>">
-                <{if $mode gt 1}>
+            <td width="4%" align="center" class="<{if $topic.topic_read == 1 }>topic-read<{else}>topic-new<{/if}>">
+                <{if $mode >= 1}>
                     <input type="checkbox" name="topic_id[]" id="topic_id[<{$topic.topic_id}>]" value="<{$topic.topic_id}>">
                 <{else}>
                     <{$topic.topic_folder}>
@@ -156,13 +157,13 @@
             <td width="4%" align="center"><{$topic.topic_icon}></td>
 
             <{*mamba: add digest icon*}>
-            <{*<{if $topic.topic_replies eq 1}>*}>
+            <{*<{if $topic.topic_replies == 1}>*}>
             <{*<td width="4%" align="center">*}>
             <{*<{$img_digest}>*}>
             <{*</td>*}>
             <{*<{/if}>*}>
             <td width="4%" align="center">
-                <{if $topic.topic_digest eq 1}>
+                <{if $topic.topic_digest == 1}>
                     <{$img_digest}>
                 <{/if}>
             </td>
@@ -171,22 +172,22 @@
             <{*<td width="4%" align="center">zzzz</td>*}>
 
 
-            <td>&nbsp;<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>">
+            <td>&nbsp;<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/<{$topic.topic_link}>" title="<{$topic.topic_excerpt}>" dir="auto">
                     <{$topic.topic_title}></a><{$topic.attachment|default:''}> <{$topic.topic_page_jump}>
             </td>
 
 
-            <td align="center" valign="middle"><{$topic.topic_poster}></td>
+            <td align="center" valign="middle" dir="auto"><{$topic.topic_poster}></td>
             <td align="center" valign="middle"><{$topic.topic_time}></td>
             <td align="center" valign="middle"><{$topic.topic_replies}></td>
             <td align="center" valign="middle"><{$topic.topic_views}></td>
-            <{if $rating_enable}>
+            <{if isset($rating_enable)}>
                 <td align="center" valign="middle"><{$topic.rating_img}></td>
             <{/if}>
             <{* irmtfan hardcode removed align="right" *}>
             <td class="align_right" valign="middle"><{$topic.topic_last_posttime}><br>
                 <{* irmtfan add $smarty.const._MD_NEWBB_BY *}>
-                <{$smarty.const._MD_NEWBB_BY}>&nbsp;<{$topic.topic_last_poster}>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
+                <{$smarty.const._MD_NEWBB_BY}>&nbsp;<bdi dir="auto"><{$topic.topic_last_poster}></bdi>&nbsp;&nbsp;<{$topic.topic_page_jump_icon}>
             </td>
         </tr>
 
@@ -194,12 +195,12 @@
 
         <{* end forum topic *}>
 
-        <{if $mode gt 1}>
+        <{if $mode >= 1}>
 </form>
 <{/if}>
 
 <tr class="foot">
-    <{if $rating_enable}>
+    <{if isset($rating_enable)}>
     <td colspan="10" align="center"><{else}>
     <td colspan="9" align="center"><{/if}>
         <{strip}>
@@ -253,7 +254,7 @@
             [<a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/search.php"><{$smarty.const._MD_NEWBB_ADVSEARCH}></a>]
         </form>
         <br>
-        <{if $rss_button}>
+        <{if isset($rss_button)}>
             <br>
             <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$forum_id}>" target="_blank" title="RSS FEED">
                 <{$rss_button}>
@@ -272,14 +273,14 @@
 <div>
     <{* irmtfan hardcode removed  style="float: left; *}>
     <div class="floatleft">
-        <{foreach item=perm from=$permission_table|default:''}>
+        <{foreach item=perm from=$permission_table|default:null}>
         <div style="font-size:x-small;"><{$perm}></div>
         <{/foreach}>
     </div>
 </div>
 <div class="clear"></div>
 <br>
-<{if $online}>
+<{if isset($online)}>
     <br>
     <{include file="db:newbb_online.tpl"}>
 <{/if}>

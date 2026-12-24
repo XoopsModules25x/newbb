@@ -1,45 +1,150 @@
 -
-    forum_id: '1'
-    forum_name: 'Forum Test'
-    forum_desc: 'Forum for testing.'
-    parent_forum: '0'
+    forum_id: 1
+    forum_name: 'Harbor gallery'
+    forum_desc: 'Post one picture and one question. When you reply, name the detail that made you stop.'
+    parent_forum: 0
     forum_moderator: 'a:0:{}'
-    forum_topics: '2'
-    forum_posts: '2'
-    forum_last_post_id: '2'
-    cat_id: '1'
-    hot_threshold: '20'
-    forum_order: '99'
-    attach_maxkb: '100'
+    forum_topics: 5
+    forum_posts: 15
+    forum_last_post_id: 92
+    cat_id: '2'
+    hot_threshold: 20
+    forum_order: '1'
+    attach_maxkb: 500
     attach_ext: zip|jpg|gif|png
-    allow_polls: '0'
+    allow_polls: 0
 -
-    forum_id: '2'
-    forum_name: 'Subforum'
-    forum_desc: 'This is a sub forum'
-    parent_forum: '1'
+    forum_id: 2
+    forum_name: 'Photo walks'
+    forum_desc: 'Walk plans, meeting points and the one frame you brought back.'
+    parent_forum: 0
     forum_moderator: 'a:0:{}'
-    forum_topics: '1'
-    forum_posts: '1'
-    forum_last_post_id: '3'
+    forum_topics: 3
+    forum_posts: 17
+    forum_last_post_id: 108
     cat_id: '1'
-    hot_threshold: '20'
-    forum_order: '99'
-    attach_maxkb: '500'
+    hot_threshold: 20
+    forum_order: '3'
+    attach_maxkb: 500
     attach_ext: zip|jpg|gif|png
-    allow_polls: '0'
+    allow_polls: 0
 -
-    forum_id: '3'
-    forum_name: 'Another Subforum'
-    forum_desc: 'This is a sub forum one level down'
-    parent_forum: '2'
+    forum_id: 3
+    forum_name: 'After dark'
+    forum_desc: 'Blue hour, moonrise and lights on the water.'
+    parent_forum: 0
     forum_moderator: 'a:0:{}'
-    forum_topics: '1'
-    forum_posts: '1'
-    forum_last_post_id: '4'
-    cat_id: '1'
-    hot_threshold: '20'
-    forum_order: '99'
-    attach_maxkb: '500'
+    forum_topics: 3
+    forum_posts: 10
+    forum_last_post_id: 116
+    cat_id: '2'
+    hot_threshold: 20
+    forum_order: '3'
+    attach_maxkb: 500
     attach_ext: zip|jpg|gif|png
-    allow_polls: '0'
+    allow_polls: 0
+-
+    forum_id: 4
+    forum_name: Welcome
+    forum_desc: 'New here? Say hello and tell us what you like to photograph.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 2
+    forum_posts: 16
+    forum_last_post_id: 36
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '2'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 5
+    forum_name: 'Club news and calendar'
+    forum_desc: 'Walk dates, club evenings and the forum rules.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 2
+    forum_posts: 6
+    forum_last_post_id: 18
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '1'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 6
+    forum_name: Exhibition
+    forum_desc: "Sign-ups, print sizes and everything for this year's exhibition in the Waiting Room."
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 4
+    forum_posts: 27
+    forum_last_post_id: 76
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '4'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 7
+    forum_name: 'Monthly theme'
+    forum_desc: "This month's theme, last month's round-up and what comes next."
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 3
+    forum_posts: 12
+    forum_last_post_id: 88
+    cat_id: '2'
+    hot_threshold: 20
+    forum_order: '2'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 8
+    forum_name: 'Getting started'
+    forum_desc: 'No question is too small. Phones welcome.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 2
+    forum_posts: 6
+    forum_last_post_id: 122
+    cat_id: '3'
+    hot_threshold: 20
+    forum_order: '1'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 9
+    forum_name: 'Gear and swap table'
+    forum_desc: 'Second-hand advice and things members give away. No brand wars.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 2
+    forum_posts: 7
+    forum_last_post_id: 128
+    cat_id: '3'
+    hot_threshold: 20
+    forum_order: '2'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0
+-
+    forum_id: 10
+    forum_name: 'Ideas and suggestions'
+    forum_desc: 'How could the club be better? Say it here.'
+    parent_forum: 0
+    forum_moderator: 'a:0:{}'
+    forum_topics: 1
+    forum_posts: 13
+    forum_last_post_id: 49
+    cat_id: '1'
+    hot_threshold: 20
+    forum_order: '5'
+    attach_maxkb: 500
+    attach_ext: zip|jpg|gif|png
+    allow_polls: 0

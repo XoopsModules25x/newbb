@@ -12,7 +12,7 @@ namespace XoopsModules\Newbb;
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
  *
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.0
  * @author          Taiwen Jiang <phppp@users.sourceforge.net>
@@ -28,7 +28,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
     /**
      * @param null|\XoopsDatabase $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'newbb_forums', Forum::class, 'forum_id', 'forum_name');
     }
@@ -39,6 +39,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
      * @return bool|int
      * @internal param \XoopsObject $forum
      */
+    #[\Override]
     public function insert(\XoopsObject $object, $force = true) //insert($forum)
     {
         $forum = $object;
@@ -58,6 +59,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
      * @param bool $force
      * @return bool
      */
+    #[\Override]
     public function delete(\XoopsObject $forum, $force = false) //delete(&$forum)
     {
         global $xoopsModule;
@@ -79,7 +81,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
      */
     public function getIdsByPermission($perm = 'access')
     {
-        /** var Newbb\PermissionHandler $permHandler */
+        /** var PermissionHandler $permHandler */
         $permHandler = Helper::getInstance()->getHandler('Permission');
 
         return $permHandler->getForums($perm);
@@ -88,22 +90,22 @@ class ForumHandler extends \XoopsPersistableObjectHandler
     /**
      * @param int|array $cat
      * @param string    $permission
-     * @param null      $tags
+     * @param array|null      $tags
      * @param bool      $asObject
      * @return array
      */
-    public function &getByPermission($cat = 0, $permission = 'access', $tags = null, $asObject = true)
+    public function &getByPermission($cat = 0, $permission = 'access', ?array $tags = null, $asObject = true)
     {
         $_cachedForums = [];
         if (!$valid_ids = $this->getIdsByPermission($permission)) {
             return $_cachedForums;
         }
 
-        $criteria = new \CriteriaCompo(new \Criteria('forum_id', '(' . \implode(', ', $valid_ids) . ')', 'IN'));
+        $criteria = new \CriteriaCompo(new \Criteria('forum_id', array_map('intval', $valid_ids), 'IN'));
         if (\is_numeric($cat) && $cat > 0) {
             $criteria->add(new \Criteria('cat_id', (int)$cat));
         } elseif ($cat && \is_array($cat)) {
-            $criteria->add(new \Criteria('cat_id', '(' . \implode(', ', $cat) . ')', 'IN'));
+            $criteria->add(new \Criteria('cat_id', array_map('intval', $cat), 'IN'));
         }
         $criteria->setSort('forum_order');
         $criteria->setOrder('ASC');
@@ -116,7 +118,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
      * @param int    $categoryid
      * @param string $permission
      * @param bool   $asObject
-     * @param null   $tags
+     * @param array|null   $tags
      * @return array
      */
     public function getForumsByCategory($categoryid = 0, $permission = '', $asObject = true, $tags = null)
@@ -157,8 +159,8 @@ class ForumHandler extends \XoopsPersistableObjectHandler
     }
 
     /**
-     * @param        $forum
-     * @param null   $criteria
+     * @param Forum          $forum
+     * @param \Criteria|null $criteria
      * @return array
      */
     public function getAllTopics($forum, $criteria = null)
@@ -257,7 +259,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
             case 'active': // same as "all"
                 break;
             default:
-                if ($startdate > 0) {
+                if (0 > 0) {
                     $criteria_post = ' (p.post_time > ' . $startdate . ' OR t.topic_sticky=1)';
                 }
                 $sort_array[] = 't.topic_sticky DESC';
@@ -283,8 +285,8 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         }
 
         $sql = 'SELECT ' . $select . ' FROM ' . $from . ' WHERE ' . $where . ' ORDER BY ' . $sortby;
-        $result = $this->db->query($sql, $GLOBALS['xoopsModuleConfig']['topics_per_page'], $start);
-        if (!$this->db->isResultSet($result)) {
+
+        if (!$result = $this->db->query($sql, $GLOBALS['xoopsModuleConfig']['topics_per_page'], $start)) {
             \redirect_header('index.php', 2, \_MD_NEWBB_ERROROCCURED);
         }
 
@@ -297,7 +299,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         /** @var Newbb\TypeHandler $typeHandler */
         $typeHandler = Helper::getInstance()->getHandler('Type');
         $typen       = $typeHandler->getByForum($forum->getVar('forum_id'));
-        while (false !== ($myrow = $this->db->fetchArray($result))) {
+        while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             if ($myrow['topic_sticky']) {
                 ++$sticky;
             }
@@ -314,7 +316,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
             } elseif ($myrow['topic_sticky']) {
                 $topic_icon = \newbbDisplayImage('topic_sticky', \_MD_NEWBB_TOPICSTICKY);
             } elseif (!empty($myrow['icon'])) {
-                $topic_icon = '<img src="' . XOOPS_URL . '/images/subject/' . \htmlspecialchars((string)$myrow['icon'], \ENT_QUOTES | \ENT_HTML5) . '" alt="" >';
+                $topic_icon = '<img src="' . XOOPS_URL . '/images/subject/' . \htmlspecialchars((string) $myrow['icon'], \ENT_QUOTES | \ENT_HTML5) . '" alt="" >';
             } else {
                 $topic_icon = '<img src="' . XOOPS_URL . '/images/icons/no_posticon.gif" alt="" >';
             }
@@ -361,7 +363,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
                 $forum_link = '<a href="' . XOOPS_URL . '/modules/newbb/viewforum.php?forum=' . $myrow['forum_id'] . '">' . $viewAllForums[$myrow['forum_id']]['forum_name'] . '</a>';
             }
 
-            $topic_title = \htmlspecialchars((string)$myrow['topic_title'], \ENT_QUOTES | \ENT_HTML5);
+            $topic_title = \htmlspecialchars((string) $myrow['topic_title'], \ENT_QUOTES | \ENT_HTML5);
             // irmtfan remove here and move to for loop
             //if ($myrow['type_id'] > 0) {
             //$topic_title = '<span style="color:'.$typen[$myrow["type_id"]]["type_color"].'">['.$typen[$myrow["type_id"]]["type_name"].']</span> '.$topic_title.'';
@@ -370,13 +372,13 @@ class ForumHandler extends \XoopsPersistableObjectHandler
                 $topic_title = "<span class='digest'>" . $topic_title . '</span>';
             }
 
-            if (0 == $excerpt) {
+            if (0 == 0) {
                 $topic_excerpt = '';
             } elseif (($myrow['post_karma'] > 0 || $myrow['require_reply'] > 0) && !\newbbIsAdmin($forum)) {
                 $topic_excerpt = '';
             } else {
                 $topic_excerpt = \xoops_substr(\newbbHtml2text($myts->displayTarea($myrow['post_text'])), 0, $excerpt);
-                $topic_excerpt = \str_replace('[', '&#91;', \htmlspecialchars((string)$topic_excerpt, \ENT_QUOTES | \ENT_HTML5));
+                $topic_excerpt = \str_replace('[', '&#91;', \htmlspecialchars($topic_excerpt, \ENT_QUOTES | \ENT_HTML5));
             }
             // START irmtfan move here
 
@@ -420,12 +422,12 @@ class ForumHandler extends \XoopsPersistableObjectHandler
                 //mb
 
                 'topic_poster_uid'       => $myrow['topic_poster'],
-                'topic_poster_name'      => \htmlspecialchars((string)$myrow['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5),
+                'topic_poster_name'      => \htmlspecialchars((string) ($myrow['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), \ENT_QUOTES | \ENT_HTML5),
                 'topic_views'            => $myrow['topic_views'],
                 'topic_time'             => \newbbFormatTimestamp($myrow['topic_time']),
                 'topic_last_posttime'    => \newbbFormatTimestamp($myrow['last_post_time']),
                 'topic_last_poster_uid'  => $myrow['uid'],
-                'topic_last_poster_name' => \htmlspecialchars((string)$myrow['last_poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5),
+                'topic_last_poster_name' => \htmlspecialchars((string) ($myrow['last_poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), \ENT_QUOTES | \ENT_HTML5),
                 'topic_forum_link'       => $forum_link,
                 'topic_excerpt'          => $topic_excerpt,
                 'stick'                  => empty($myrow['topic_sticky']),
@@ -484,9 +486,9 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         // END irmtfan move to a for loop
         if (\count($topics) > 0) {
             $sql    = ' SELECT DISTINCT topic_id FROM ' . $this->db->prefix('newbb_posts') . " WHERE attachment != ''" . ' AND topic_id IN (' . \implode(',', \array_keys($topics)) . ')';
-            $result = $this->db->query($sql);
-            if ($this->db->isResultSet($result)) {
-                while ([$topic_id] = $this->db->fetchRow($result)) {
+            $result = Utility::queryAndCheck($this->db, $sql);
+            if ($result) {
+                while (\is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) && ([$topic_id] = $_xfRow)) {
                     $topics[$topic_id]['attachment'] = '&nbsp;' . \newbbDisplayImage('attachment', \_MD_NEWBB_TOPICSHASATT);
                 }
             }
@@ -571,13 +573,11 @@ class ForumHandler extends \XoopsPersistableObjectHandler
 
         $sql = 'SELECT COUNT(*) AS count FROM ' . $this->db->prefix('newbb_topics') . ' t ' . $leftjoin;
         $sql .= ' WHERE ' . $criteria_post . $criteria_forum . $criteria_extra . $criteria_approve;
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
-            // \trigger_error("Query Failed! SQL: $sql Error: " . $this->db->error(), \E_USER_ERROR);
+        if (!$result = $this->db->query($sql)) {
+            //xoops_error($this->db->error().'<br>'.$sql);
             return null;
         }
-
-        $myrow = $this->db->fetchArray($result);
+        $myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
         $count = $myrow['count'];
 
         return $count;
@@ -628,7 +628,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         //$permission = newbbIsModerator($forum);
         //} else {
         $forum_id = $forum->getVar('forum_id');
-        /** var Newbb\PermissionHandler $permHandler */
+        /** var PermissionHandler $permHandler */
         $permHandler = Helper::getInstance()->getHandler('Permission');
         $permission  = $permHandler->getPermission('forum', $type, $forum_id);
         //}
@@ -642,7 +642,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
      */
     public function deletePermission($forum)
     {
-        /** var Newbb\PermissionHandler $permHandler */
+        /** var PermissionHandler $permHandler */
         $permHandler = Helper::getInstance()->getHandler('Permission');
 
         return $permHandler->deleteByForum($forum->getVar('forum_id'));
@@ -654,7 +654,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
      */
     public function applyPermissionTemplate($forum)
     {
-        /** var Newbb\PermissionHandler $permHandler */
+        /** var PermissionHandler $permHandler */
         $permHandler = Helper::getInstance()->getHandler('Permission');
 
         return $permHandler->applyTemplate($forum->getVar('forum_id'));
@@ -666,9 +666,8 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         $count = false;
         $sql = 'SELECT COUNT(*) as count FROM ' . $this->db->prefix("newbb_forums");
         $sql .= ' WHERE forum_id=' . $forum ;
-        $result = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            $myrow = $this->db->fetchArray($result);
+        if ($result = $this->db->query($sql)) {
+            $myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
             $count = $myrow['count'];
         }
 
@@ -702,7 +701,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
                     "        OR parent_forum = forum_id";
         */
         $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('parent_forum', '(' . \implode(', ', $forum_ids) . ')', 'NOT IN'), 'AND');
+        $criteria->add(new \Criteria('parent_forum', array_map('intval', $forum_ids), 'NOT IN'));
         $criteria->add(new \Criteria('parent_forum', '`forum_id`', '='), 'OR');
         $b1 = $this->updateAll('parent_forum', 0, $criteria, true);
         // check cat_id orphan forums
@@ -712,7 +711,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
             return false;
         }
         $criteria = new \CriteriaCompo();
-        $criteria->add(new \Criteria('cat_id', '(' . \implode(', ', $cat_ids) . ')', 'NOT IN'), 'AND');
+        $criteria->add(new \Criteria('cat_id', array_map('intval', $cat_ids), 'NOT IN'));
         $b2 = $this->updateAll('cat_id', $cat_ids[0], $criteria, true);
 
         return ($b1 && $b2);
@@ -727,7 +726,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
      * @return bool
      * @internal param int $mode 1 for stats only; 2 for forum index data only; 0 for both
      */
-    public function synchronization($object = null)
+    public function synchronization(mixed $object = null)
     {
         if (empty($object)) {
             $forums = $this->getIds();
@@ -749,10 +748,10 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         $sql = 'SELECT MAX(post_id) AS last_post, COUNT(*) AS total FROM ' . $this->db->prefix('newbb_posts') . ' AS p LEFT JOIN  ' . $this->db->prefix('newbb_topics') . ' AS t ON p.topic_id=t.topic_id WHERE p.approved=1 AND t.approved=1 AND p.forum_id = ' . $object->getVar('forum_id');
 
         $result = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
+        if ($result) {
             $last_post = 0;
             $posts     = 0;
-            $row       = $this->db->fetchArray($result);
+            $row       = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
             if ($row) {
                 $last_post = (int)$row['last_post'];
                 $posts     = (int)$row['total'];
@@ -767,8 +766,8 @@ class ForumHandler extends \XoopsPersistableObjectHandler
 
         $sql    = 'SELECT COUNT(*) AS total FROM ' . $this->db->prefix('newbb_topics') . ' WHERE approved=1 AND forum_id = ' . $object->getVar('forum_id');
         $result = $this->db->query($sql);
-        if ($this->db->isResultSet($result)) {
-            $row = $this->db->fetchArray($result);
+        if ($result) {
+            $row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false);
             if ($row) {
                 if ($object->getVar('forum_topics') !== $row['total']) {
                     $object->setVar('forum_topics', $row['total']);
@@ -820,13 +819,12 @@ class ForumHandler extends \XoopsPersistableObjectHandler
             return $stats;
         }
         $sql = '    SELECT forum_posts AS posts, forum_topics AS topics, forum_id AS id' . '    FROM ' . $this->table . '    WHERE forum_id IN (' . \implode(', ', $forums_id) . ')';
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
+        if (!$result = $this->db->query($sql)) {
             return $stats;
         }
 
         $forum_stats = [];
-        while (false !== ($row = $this->db->fetchArray($result))) {
+        while (false !== ($row = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
             $forum_stats[$row['id']] = ['topics' => $row['topics'], 'posts' => $row['posts']];
         }
 
@@ -865,7 +863,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
             if (!empty($length_title_index)) {
                 $tags_post[] = 'subject';
             }
-            $posts = $postHandler->getAll(new \Criteria('post_id', '(' . \implode(', ', $posts) . ')', 'IN'), $tags_post, false);
+            $posts = $postHandler->getAll(new \Criteria('post_id', array_map('intval', $posts), 'IN'), $tags_post, false);
         }
 
         // Get topic/post stats per forum
@@ -910,7 +908,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         $users_linked = \newbbGetUnameFromIds(\array_unique($users), !empty($GLOBALS['xoopsModuleConfig']['show_realname']), true);
 
         $forums_array   = [];
-        $name_anonymous = \htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
+        $name_anonymous = \htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
 
         foreach (\array_keys($forums) as $id) {
             $forum = &$forums[$id];
@@ -921,9 +919,9 @@ class ForumHandler extends \XoopsPersistableObjectHandler
             $_forum_data['forum_cid']    = $forum['cat_id'];
             $_forum_data['forum_name']   = $forum['forum_name'];
             $forumDescLength             = $GLOBALS['xoopsModuleConfig']['forum_desc_length'];
-            $_forum_data['forum_desc']   = mb_strimwidth($forum['forum_desc'], 0, $forumDescLength, '...');
-            $_forum_data['forum_topics'] = $forum['forum_topics'] + @$stats_forum[$id]['topics'];
-            $_forum_data['forum_posts']  = $forum['forum_posts'] + @$stats_forum[$id]['posts'];
+            $_forum_data['forum_desc']   = mb_strimwidth((string) $forum['forum_desc'], 0, $forumDescLength, '...');
+            $_forum_data['forum_topics'] = $forum['forum_topics'] + ($stats_forum[$id]['topics'] ?? 0);
+            $_forum_data['forum_posts']  = $forum['forum_posts'] + ($stats_forum[$id]['posts'] ?? 0);
             //$_forum_data["forum_type"]= $forum['forum_type'];
 
             $forum_moderators = [];
@@ -978,15 +976,19 @@ class ForumHandler extends \XoopsPersistableObjectHandler
      *
      * {@link newbbTree}
      *
-     * @param int               $cat_id     category ID
-     * @param int               $pid        Top forum ID
-     * @param string            $permission permission type
-     * @param string            $prefix     prefix for display
-     * @param string|array|null $tags       variables to fetch
-     * @return array  associative array of category IDs and sanitized titles
+     * @param int|int[]          $cat_id     Single category ID or array of IDs
+     * @param int                $pid        Top forum ID
+     * @param string             $permission permission type
+     * @param string             $prefix     prefix for display
+     * @param string[]|null      $tags       variables to fetch
+     * @return array<int, array<int, array<string, mixed>>> associative array of forums grouped by category ID
      */
-    public function &getTree($cat_id = 0, $pid = 0, $permission = 'access', $prefix = '--', $tags = null)
+//    public function &getTree($cat_id = 0, $pid = 0, $permission = 'access', $prefix = '--', $tags = null)
+    public function &getTree($cat_id = 0, int $pid = 0, string $permission = 'access', string $prefix = '--', $tags = null)
     {
+        if (!is_array($cat_id)) {
+            $cat_id = [$cat_id];
+        }
         $pid         = (int)$pid;
         $perm_string = $permission;
         if (!\is_array($tags) || 0 === \count($tags)) {
@@ -1060,7 +1062,7 @@ class ForumHandler extends \XoopsPersistableObjectHandler
         if (!$parents = \newbbGetParentForum($object->getVar('forum_id'))) {
             return $ret;
         }
-        $parents_list = $this->getList(new \Criteria('forum_id', '(' . \implode(', ', $parents) . ')', 'IN'));
+        $parents_list = $this->getList(new \Criteria('forum_id', array_map('intval', $parents), 'IN'));
         foreach ($parents as $key => $id) {
             $ret[] = ['forum_id' => $id, 'forum_name' => $parents_list[$id]];
         }

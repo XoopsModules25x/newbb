@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -44,12 +44,12 @@ if (!defined('NEWBB_FUNCTIONS_TIME')) {
     {
         $newbbConfig = newbbLoadConfig();
         // irmtfan - new method to get user inputs
-        preg_match_all('/-?\d+/', $newbbConfig['since_options'], $match);
+        preg_match_all('/-?\d+/', (string) $newbbConfig['since_options'], $match);
         $select_array = array_unique($match[0]);
         //$select_array = explode(',', $newbbConfig['since_options']);
         //$select_array = array_map('trim', $select_array);
         // irmtfan - if the array is empty do not show selection box
-        if (!(bool)$select_array) {
+        if (!$select_array) {
             $since = $newbbConfig['since_default'];
             switch ($since) {
                 case 0:

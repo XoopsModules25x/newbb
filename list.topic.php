@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -21,14 +21,14 @@ require_once __DIR__ . '/header.php';
 //$xoopsOption['xoops_module_header']= $xoops_module_header;
 $GLOBALS['xoopsOption']['template_main'] = 'newbb_viewall.tpl';
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 // irmtfan new method
 if (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
     $xoopsTpl->assign(
         'xoops_module_header',
         '
     <link rel="alternate" type="application/xml+rss" title="' . $xoopsModule->getVar('name') . '" href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname', 'n') . '/rss.php" >
-    ' . @$xoopsTpl->get_template_vars('xoops_module_header')
+    ' . @$xoopsTpl->getTemplateVars('xoops_module_header')
     );
 }
 //$xoopsTpl->assign('xoops_module_header', $xoops_module_header);
@@ -50,7 +50,7 @@ $topic_renderer->config      = $GLOBALS['xoopsModuleConfig'];
 $topic_renderer->setVarsFromRequest('get');
 
 $type   = Request::getInt('type', 0, 'GET');
-$status = explode(',', $topic_renderer->vars['status']); // irmtfan to accept multiple status
+$status = explode(',', (string) $topic_renderer->vars['status']); // irmtfan to accept multiple status
 //irmtfan parse status for rendering topic correctly - remove here and move to TopicRenderer.php
 //$topic_renderer->parseVar('status',$status);
 // irmtfan to accept multiple status
@@ -103,10 +103,10 @@ $xoopsTpl->assign('mode', $mode);
 $xoopsTpl->assign('status', $status);
 $xoopsTpl->assign('viewer_level', $topic_renderer->userlevel); // irmtfan use userlevel
 
-$pagetitle = sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES));
+$pagetitle = sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5));
 $xoopsTpl->assign('forum_index_title', $pagetitle);
 $xoopsTpl->assign('xoops_pagetitle', $pagetitle);
 
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

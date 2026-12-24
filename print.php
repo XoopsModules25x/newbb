@@ -40,7 +40,11 @@ error_reporting(0);
 $xoopsLogger->activated = false;
 
 if (Request::getString('post_data', '', 'POST')) {
-    $post_data = unserialize(base64_decode(Request::getString('post_data', '', 'POST'), true));
+    $decodedPostData = base64_decode(Request::getString('post_data', '', 'POST'), true);
+    $post_data = is_string($decodedPostData)
+        ? unserialize($decodedPostData, ['allowed_classes' => false])
+        : [];
+    $post_data = is_array($post_data) ? $post_data : [];
     $isPost    = 1;
 } else {
     $forum    = Request::getInt('forum', 0, 'GET');

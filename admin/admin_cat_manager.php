@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, https://xoops.org/, http://jp.xoops.org/
  * @author       XOOPS Development Team
@@ -19,9 +19,9 @@
 use Xmf\Module\Helper\Cache;
 use Xmf\Request;
 use XoopsModules\Newbb\{
+    CategoryHandler,
     Helper,
-    Utility,
-    CategoryHandler
+    Utility
 };
 
 /** @var Helper $helper */
@@ -50,7 +50,7 @@ function newCategory(): void
  * @param null|\XoopsObject $categoryObject
  * @internal param int $catid
  */
-function editCategory(\XoopsObject $categoryObject = null): void
+function editCategory(?\XoopsObject $categoryObject = null): void
 {
     global $xoopsModule;
     $categoryHandler = Helper::getInstance()->getHandler('Category');
@@ -123,6 +123,7 @@ switch ($op) {
             xoops_confirm(['op' => 'del', 'cat_id' => Request::getInt('cat_id', 0, 'GET'), 'confirm' => 1], 'admin_cat_manager.php', _AM_NEWBB_WAYSYWTDTTAL);
             break;
         }
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $categoryObject = $categoryHandler->create(false);
         $categoryObject->setVar('cat_id', Request::getInt('cat_id', 0, 'POST'));
         $categoryHandler->delete($categoryObject);
@@ -131,6 +132,8 @@ switch ($op) {
 
         break;
     case 'save':
+        \XoopsModules\Newbb\Utility::requireFormToken();
+        $cat_id = Request::getInt('cat_id', 0, 'POST');
         $cacheHelper = new Cache('newbb');
         $cacheHelper->delete('permission_category');
         if ($cat_id) {

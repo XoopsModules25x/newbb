@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -29,7 +29,7 @@ function newbb_calculateLevel($RPG, $RPGDIFF)
         $exp = 1;
     }
     $ppd       = \round($RPG / $exp, 0);
-    $level     = \pow(\log10($RPG), 3);
+    $level     = \log10($RPG) ** 3;
     $ep        = \floor(100 * ($level - \floor($level)));
     $showlevel = \floor($level + 1);
     $hpmulti   = \round($ppd / 6, 1);
@@ -115,7 +115,7 @@ class User
         $user               = $this->user;
         $userbar['profile'] = [
             'link' => XOOPS_URL . '/userinfo.php?uid=' . $user->getVar('uid'),
-            'name' => _PROFILE,
+            'name' => \_PROFILE,
         ];
 
         if (\is_object($GLOBALS['xoopsUser'])) {
@@ -220,7 +220,7 @@ class User
 
         if (!\is_object($user) || !$user->isActive()) {
             if (null === $name_anonymous) {
-                $name_anonymous = \htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
+                $name_anonymous = \htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
             }
 
             return ['name' => $name_anonymous, 'link' => $name_anonymous];
@@ -248,7 +248,7 @@ class User
         //checks for user's groups
         $userinfo['groups'] = [];
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $usergroups    = $memberHandler->getGroupsByUser($userinfo['uid'], true);
         foreach ($usergroups as $group) {
             $userinfo['groups'][] = $group->getVar('name');

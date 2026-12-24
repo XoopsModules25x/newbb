@@ -45,7 +45,7 @@ class ReadtopicHandler extends Newbb\ReadHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'topic');
         $newbbConfig           = \newbbLoadConfig();
@@ -62,8 +62,6 @@ class ReadtopicHandler extends Newbb\ReadHandler
      */
     public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
-        parent::cleanOrphan($this->db->prefix('newbb_posts'), 'post_id');
-
         return parent::cleanOrphan($this->db->prefix('newbb_topics'), 'topic_id', 'read_item');
     }
 
@@ -72,6 +70,7 @@ class ReadtopicHandler extends Newbb\ReadHandler
      *
      * Delete all expired and duplicated records
      */
+    #[\Override]
     public function clearGarbage()
     {
         parent::clearGarbage();
@@ -161,8 +160,8 @@ class ReadtopicHandler extends Newbb\ReadHandler
             $sticky_id = $itemHandler->getIds($criteria_sticky);
             $items     = $items_id + $sticky_id;
             $criteria  = new \CriteriaCompo(new \Criteria('uid', $uid));
-            $criteria->add(new \Criteria('read_item', '(' . \implode(', ', $items) . ')', 'IN'));
-            $this->deleteAll($criteria, true);
+            $criteria->add(new \Criteria('read_item', array_unique(array_map('intval', $items)), 'IN'));
+            $this->deleteAll($criteria);
 
             return true;
         }

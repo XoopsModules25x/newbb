@@ -10,7 +10,7 @@
 <div class="clear"></div>
 <br>
 
-<{if $error_message}>
+<{if isset($error_message)}>
     <div class="errorMsg"><{$error_message}></div>
     <div class="clear"></div>
     <br>
@@ -21,7 +21,7 @@
 <table width="100%">
     <thead>
     <tr>
-    <{foreach item=colHead from=$columnHeaders}>
+    <{foreach item=colHead from=$columnHeaders|default:null}>
         <th>
             <{if $colHead.url}>
             <a href="<{$colHead.url}>" title="<{$colHead.title}>"><{$colHead.header}></a>
@@ -33,7 +33,7 @@
     </tr>
     </thead>
     <tbody>
-    <{foreach item=row from=$columnRows}>
+    <{foreach item=row from=$columnRows|default:null}>
     <tr class="<{cycle values='odd,even'}>">
         <td><{$row.uid}></td>
         <td><{$row.start}></td>
@@ -58,7 +58,7 @@
 <hr class="align_left" width="100%" size="1">
 <form name="<{$suspend_form.name}>" id="<{$suspend_form.name}>" action="<{$suspend_form.action}>" method="<{$suspend_form.method}>" <{$suspend_form.extra}> >
     <table width='100%' class='outer' cellspacing='1'>
-        <{foreach item=element from=$suspend_form.elements}>
+        <{foreach item=element from=$suspend_form.elements|default:null}>
         <{if $element.hidden !== true}>
             <tr valign="top">
                 <td class="head">
@@ -72,7 +72,7 @@
         <{/if}>
         <{/foreach}>
     </table>
-    <{foreach item=element from=$suspend_form.elements}>
+    <{foreach item=element from=$suspend_form.elements|default:null}>
     <{if $element.hidden === true}>
         <{$element.body}>
     <{/if}>

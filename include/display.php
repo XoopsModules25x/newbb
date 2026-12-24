@@ -1,8 +1,8 @@
 <?php declare(strict_types=1);
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>, irmtfan <irmtfan@users.sourceforge.net>
  * @since          4.3
@@ -115,9 +115,11 @@ $displayText[''] = //$displayText['blank'] =
     //$displayText['linkedin'] =
     //$displayText['stumbleupon'] =
     //$displayText['friendfeed'] =
+    //$displayText['digg'] =
     //$displayText['reddit'] =
     //$displayText['delicious'] =
     //$displayText['technorati'] =
+    //$displayText['wong'] =
     //$displayText['anonym'] =
     //$displayText['more'] =
     //$displayText['less'] =
@@ -129,9 +131,7 @@ $displayText['p_delete'] = $displayText['p_reply'] = $displayText['p_quote'] = $
 
     //$displayText['new_subforum'] =
 
-$displayText['p_bann'] =
-
-    true;
+$displayText['p_bann'] = true;
 
 for ($i = 1; $i <= 5; ++$i) {
     //$displayText['rate'.$i] = true;
@@ -187,9 +187,11 @@ $displayText[''] = //$displayText['blank'] =
     //$displayText['linkedin'] =
     //$displayText['stumbleupon'] =
     //$displayText['friendfeed'] =
+    //$displayText['digg'] =
     //$displayText['reddit'] =
     //$displayText['delicious'] =
     //$displayText['technorati'] =
+    //$displayText['wong'] =
     //$displayText['anonym'] =
     //$displayText['more'] =
     //$displayText['less'] =

@@ -1,4 +1,4 @@
-<{if $topic_pollform}>
+<{if isset($topic_pollform)}>
     <{$topic_pollform}>
 <{else}>
     <form action="<{$xoops_url}>/modules/<{$xoops_dirname}>/votepolls.php" method="post">
@@ -9,7 +9,7 @@
                 <th class="center" colspan="2"><input type="hidden" name="poll_id" value="<{$poll.pollId}>">
                     <{$poll.question}></th>
             </tr>
-            <{foreach item=option from=$poll.options}>
+            <{foreach item=option from=$poll.options|default:null}>
             <tr>
                 <{*-- irmtfan hardcode removed align="left" --*}>
                 <td class="even align_left" width="2%"><{$option.input}></td>

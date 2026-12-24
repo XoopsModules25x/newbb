@@ -11,7 +11,7 @@
         <div class="row">
 
             <div class="newbb-header-icons hidden-xs">
-                <{if $viewer_level gt 1}>
+                <{if $viewer_level >= 1}>
                     <div class="col-md-6 mb10">
                         <strong><{$smarty.const._MD_NEWBB_TOPIC}>:</strong>
                         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/list.topic.php?status=active#admin" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>" class="btn btn-xs btn-primary">
@@ -28,9 +28,9 @@
                     </div>
                 <{/if}>
 
-                <div class="<{if $viewer_level gt 1}>col-md-6<{else}>col-md-12<{/if}> text-right"><{include file="db:newbb_index_menu.tpl"}></div>
+                <div class="<{if $viewer_level >= 1}>col-md-6<{else}>col-md-12<{/if}> text-right"><{include file="db:newbb_index_menu.tpl"}></div>
 
-                <{if $viewer_level gt 1}>
+                <{if $viewer_level >= 1}>
                     <div class="col-md-12">
                         <strong><{$smarty.const._MD_NEWBB_POST2}>:</strong>
                         <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewpost.php?status=active#admin" title="<{$smarty.const._MD_NEWBB_TYPE_ADMIN}>" class="btn btn-xs btn-primary">
@@ -67,7 +67,7 @@
     </div>
 
         <div class="panel-group newbb-category-list" id="accordion">
-            <{foreach item=category from=$categories}><!-- Forum categories -->
+            <{foreach item=category from=$categories|default:null}><!-- Forum categories -->
             <div class="panel panel-default mb10">
                 <div class="panel-heading">
                     <h4 class="panel-title newbb-forum-title">
@@ -137,15 +137,15 @@
                                 <div class="col-sm-4 col-md-4"><strong><{$smarty.const._MD_NEWBB_LASTPOST}></strong></div>
                             </div>
                         <{/if}>
-                        <{foreach item=forum from=$category.forums}>
+                        <{foreach item=forum from=$category.forums|default:null}>
                         <div class="row newbb-list-foruns mb10">
                             <div class="col-sm-6 col-md-6">
                                 <{if $forum.subforum|default:false}>
-                                    <div class="<{if $forum.forum_read|default:0  eq 1 }>forum-read<{else}>forum-new2<{/if}> pull-left">
+                                    <div class="<{if $forum.forum_read|default:0  == 1 }>forum-read<{else}>forum-new2<{/if}> pull-left">
                                         <{$forum.forum_folder|default:'' }>
                                     </div>
                                 <{else}>
-                                    <div class="<{if $forum.forum_read|default:0  eq 1 }>forum-read<{else}>forum-new2<{/if}> pull-left">
+                                    <div class="<{if $forum.forum_read|default:0  == 1 }>forum-read<{else}>forum-new2<{/if}> pull-left">
                                         <{$forum.forum_folder|default:'' }>
                                     </div>
                                 <{/if}>
@@ -154,7 +154,7 @@
                                     <{$forum.forum_name}>
                                 </a>
 
-                                <{if $rss_enable}>
+                                <{if isset($rss_enable)}>
                                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?f=<{$forum.forum_id}>" target="_blank" title="RSS feed"
                                        class="pull-right btn btn-xs btn-warning">
                                         RSS
@@ -223,7 +223,7 @@
 
                                 <{if $forum.subforum|default:false}>
                                     <{$smarty.const._MD_NEWBB_SUBFORUMS}><{$img_subforum}>
-                                    <{foreach item=subforum from=$forum.subforum|default:false}>
+                                    <{foreach item=subforum from=$forum.subforum|default:null}>
                                     [
                                     <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/viewforum.php?forum=<{$subforum.forum_id}>"><{$subforum.forum_name}></a>
                                     ]
@@ -264,7 +264,7 @@
             </div>
         </div>
 
-        <{if $currenttime}>
+        <{if isset($currenttime)}>
             <div class="row">
                 <div class="col-lg-12"><h3 class="nompl"><{$online.statistik}> <{$smarty.const._MD_NEWBB_STATS}></h3></div>
                 <div class="col-sm-6 col-md-6">
@@ -297,7 +297,7 @@
 
                 <div class="col-sm-6 col-md-6">
                     <ul class="list-unstyled lw30">
-                        <{if $userstats}>
+                        <{if isset($userstats)}>
                             <li><{*$userstats.lastvisit*}>
                                 <{$userstats.lastpost}>
                             </li>
@@ -306,7 +306,7 @@
                         <li><{$smarty.const._MD_NEWBB_TODAYTOPICSC}> <{$stats[0].topic.day|default:0}></li>
                         <li><{$smarty.const._MD_NEWBB_TODAYPOSTSC}> <{$stats[0].post.day|default:0}></li>
 
-                        <{if $userstats}>
+                        <{if isset($userstats)}>
                             <li><{$userstats.topics}> | <{$userstats.posts}></li>
                             <{if $userstats.digests}>
                                 <li><{$userstats.digests}></li>
@@ -318,12 +318,12 @@
             </div>
         <{/if}>
 
-        <{if $online}>
+        <{if isset($online)}>
             <{include file="db:newbb_online.tpl"}>
         <{/if}>
 
         <a title="NewBB" href="https://xoops.org" class="btn btn-xs btn-success">NewBB Version <{$version}></a>
-        <{if $rss_button}>
+        <{if isset($rss_button)}>
             <div class="text-right">
                 <a href="<{$xoops_url}>/modules/<{$xoops_dirname}>/rss.php?c=<{$viewcat}>" target="_blank" title="RSS FEED">
                     <{$rss_button}>

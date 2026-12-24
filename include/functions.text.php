@@ -2,7 +2,7 @@
 /**
  * NewBB 4.3x, the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>, irmtfan <irmtfan@users.sourceforge.net>
  * @since          4.3
@@ -40,10 +40,10 @@ if (!defined('NEWBB_FUNCTIONS_TEXT')) {
         $queryarray           = array_map('\strtolower', $queryarray);
         $lengtharray          = array_map('\strlen', $queryarray);
         $maxlengthquery       = max($lengtharray);
-        $lengthend_trimmarker = mb_strlen($end_trimmarker);
+        $lengthend_trimmarker = \mb_strlen($end_trimmarker);
         $select_text          = '';
         $startpos             = 0;
-        $endpos               = mb_strlen($sanitized_text);
+        $endpos               = \mb_strlen($sanitized_text);
         while ($startpos < $endpos) {
             $pos = $endpos;
             foreach ($queryarray as $query) {
@@ -85,7 +85,7 @@ if (!defined('NEWBB_FUNCTIONS_TEXT')) {
         $highlight_text = $text;
         foreach ($queryarray as $key => $query) {
             // use preg_replace instead of str_replace to exclude all $queries inside html span tag
-            $highlight_text = preg_replace('/(?!(?:[^<]+>|[^>]+<\/a>))(' . preg_quote($query, '/') . ')/si', newbb_highlighter($query, $key), $highlight_text);
+            $highlight_text = preg_replace('/(?!(?:[^<]+>|[^>]+<\/a>))(' . preg_quote((string) $query, '/') . ')/si', newbb_highlighter($query, $key), (string) $highlight_text);
         }
 
         return $highlight_text;

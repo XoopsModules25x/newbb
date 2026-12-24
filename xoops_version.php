@@ -3,7 +3,7 @@
 /**
  * NewBB, the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -14,14 +14,17 @@ $moduleDirName = basename(__DIR__);
 $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
 
 $modversion = [
-    'version'             => '5.1.0',
-    'module_status'       => 'Beta 7',
-    'release_date'        => '2022/10/26',
+    'version'             => '5.1.1',
+    'module_status'       => 'Final',
+    'module_github_repository' => 'mambax7/newbb',
+    'release_date'        => '2026/12/24',
+    'testdata_sets'       => true,
+    'release_file'        => XOOPS_URL . '/modules/' . $moduleDirName . '/docs/changelog.txt',
     'name'                => _MI_NEWBB_NAME,
     'description'         => _MI_NEWBB_DESC,
     'help'                => 'page=help',
     'credits'             => 'NewBB 2 developed by Marko Schmuck (predator) / D.J. (phppp) / Alfred(dhcst)',
-    'author'              => 'Marko Schmuck (predator) / D.J. (phppp) / Alfred(dhcst) / (irmtfan) / (Geekwright) / (Mamba) / (Aerograf)',
+    'author'              => 'Marko Schmuck (predator) / D.J. (phppp) / Alfred(dhcst) / irmtfan / Geekwright / Mamba / Aerograf',
     'license'             => 'GNU GPL 2.0',
     'license_url'         => 'www.gnu.org/licenses/gpl-2.0.html/',
     'image'               => 'assets/images/logoModule.png',
@@ -30,8 +33,8 @@ $modversion = [
     'author_email'        => '',
     'module_website_url'  => 'www.xoops.org/',
     'module_website_name' => 'XOOPS',
-    'min_php'             => '7.4',
-    'min_xoops'           => '2.5.10',
+    'min_php'             => '8.2',
+    'min_xoops'           => '2.7.5',
     'min_admin'           => '1.2',
     'min_db'              => ['mysql' => '5.5'],
     'modicons16'          => 'assets/images/icons/16',
@@ -81,7 +84,7 @@ $modversion = [
     // ------------------- Install/Update -------------------
     'onInstall'           => 'include/module.php',
     'onUpdate'            => 'include/module.php',
-    //    'onUpdate'            => 'include/onupdate.php',
+//    'onUpdate'            => 'include/onupdate.php',
     //  'onUninstall'         => 'include/onuninstall.php',
 ];
 // ------------------- Help files ------------------- //
@@ -605,7 +608,7 @@ $modversion['config'][] = [
     'description' => '_MI_NEWBB_ANONYMOUS_PRE_DESC',
     'formtype'    => 'textbox',
     'valuetype'   => 'text',
-    'default'     => $GLOBALS['xoopsConfig']['anonymous'] . '-',
+    'default'     => '',
 ];
 $modversion['config'][] = [
     'name'        => 'allow_require_reply',
@@ -724,8 +727,8 @@ $modversion['config'][] = [
  */
 $modversion['config'][] = [
     'name'        => 'displaySampleButton',
-    'title'       => 'CO_' . $moduleDirNameUpper . '_' . 'SHOW_SAMPLE_BUTTON',
-    'description' => 'CO_' . $moduleDirNameUpper . '_' . 'SHOW_SAMPLE_BUTTON_DESC',
+    'title'       => '_CO_' . $moduleDirNameUpper . '_' . 'SHOW_SAMPLE_BUTTON',
+    'description' => '_CO_' . $moduleDirNameUpper . '_' . 'SHOW_SAMPLE_BUTTON_DESC',
     'formtype'    => 'yesno',
     'valuetype'   => 'int',
     'default'     => 1,

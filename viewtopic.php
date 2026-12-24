@@ -18,6 +18,7 @@
 use Xmf\Request;
 use XoopsModules\Newbb\{
     Helper,
+    Utility,
     UserHandler,
     KarmaHandler,
     OnlineHandler,
@@ -38,11 +39,18 @@ use XoopsModules\Newbb\{
 
 /** @var Post $eachpost */
 
-use XoopsModules\Xoopspoll;
-use XoopsModules\Xoopspoll\Helper as PollHelper;
+use XoopsModules\Xoopspoll\{
+    Helper as PollHelper,
+    Log as PollLog,
+    Poll,
+    Renderer as PollRenderer
+};
+
+global $xoopsLogger;
 
 /** @var Xoopspoll\Poll $pollObject */
 /** @var Xoopspoll\LogHandler $logHandler */
+
 require_once __DIR__ . '/header.php';
 $xoopsLogger->startTime('newBB_viewtopic');
 require_once __DIR__ . '/include/functions.read.php';
@@ -168,15 +176,18 @@ $GLOBALS['xoopsOption']['template_main'] = 'newbb_viewtopic.tpl';
 // irmtfan remove and move to footer.php
 //$xoopsOption['xoops_module_header']= $xoops_module_header;
 // irmtfan include header.php after defining $xoopsOption['template_main']
-require_once $GLOBALS['xoops']->path('header.php');
+require_once XOOPS_ROOT_PATH . '/header.php';
 //$xoopsTpl->assign('xoops_module_header', $xoops_module_header);
 // irmtfan new method
 if (!empty($GLOBALS['xoopsModuleConfig']['rss_enable'])) {
+    $header = $xoopsTpl->getTemplateVars('xoops_module_header');
+    $rssLink = '
+    <link rel="alternate" type="application/rss+xml" title="' . $xoopsModule->getVar('name') . '-' . $forumObject->getVar('forum_name') . '" href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/rss.php?f=' . $forumObject->getVar('forum_id') . '" >
+    ';
+
     $xoopsTpl->assign(
         'xoops_module_header',
-        '
-    <link rel="alternate" type="application/rss+xml" title="' . $xoopsModule->getVar('name') . '-' . $forumObject->getVar('forum_name') . '" href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/rss.php?f=' . $forumObject->getVar('forum_id') . '" >
-    ' . @$xoopsTpl->get_template_vars('xoops_module_header')
+        $header ? $rssLink . $header : $rssLink
     );
 }
 
@@ -227,7 +238,7 @@ $xoopsTpl->assign(
 );
 
 //$categoryHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
-$categoryObject = $categoryHandler->get($forumObject->getVar('cat_id'), ['cat_title']);
+$categoryObject = $categoryHandler->get($forumObject->getVar('cat_id'));
 $xoopsTpl->assign('category', ['id' => $forumObject->getVar('cat_id'), 'title' => $categoryObject->getVar('cat_title')]);
 
 $xoopsTpl->assign('post_id', $post_id);
@@ -247,11 +258,11 @@ if ($topicHandler->getPermission($forumObject, $topicObject->getVar('topic_statu
         $xoopsTpl->assign('topic_lock', _MD_NEWBB_TOPICLOCKED);
     }
     if (!is_object($GLOBALS['xoopsUser']) && !empty($GLOBALS['xoopsModuleConfig']['show_reg'])) {
-        $xoopsTpl->assign('forum_register', '<a href="' . XOOPS_URL . '/user.php?xoops_redirect=' . htmlspecialchars((string)$xoopsRequestUri, ENT_QUOTES | ENT_HTML5) . '">' . _MD_NEWBB_REGTOPOST . '</a>');
+        $xoopsTpl->assign('forum_register', '<a href="' . XOOPS_URL . '/user.php?xoops_redirect=' . htmlspecialchars((string) $xoopsRequestUri, ENT_QUOTES | ENT_HTML5) . '">' . _MD_NEWBB_REGTOPOST . '</a>');
     }
 }
 // irmtfan for backward compatibility assign forum_post_or_register smarty again.
-$xoopsTpl->assign('forum_post_or_register', @$xoopsTpl->get_template_vars('forum_post') . @$xoopsTpl->get_template_vars('forum_register') . @$xoopsTpl->get_template_vars('topic_lock'));
+$xoopsTpl->assign('forum_post_or_register', @$xoopsTpl->getTemplateVars('forum_post') . @$xoopsTpl->getTemplateVars('forum_register') . @$xoopsTpl->getTemplateVars('topic_lock'));
 
 if ($topicHandler->getPermission($forumObject, $topicObject->getVar('topic_status'), 'reply')) {
     $xoopsTpl->assign('forum_reply', '<a href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname', 'n') . '/reply.php?topic_id=' . $topic_id . '"> ' . $t_reply . '</a>');
@@ -270,18 +281,18 @@ foreach ($postsArray as $eachpost) {
 
 $userid_array = [];
 $online       = [];
-if ($poster_array && is_array($poster_array)) {
+if ($poster_array && \is_array($poster_array)) {
     /** @var \XoopsMemberHandler $memberHandler */
     $memberHandler = xoops_getHandler('member');
     $userid_array  = array_keys($poster_array);
-    $user_criteria = '(' . implode(',', $userid_array) . ')';
-    $users         = $memberHandler->getUsers(new \Criteria('uid', $user_criteria, 'IN'), true);
+    $userid_array  = array_map('intval', $userid_array);
+    $users         = $memberHandler->getUsers(new \Criteria('uid', $userid_array, 'IN'), true);
 } else {
     $users = [];
 }
 
 $viewtopic_users = [];
-if ($userid_array && is_array($userid_array)) {
+if ($userid_array && \is_array($userid_array)) {
     //    require_once $GLOBALS['xoops']->path('modules/' . $xoopsModule->getVar('dirname', 'n') . '/class/user.php');
     $userHandler         = new UserHandler($GLOBALS['xoopsModuleConfig']['groupbar_enabled'], $GLOBALS['xoopsModuleConfig']['wol_enabled']);
     $userHandler->users  = $users;
@@ -371,7 +382,7 @@ if (!empty($postsArray[$post_id])) {
     $xoops_pagetitle = $postsArray[$post_id]->getVar('subject') . ' [' . $forumObject->getVar('forum_name') . ']';
     $xoopsTpl->assign('xoops_pagetitle', $xoops_pagetitle);
     $xoopsOption['xoops_pagetitle'] = $xoops_pagetitle;
-    $kw                             = array_unique(explode(' ', strip_tags($postsArray[$post_id]->getVar('post_text')), 150));
+    $kw                             = array_unique(explode(' ', strip_tags((string) $postsArray[$post_id]->getVar('post_text')), 150));
     asort($kw);
     $kwort = '';
     $z     = 0;
@@ -382,7 +393,7 @@ if (!empty($postsArray[$post_id])) {
         }
     }
     $xoTheme->addMeta('meta', 'keywords', $kwort);
-    $xoTheme->addMeta('meta', 'description', mb_substr(strip_tags($postsArray[$post_id]->getVar('post_text')), 0, 120));
+    $xoTheme->addMeta('meta', 'description', mb_substr(strip_tags((string) $postsArray[$post_id]->getVar('post_text')), 0, 120));
 }
 unset($postsArray);
 
@@ -468,14 +479,14 @@ if ($topicObject->getVar('approved') > 0) {
 }
 // END irmtfan add restore to viewtopic
 
-$xoopsTpl->assign_by_ref('admin_actions', $admin_actions);
+$xoopsTpl->assignByRef('admin_actions', $admin_actions);
 $xoopsTpl->assign('viewer_level', (int)($isAdmin ? 2 : is_object($GLOBALS['xoopsUser'])));
 
 if ($GLOBALS['xoopsModuleConfig']['show_permissiontable']) {
     //    /** var Newbb\PermissionHandler $permHandler */
     //    $permHandler      = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Permission');
     $permission_table = $permHandler->getPermissionTable($forumObject, $topicObject->getVar('topic_status'), $isAdmin);
-    $xoopsTpl->assign_by_ref('permission_table', $permission_table);
+    $xoopsTpl->assignByRef('permission_table', $permission_table);
 }
 
 ///////////////////////////////
@@ -497,7 +508,7 @@ if ($PollModule && $PollModule->getVar('isactive')) {
 */
 //irmtfan remove
 $pollModuleHandler = $moduleHandler->getByDirname($GLOBALS['xoopsModuleConfig']['poll_module']);
-if (is_object($pollModuleHandler) && $pollModuleHandler->getVar('isactive')) {
+if (\XoopsModules\Newbb\Utility::isPollModuleSupported($pollModuleHandler)) {
     $poll_id = $topicObject->getVar('poll_id');
     // can vote in poll
     $pollVote = ($topicObject->getVar('topic_haspoll') && $poll_id > 0
@@ -506,111 +517,54 @@ if (is_object($pollModuleHandler) && $pollModuleHandler->getVar('isactive')) {
     $pollAdd = $topicHandler->getPermission($forumObject, $topicObject->getVar('topic_status'), 'addpoll');
     if ($pollVote || $pollAdd) {
         $pollModuleHandler = $moduleHandler->getByDirname($GLOBALS['xoopsModuleConfig']['poll_module']);
-        // new xoopspoll module
-        if ($pollModuleHandler->getVar('version') >= 201) {
-            $classPoll = new Xoopspoll\Poll();
-        } elseif ($pollModuleHandler->getVar('version') >= 140) {
-            //            xoops_load('renderer', $GLOBALS['xoopsModuleConfig']['poll_module']);
-            xoops_loadLanguage('main', $GLOBALS['xoopsModuleConfig']['poll_module']);
-            // old xoopspoll or umfrage or any clone from them
-        } else {
-            $classPoll = $topicObject->loadOldPoll();
-        }
+        $pollObject = new Poll();
     }
     // START can vote in poll
     if ($pollVote) {
         $xoopsTpl->assign('topic_poll', 1);
         $uid = is_object($GLOBALS['xoopsUser']) ? $GLOBALS['xoopsUser']->getVar('uid') : 0;
-        // new xoopspoll module
-        if ($pollModuleHandler->getVar('version') >= 201) {
-            $xpollHandler = PollHelper::getInstance()->getHandler('Poll');
-            $pollObject   = $xpollHandler->get($poll_id);
-            if (is_object($pollObject)) {
-                /* check to see if user has rights to view the results */
-                $vis_return = $pollObject->isResultVisible();
-                $isVisible  = $vis_return;
-                $visibleMsg = $isVisible ? '' : $vis_return;
+        $xpollHandler = PollHelper::getInstance()->getHandler('Poll');
+        $pollObject   = $xpollHandler->get($poll_id);
+        if (is_object($pollObject)) {
+            /* check to see if user has rights to view the results */
+            $vis_return = $pollObject->isResultVisible();
+            $isVisible  = $vis_return;
+            $visibleMsg = $isVisible ? '' : $vis_return;
 
-                /* setup the module config handler */
-                /** @var \XoopsConfigHandler $configHandler */
-                $configHandler = xoops_getHandler('config');
-                $xp_config     = $configHandler->getConfigsByCat(0, $pollModuleHandler->getVar('mid'));
+            /* setup the module config handler */
+            /** @var \XoopsConfigHandler $configHandler */
+            $configHandler = xoops_getHandler('config');
+            $xp_config     = $configHandler->getConfigsByCat(0, $pollModuleHandler->getVar('mid'));
 
-                $GLOBALS['xoopsTpl']->assign(
-                    [
-                        'is_visible'      => $isVisible,
-                        'visible_message' => $visibleMsg,
-                        'disp_votes'      => $xp_config['disp_vote_nums'],
-                        'lang_vote'       => constant('_MD_' . \mb_strtoupper($GLOBALS['xoopsModuleConfig']['poll_module']) . '_VOTE'),
-                        'lang_results'    => constant('_MD_' . \mb_strtoupper($GLOBALS['xoopsModuleConfig']['poll_module']) . '_RESULTS'),
-                        'back_link'       => '',
-                    ]
-                );
-                $classRenderer = ucfirst($GLOBALS['xoopsModuleConfig']['poll_module']) . 'Renderer';
-                $renderer      = new Xoopspoll\Renderer($pollObject);
-                // check to see if user has voted, show form if not, otherwise get results for form
+            $GLOBALS['xoopsTpl']->assign(
+                [
+                    'is_visible'      => $isVisible,
+                    'visible_message' => $visibleMsg,
+                    'disp_votes'      => $xp_config['disp_vote_nums'],
+                    'lang_vote'       => constant('_MD_' . \mb_strtoupper((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . '_VOTE'),
+                    'lang_results'    => constant('_MD_' . \mb_strtoupper((string) $GLOBALS['xoopsModuleConfig']['poll_module']) . '_RESULTS'),
+                    'back_link'       => '',
+                ]
+            );
+//                $classRenderer = ucfirst($GLOBALS['xoopsModuleConfig']['poll_module']) . 'Renderer';
+            $renderer      = new PollRenderer($pollObject);
+            // check to see if user has voted, show form if not, otherwise get results for form
 
-                $logHandler = PollHelper::getInstance()->getHandler('Log');
-                if ($pollObject->isAllowedToVote()
-                    && (!$logHandler->hasVoted($poll_id, xoops_getenv('REMOTE_ADDR'), $uid))) {
-                    $myTpl = new \XoopsTpl();
-                    $renderer->assignForm($myTpl);
-                    $myTpl->assign('action', $GLOBALS['xoops']->url("modules/newbb/votepolls.php?topic_id={$topic_id}&amp;poll_id={$poll_id}"));
-                    $topic_pollform = $myTpl->fetch($GLOBALS['xoops']->path('modules/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '/templates/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '_view.tpl'));
-                    $GLOBALS['xoopsTpl']->assign('topic_pollform', $topic_pollform);
-                } else {
-                    $GLOBALS['xoopsTpl']->assign('can_vote', false);
-                    $xoopsTpl->assign('topic_pollresult', 1);
-                    $GLOBALS['xoopsTpl']->assign('topic_resultform', $renderer->renderResults());
-                }
-            }
-            // old xoopspoll or umfrage or any clone from them
-        } else {
-            $pollObject = new $classPoll($poll_id);
-            //            $classRenderer = $classPoll . 'Renderer';
-            $renderer = new Xoopspoll\Renderer($pollObject);
-            $xoopsTpl->assign('lang_alreadyvoted2', _PL_ALREADYVOTED2);
-            $xoopsTpl->assign('has_ended', $pollObject->getVar('end_time') < time() ? 1 : 0);
-            // umfrage has polltype
-            $polltype = $pollObject->getVar('polltype');
-            if (!empty($polltype)) {
-                $xoopsTpl->assign('polltype', $polltype);
-                switch ($polltype) {
-                    case 1:
-                        $xoopsTpl->assign('polltypecomment', '');
-                        break;
-                    case 2:
-                        $xoopsTpl->assign('polltypecomment', _PL_FULLBLIND);
-                        break;
-                    case 3:
-                        $xoopsTpl->assign('polltypecomment', _PL_HALFBLIND);
-                        break;
-                }
-            }
-            $classLog = $classPoll . 'Log';
-            $hasvoted = 0;
-            if ($GLOBALS['xoopsUser']) {
-                if ($classLog::hasVoted($poll_id, Request::getString('REMOTE_ADDR', '', 'SERVER'), $uid)) {
-                    $hasvoted = 1;
-                }
+            $logHandler = PollHelper::getInstance()->getHandler('Log');
+            if ($pollObject->isAllowedToVote()
+                && (!$logHandler->hasVoted((int)$poll_id, (string)xoops_getenv('REMOTE_ADDR'), (int)$uid))) {
+                $myTpl = new \XoopsTpl();
+                $renderer->assignForm($myTpl);
+                $myTpl->assign('action', $GLOBALS['xoops']->url("modules/newbb/votepolls.php?topic_id={$topic_id}&amp;poll_id={$poll_id}"));
+                $topic_pollform = $myTpl->fetch($GLOBALS['xoops']->path('modules/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '/templates/' . $GLOBALS['xoopsModuleConfig']['poll_module'] . '_view.tpl'));
+                $GLOBALS['xoopsTpl']->assign('topic_pollform', $topic_pollform);
             } else {
-                $hasvoted = 1;
-            }
-            $xoopsTpl->assign('hasVoted', $hasvoted);
-            $xoopsTpl->assign('lang_vote', _PL_VOTE);
-            $xoopsTpl->assign('lang_results', $pollObject->getVar('end_time') < time() ? _PL_RESULTS : _PL_STANDINGS);
-            // irmtfan - if the poll is expired show the result
-            if ($hasvoted || $pollObject->hasExpired()) {
-                $renderer->assignResults($xoopsTpl);
+                $GLOBALS['xoopsTpl']->assign('can_vote', false);
                 $xoopsTpl->assign('topic_pollresult', 1);
-                setcookie('newbb_polls[' . $poll_id . ']', 1);
-            } else {
-                $renderer->assignForm($xoopsTpl);
-                $xoopsTpl->assign('lang_vote', _PL_VOTE);
-                $xoopsTpl->assign('lang_results', _PL_RESULTS);
-                setcookie('newbb_polls[' . $poll_id . ']', 1);
+                $GLOBALS['xoopsTpl']->assign('topic_resultform', $renderer->renderResults());
             }
         }
+
     }
     // END can vote in poll
     // START can add poll
@@ -651,7 +605,7 @@ if (is_object($pollModuleHandler) && $pollModuleHandler->getVar('isactive')) {
                 'name'  => _MD_NEWBB_POLL_VIEWLOG,
             ];
 
-            $xoopsTpl->assign_by_ref('adminpoll_actions', $adminpoll_actions);
+            $xoopsTpl->assignByRef('adminpoll_actions', $adminpoll_actions);
         }
     }
     // END can add poll
@@ -664,7 +618,7 @@ if (isset($pollObject)) {
 $xoopsTpl->assign('p_up', newbbDisplayImage('up', _MD_NEWBB_TOP));
 $xoopsTpl->assign('rating_enable', $GLOBALS['xoopsModuleConfig']['rating_enabled']);
 $xoopsTpl->assign('groupbar_enable', $GLOBALS['xoopsModuleConfig']['groupbar_enabled']);
-$xoopsTpl->assign('anonymous_prefix', $GLOBALS['xoopsModuleConfig']['anonymous_prefix']);
+$xoopsTpl->assign('anonymous_prefix', Utility::guestPrefix());
 // irmtfan add alt for prev next and down icons.
 $xoopsTpl->assign('previous', newbbDisplayImage('previous', _MD_NEWBB_PREVTOPIC));
 $xoopsTpl->assign('next', newbbDisplayImage('next', _MD_NEWBB_NEXTTOPIC));
@@ -673,7 +627,7 @@ $xoopsTpl->assign('post_content', newbbDisplayImage('post'));
 
 if (!empty($GLOBALS['xoopsModuleConfig']['rating_enabled'])) {
     $xoopsTpl->assign('votes', $topicObject->getVar('votes'));
-    $rating = number_format($topicObject->getVar('rating') / 2, 0);
+    $rating = number_format((float)$topicObject->getVar('rating') / 2, 0);
     if ($rating < 1) {
         $rating_img = newbbDisplayImage('blank');
     } else {
@@ -696,7 +650,7 @@ if (!empty($GLOBALS['xoopsModuleConfig']['show_jump'])) {
 
 $xoopsTpl->assign(
     [
-        'lang_forum_index' => sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string)$GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES)),
+        'lang_forum_index' => sprintf(_MD_NEWBB_FORUMINDEX, htmlspecialchars((string) $GLOBALS['xoopsConfig']['sitename'], ENT_QUOTES | ENT_HTML5)),
         'lang_from'        => _MD_NEWBB_FROM,
         'lang_joined'      => _MD_NEWBB_JOINED,
         'lang_posts'       => _MD_NEWBB_POSTS,
@@ -723,26 +677,18 @@ if ('DESC' === $order) {
     ];
 }
 
-switch ($status) {
-    case 'active':
-        $current_status = '[' . _MD_NEWBB_TYPE_ADMIN . ']';
-        break;
-    case 'pending':
-        $current_status = '[' . _MD_NEWBB_TYPE_PENDING . ']';
-        break;
-    case 'deleted':
-        $current_status = '[' . _MD_NEWBB_TYPE_DELETED . ']';
-        break;
-    default:
-        $current_status = '';
-        break;
-}
+$current_status = match ($status) {
+    'active' => '[' . _MD_NEWBB_TYPE_ADMIN . ']',
+    'pending' => '[' . _MD_NEWBB_TYPE_PENDING . ']',
+    'deleted' => '[' . _MD_NEWBB_TYPE_DELETED . ']',
+    default => '',
+};
 $xoopsTpl->assign('topicstatus', $current_status);
 
 $xoopsTpl->assign('mode', $mode);
 $xoopsTpl->assign('status', $status);
 //$xoopsTpl->assign('viewmode_compact', ($viewmode=="compact")?1:0);
-$xoopsTpl->assign_by_ref('viewmode_options', $viewmode_options);
+$xoopsTpl->assignByRef('viewmode_options', $viewmode_options);
 unset($viewmode_options);
 $xoopsTpl->assign('menumode', $menumode);
 $xoopsTpl->assign('menumode_other', $menumode_other);
@@ -842,5 +788,5 @@ if (1 == $helper->getConfig('do_tag') && \class_exists(\XoopsModules\Tag\Tagbar:
 
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';
 $xoopsLogger->stopTime('newBB_viewtopic');

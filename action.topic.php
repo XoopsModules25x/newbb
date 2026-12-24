@@ -1,9 +1,9 @@
 <?php declare(strict_types=1);
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -31,6 +31,7 @@ use XoopsModules\Newbb\{
 /** @var StatsHandler $statsHandler */
 require_once __DIR__ . '/header.php';
 
+\XoopsModules\Newbb\Utility::requireFormToken();
 $forum_id = Request::getInt('forum_id', 0, 'POST');
 $topic_id = Request::getArray('topic_id', [], 'POST');
 
@@ -42,7 +43,7 @@ if ('' === $op || 0 === count($topic_id)) {
     redirect_header(Request::getString('HTTP_REFERER', '', 'SERVER'), 2, \_MD_NEWBB_NO_SELECTION);
 }
 
-$topic_id = array_values($topic_id);
+$topic_id = array_map('intval', array_values($topic_id));
 ///** @var Newbb\TopicHandler|\XoopsPersistableObjectHandler $topicHandler */
 //$topicHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Topic');
 ///** @var Newbb\ForumHandler|\XoopsPersistableObjectHandler $forumHandler */
@@ -56,7 +57,7 @@ if (!$isAdmin) {
 switch ($op) {
     case 'restore':
         $forums       = [];
-        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN'));
+        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', $topic_id, 'IN'));
         foreach (array_keys($topicsObject) as $id) {
             /** @var Topic $topicObject */
             $topicObject = $topicsObject[$id];
@@ -64,7 +65,7 @@ switch ($op) {
             $topicHandler->synchronization($topicObject);
             $forums[$topicObject->getVar('forum_id')] = 1;
         }
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forumsObject   = $forumHandler->getAll($criteria_forum);
         foreach (array_keys($forumsObject) as $id) {
             $forumHandler->synchronization($forumsObject[$id]);
@@ -73,7 +74,7 @@ switch ($op) {
         break;
     case 'approve':
         $forums       = [];
-        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN'));
+        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', $topic_id, 'IN'));
         foreach (array_keys($topicsObject) as $id) {
             /** @var Topic $topicObject */
             $topicObject = $topicsObject[$id];
@@ -82,7 +83,7 @@ switch ($op) {
             $forums[$topicObject->getVar('forum_id')] = 1;
         }
 
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forumsObject   = $forumHandler->getAll($criteria_forum);
         foreach (array_keys($forumsObject) as $id) {
             $forumHandler->synchronization($forumsObject[$id]);
@@ -121,7 +122,7 @@ switch ($op) {
     case 'delete':
         $forums = [];
         /** @var TopicHandler|\XoopsPersistableObjectHandler $topicHandler */
-        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN'));
+        $topicsObject = $topicHandler->getAll(new \Criteria('topic_id', $topic_id, 'IN'));
         foreach (array_keys($topicsObject) as $id) {
             /** @var Topic $topicObject */
             $topicObject = $topicsObject[$id];
@@ -131,7 +132,7 @@ switch ($op) {
             $forums[$topicObject->getVar('forum_id')] = 1;
         }
 
-        $criteria_forum = new \Criteria('forum_id', '(' . implode(',', array_keys($forums)) . ')', 'IN');
+        $criteria_forum = new \Criteria('forum_id', array_map('intval', array_keys($forums)), 'IN');
         $forumsObject   = $forumHandler->getAll($criteria_forum);
         foreach (array_keys($forumsObject) as $id) {
             $forumHandler->synchronization($forumsObject[$id]);
@@ -142,7 +143,7 @@ switch ($op) {
         if (Request::getInt('newforum', 0, 'POST')
             && Request::getInt('newforum', 0, 'POST') !== $forum_id
             && $forumHandler->getPermission(Request::getInt('newforum', 0, 'POST'), 'post')) {
-            $criteria = new \Criteria('topic_id', '(' . implode(',', $topic_id) . ')', 'IN');
+            $criteria = new \Criteria('topic_id', $topic_id, 'IN');
 
             //            $postHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Post');
             $postHandler->updateAll('forum_id', Request::getInt('newforum', 0, 'POST'), $criteria, true);
@@ -150,7 +151,7 @@ switch ($op) {
             $forumHandler->synchronization(Request::getInt('newforum', 0, 'POST'));
             $forumHandler->synchronization($forum_id);
         } else {
-            require_once $GLOBALS['xoops']->path('header.php');
+            require_once XOOPS_ROOT_PATH . '/header.php';
             //            $categoryHandler = \XoopsModules\Newbb\Helper::getInstance()->getHandler('Category');
             $categories = $categoryHandler->getByPermission('access');
             $forums     = $forumHandler->getForumsByCategory(array_keys($categories), 'post', false);
@@ -177,6 +178,7 @@ switch ($op) {
             unset($forums, $categories);
 
             echo "<form action='" . Request::getString('SCRIPT_NAME', '', 'SERVER') . "' method='post'>";
+            echo $GLOBALS['xoopsSecurity']->getTokenHTML();
             echo "<table border='0' cellpadding='1' cellspacing='0' align='center' width='95%'>";
             echo "<tr><td class='bg2'>";
             echo "<table border='0' cellpadding='1' cellspacing='1' width='100%'>";
@@ -192,7 +194,7 @@ switch ($op) {
             echo "<input type='submit' name='submit' value='" . _SUBMIT . "' >";
             echo '</td></tr></table></td></tr></table>';
             echo '</form>';
-            require_once $GLOBALS['xoops']->path('footer.php');
+            require_once XOOPS_ROOT_PATH . '/footer.php';
             exit();
         }
         break;
@@ -207,4 +209,4 @@ if (empty($forum_id)) {
 }
 // irmtfan move to footer.php
 require_once __DIR__ . '/footer.php';
-require_once $GLOBALS['xoops']->path('footer.php');
+require_once XOOPS_ROOT_PATH . '/footer.php';

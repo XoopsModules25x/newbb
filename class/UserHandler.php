@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -22,10 +22,6 @@ class UserHandler
 {
     /** @var array */
     public $users = [];
-    /** @var bool */
-    private $enableGroup;
-    /** @var bool */
-    private $enableOnline;
     /** @var array */
     private $userlist = [];
     public $online;
@@ -34,10 +30,8 @@ class UserHandler
      * @param bool $enableGroup
      * @param bool $enableOnline
      */
-    public function __construct($enableGroup = true, $enableOnline = true)
+    public function __construct(private $enableGroup = true, private $enableOnline = true)
     {
-        $this->enableGroup  = $enableGroup;
-        $this->enableOnline = $enableOnline;
     }
 
     public function loadUserInfo(): void
@@ -88,10 +82,8 @@ class UserHandler
 
         $sql    = 'SELECT user_digests, uid FROM ' . $GLOBALS['xoopsDB']->prefix('newbb_user_stats') . ' WHERE uid IN( ' . \implode(', ', \array_keys($this->users)) . ')';
         $result = $GLOBALS['xoopsDB']->query($sql);
-        if ($GLOBALS['xoopsDB']->isResultSet($result)) {
-            while (false !== ($myrow = $GLOBALS['xoopsDB']->fetchArray($result))) {
-                $this->userlist[$myrow['uid']]['digests'] = (int)$myrow['user_digests'];
-            }
+        while (false !== ($myrow = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
+            $this->userlist[$myrow['uid']]['digests'] = (int)$myrow['user_digests'];
         }
     }
 

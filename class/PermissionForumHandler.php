@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -34,7 +34,7 @@ class PermissionForumHandler extends PermissionHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         //        $this->PermissionHandler($db);
         parent::__construct($db);
@@ -121,7 +121,7 @@ class PermissionForumHandler extends PermissionHandler
             $modid = $GLOBALS['xoopsModule']->getVar('mid');
         } else {
             /** @var \XoopsModuleHandler $moduleHandler */
-            $moduleHandler = \xoops_getHandler('module');
+            $moduleHandler = xoops_getHandler('module');
             $xoopsNewBB    = $moduleHandler->getByDirname('newbb');
             $modid         = $xoopsNewBB->getVar('mid');
             unset($xoopsNewBB);
@@ -135,18 +135,16 @@ class PermissionForumHandler extends PermissionHandler
         }
         // Create criteria for getting only the permissions regarding this module and this user's groups
         $criteria = new \CriteriaCompo(new \Criteria('gperm_modid', $modid));
-        $criteria->add(new \Criteria('gperm_groupid', '(' . \implode(',', $groups) . ')', 'IN'));
+        $criteria->add(new \Criteria('gperm_groupid', array_map('intval', $groups), 'IN'));
         if ($id) {
             if (\is_array($id)) {
-                $criteria->add(new \Criteria('gperm_itemid', '(' . \implode(',', $id) . ')', 'IN'));
+                $criteria->add(new \Criteria('gperm_itemid', array_map('intval', $id), 'IN'));
             } else {
                 $criteria->add(new \Criteria('gperm_itemid', (int)$id));
             }
         }
-        $gperm_names = \implode(', ', $this->getValidItems($modid, $id));
-
         // Add criteria for gpermnames
-        $criteria->add(new \Criteria('gperm_name', '(' . $gperm_names . ')', 'IN'));
+        $criteria->add(new \Criteria('gperm_name', array_values($this->getValidItems($modid, $id)), 'IN'));
         // Get all permission objects in this module and for this user's groups
         $userpermissions = $this->getObjects($criteria, true);
 
@@ -167,6 +165,7 @@ class PermissionForumHandler extends PermissionHandler
      * @param bool      $isAdmin
      * @return array
      */
+    #[\Override]
     public function getPermissionTable($forum = 0, $topic_locked = false, $isAdmin = false)
     {
         $perm = [];
@@ -187,9 +186,9 @@ class PermissionForumHandler extends PermissionHandler
                 || (isset($permission_set[$forumId]['forum_' . $item])
                     && (!$topic_locked
                         || 'view' === $item))) {
-                $perm[] = \constant('_MD_NEWBB_CAN_' . \mb_strtoupper($item));
+                $perm[] = \constant('_MD_NEWBB_CAN_' . \mb_strtoupper((string) $item));
             } else {
-                $perm[] = \constant('_MD_NEWBB_CANNOT_' . \mb_strtoupper($item));
+                $perm[] = \constant('_MD_NEWBB_CANNOT_' . \mb_strtoupper((string) $item));
             }
         }
 
@@ -200,6 +199,7 @@ class PermissionForumHandler extends PermissionHandler
      * @param $forum_id
      * @return bool
      */
+    #[\Override]
     public function deleteByForum($forum_id)
     {
         $forum_id = (int)$forum_id;
@@ -207,10 +207,10 @@ class PermissionForumHandler extends PermissionHandler
             return false;
         }
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         $criteria         = new \CriteriaCompo(new \Criteria('gperm_modid', $GLOBALS['xoopsModule']->getVar('mid')));
         $items            = $this->getValidPerms(true);
-        $criteria->add(new \Criteria('gperm_name', "('" . \implode("', '", $items) . "')", 'IN'));
+        $criteria->add(new \Criteria('gperm_name', array_values($items), 'IN'));
         $criteria->add(new \Criteria('gperm_itemid', $forum_id));
 
         return $grouppermHandler->deleteAll($criteria);
@@ -221,6 +221,7 @@ class PermissionForumHandler extends PermissionHandler
      * @param int   $mid
      * @return bool
      */
+    #[\Override]
     public function applyTemplate($forum, $mid = 0)
     {
         if (!$perm_template = $this->getTemplate()) {
@@ -232,7 +233,7 @@ class PermissionForumHandler extends PermissionHandler
                 $mid = $GLOBALS['xoopsModule']->getVar('mid');
             } else {
                 /** @var \XoopsModuleHandler $moduleHandler */
-                $moduleHandler = \xoops_getHandler('module');
+                $moduleHandler = xoops_getHandler('module');
                 $newbb         = $moduleHandler->getByDirname('newbb');
                 $mid           = $newbb->getVar('mid');
                 unset($newbb);
@@ -240,7 +241,7 @@ class PermissionForumHandler extends PermissionHandler
         }
 
         /** @var \XoopsMemberHandler $memberHandler */
-        $memberHandler = \xoops_getHandler('member');
+        $memberHandler = xoops_getHandler('member');
         $glist         = $memberHandler->getGroupList();
         $perms         = $this->getValidPerms(true);
         foreach (\array_keys($glist) as $group) {
@@ -256,20 +257,63 @@ class PermissionForumHandler extends PermissionHandler
         return true;
     }
 
+    private function hasSavedTemplate(): bool
+    {
+        return \file_exists($this->templateFilename) || \is_link($this->templateFilename);
+    }
+
+    public function grantStarterGuestAccess(int $forumId, int $moduleId): void
+    {
+        if ($this->hasSavedTemplate()) {
+            return;
+        }
+
+        foreach (['forum_access', 'forum_view'] as $right) {
+            $this->validateRight($right, $forumId, XOOPS_GROUP_ANONYMOUS, $moduleId);
+        }
+    }
+
+    public function getTemplateNotice(): ?string
+    {
+        if ($this->hasSavedTemplate()) {
+            return null;
+        }
+
+        $url  = XOOPS_URL . '/modules/newbb/admin/admin_permissions.php?action=template';
+        $link = '<a href="' . \htmlspecialchars($url, ENT_QUOTES, 'UTF-8') . '">'
+            . \htmlspecialchars(_AM_NEWBB_PERM_TEMPLATE, ENT_QUOTES, 'UTF-8') . '</a>';
+
+        // Older translations still offer the template link.
+        return \defined('_AM_NEWBB_PERM_TEMPLATE_UNSET')
+            ? \htmlspecialchars(_AM_NEWBB_PERM_TEMPLATE_UNSET, ENT_QUOTES, 'UTF-8') . ' ' . $link
+            : $link;
+    }
+
     /**
      * @return array|false
      */
+    #[\Override]
     public function getTemplate()
     {
-        $perms = Yaml::readWrapped($this->templateFilename);
+        // A saved template replaces all defaults, including groups it omits.
+        if ($this->hasSavedTemplate()) {
+            return Yaml::readWrapped($this->templateFilename);
+        }
 
-        return $perms;
+        return [
+            XOOPS_GROUP_ADMIN => \array_fill_keys($this->getValidPerms(true), 1),
+            XOOPS_GROUP_USERS => \array_fill_keys([
+                'forum_access', 'forum_view', 'forum_post', 'forum_reply', 'forum_edit',
+                'forum_vote', 'forum_attach', 'forum_signature', 'forum_print', 'forum_noapprove',
+            ], 1),
+        ];
     }
 
     /**
      * @param array $perms
      * @return bool|int
      */
+    #[\Override]
     public function setTemplate($perms)
     {
         return Yaml::saveWrapped($perms, $this->templateFilename);

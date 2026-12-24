@@ -38,34 +38,31 @@ function xoops_module_update_newbb_v220(XoopsModule $module)
     $perms = ['post', 'view', 'reply', 'edit', 'delete', 'addpoll', 'vote', 'attach', 'noapprove'];
     foreach ($perms as $perm) {
         $sql    = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('group_permission') . " SET gperm_name='forum_" . $perm . "' WHERE gperm_name='forum_can_" . $perm . "'";
-        $result = $GLOBALS['xoopsDB']->queryF($sql);
+        $result = $GLOBALS['xoopsDB']->exec($sql);
         if (!$result) {
             /* Shouldn't setErrors from here, otherwise the update will be failed in cleanVars check */
             $module->setErrors('Could not change ' . $perm . ': ' . $sql);
         }
     }
     $sql    = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('group_permission') . " SET gperm_name='forum_access' WHERE gperm_name='global_forum_access'";
-    $result = $GLOBALS['xoopsDB']->queryF($sql);
+    $result = $GLOBALS['xoopsDB']->exec($sql);
     if (!$result) {
         /* Shouldn't setErrors from here, otherwise the update will be failed in cleanVars check */
         $module->setErrors('Could not change forum_access');
     }
     $sql    = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('group_permission') . " SET gperm_name='category_access' WHERE gperm_name='forum_cat_access'";
-    $result = $GLOBALS['xoopsDB']->queryF($sql);
+    $result = $GLOBALS['xoopsDB']->exec($sql);
     if (!$result) {
         $module->setErrors('Could not change category_access');
     }
 
     $sql    = 'SELECT forum_id, forum_moderator FROM ' . $GLOBALS['xoopsDB']->prefix('bb_forums');
     $result = $GLOBALS['xoopsDB']->query($sql);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        \trigger_error("Query Failed! SQL: $sql- Error: " . $GLOBALS['xoopsDB']->error(), E_USER_ERROR);
-    }
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
-        $mods       = explode(' ', $row['forum_moderator']);
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
+        $mods       = explode(' ', (string) $row['forum_moderator']);
         $mods       = is_array($mods) ? serialize($mods) : serialize([]);
         $sql_sub    = 'UPDATE ' . $GLOBALS['xoopsDB']->prefix('bb_forums') . " SET forum_moderator='" . $mods . "' WHERE forum_id=" . $row['forum_id'];
-        $result_sub = $GLOBALS['xoopsDB']->queryF($sql_sub);
+        $result_sub = $GLOBALS['xoopsDB']->exec($sql_sub);
         if (!$result_sub) {
             $module->setErrors('Could not set forum_moderator for forum ' . $row['forum_id']);
         }

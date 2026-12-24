@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -24,7 +24,7 @@ class PermissionCategoryHandler extends Newbb\PermissionHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         //        $this->PermissionHandler($db);
         parent::__construct($db);
@@ -51,6 +51,7 @@ class PermissionCategoryHandler extends Newbb\PermissionHandler
      * @param $cat_id
      * @return bool
      */
+    #[\Override]
     public function deleteByCategory($cat_id)
     {
         $cat_id = (int)$cat_id;
@@ -58,7 +59,7 @@ class PermissionCategoryHandler extends Newbb\PermissionHandler
             return false;
         }
         /** @var \XoopsGroupPermHandler $grouppermHandler */
-        $grouppermHandler = \xoops_getHandler('groupperm');
+        $grouppermHandler = xoops_getHandler('groupperm');
         $criteria         = new \CriteriaCompo(new \Criteria('gperm_modid', $GLOBALS['xoopsModule']->getVar('mid')));
         $criteria->add(new \Criteria('gperm_name', 'category_access'));
         $criteria->add(new \Criteria('gperm_itemid', $cat_id));
@@ -71,19 +72,20 @@ class PermissionCategoryHandler extends Newbb\PermissionHandler
      * @param array  $groups
      * @return bool
      */
+    #[\Override]
     public function setCategoryPermission($category, array $groups = [])
     {
         if (\is_object($GLOBALS['xoopsModule']) && 'newbb' === $GLOBALS['xoopsModule']->getVar('dirname')) {
             $mid = $GLOBALS['xoopsModule']->getVar('mid');
         } else {
             /** @var \XoopsModuleHandler $moduleHandler */
-            $moduleHandler = \xoops_getHandler('module');
+            $moduleHandler = xoops_getHandler('module');
             $newbb         = $moduleHandler->getByDirname('newbb');
             $mid           = $newbb->getVar('mid');
         }
         if (empty($groups)) {
             /** @var \XoopsMemberHandler $memberHandler */
-            $memberHandler = \xoops_getHandler('member');
+            $memberHandler = xoops_getHandler('member');
             $glist         = $memberHandler->getGroupList();
             $groups        = \array_keys($glist);
         }

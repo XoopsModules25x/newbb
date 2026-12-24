@@ -11,7 +11,7 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)/
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       Kazumi Ono (AKA onokazu) http://www.myweb.ne.jp/, https://xoops.org/, http://jp.xoops.org/
  * @author       XOOPS Development Team
@@ -36,7 +36,8 @@ xoops_cp_header();
 
 switch ($op) {
     case 'save':
-        $reportArray = Request::getArray('report_id', '', 'POST');
+        \XoopsModules\Newbb\Utility::requireFormToken();
+        $reportArray = Request::getArray('report_id', [], 'POST');
         //        $reportArray = Request::getInt('report_id', 0, 'POST'); //$_POST['report_id'];
         // irmtfan add error redirect header
         if (0 === count($reportArray)) {
@@ -56,6 +57,7 @@ switch ($op) {
         redirect_header("admin_report.php?item={$item}" . (empty($start) ? '' : "&start={$start}"), 1, _AM_NEWBB_REPORTSAVE);
         break;
     case 'delete':
+        \XoopsModules\Newbb\Utility::requireFormToken();
         $reportArray = Request::getArray('report_id', [], 'POST'); // $_POST['report_id'];
         // irmtfan add error redirect header
         if (0 === count($reportArray)) {
@@ -101,6 +103,7 @@ switch ($op) {
         echo _AM_NEWBB_REPORTADMIN_HELP;
         echo "<table width='100%' border='0' cellspacing='1' class='outer'>" . "<tr><td class='odd'>";
         echo '<form action="' . xoops_getenv('SCRIPT_NAME') . '" method="post">';
+        echo $GLOBALS['xoopsSecurity']->getTokenHTML();
         echo "<table border='0' cellpadding='4' cellspacing='1' width='100%' class='outer'>";
         echo "<tr align='center'>";
         echo "<th class='bg3' width='80%'>" . _AM_NEWBB_REPORTTITLE . '</th>';
@@ -110,21 +113,21 @@ switch ($op) {
         $reports = $reportHandler->getAllReports('report_id', 'ASC', $limit, $start, $process_result);
         foreach ($reports as $report) {
             $post_link = '<a href="' . XOOPS_URL . '/modules/' . $xoopsModule->getVar('dirname') . '/viewtopic.php?post_id=' . $report['post_id'] . '&amp;topic_id=' . $report['topic_id'] . '&amp;forum=' . $report['forum_id'] . '&amp;viewmode=thread" target="checkreport">' . htmlspecialchars(
-                    (string)$report['subject'],
+                    (string) $report['subject'],
                     ENT_QUOTES | ENT_HTML5
                 ) . '</a>';
             $checkbox  = '<input type="checkbox" name="report_id[' . $report['report_id'] . ']" value="1" checked >';
             if ('processed' !== $item) {
                 $memo = '<input type="text" name="report_memo[' . $report['report_id'] . ']" maxlength="255" size="80" >';
             } else {
-                $memo = htmlspecialchars((string)$report['report_memo'], ENT_QUOTES | ENT_HTML5);
+                $memo = htmlspecialchars((string) $report['report_memo'], ENT_QUOTES | ENT_HTML5);
             }
             echo "<tr class='odd' align='left'>";
             echo '<td>' . _AM_NEWBB_REPORTPOST . ': ' . $post_link . '</td>';
             echo "<td align='center'>" . $report['report_id'] . '</td>';
             echo '</tr>';
             echo "<tr class='odd' align='left'>";
-            echo '<td>' . _AM_NEWBB_REPORTTEXT . ': ' . htmlspecialchars((string)$report['report_text'], ENT_QUOTES | ENT_HTML5) . '</td>';
+            echo '<td>' . _AM_NEWBB_REPORTTEXT . ': ' . htmlspecialchars((string) $report['report_text'], ENT_QUOTES | ENT_HTML5) . '</td>';
             $uid           = (int)$report['reporter_uid'];
             $reporter_name = newbbGetUnameFromId($uid, $GLOBALS['xoopsModuleConfig']['show_realname']);
             $reporter      = !empty($uid) ? "<a href='" . XOOPS_URL . '/userinfo.php?uid=' . $uid . "'>" . $reporter_name . '</a><br>' : '';

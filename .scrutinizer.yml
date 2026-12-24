@@ -1,26 +1,24 @@
-# language: php
 build:
   environment:
-    php: 8.0.11
+    php:
+      version: '8.2'
   nodes:
-    tests: true
     analysis:
       dependencies:
-        after:
-        # The following installs the most recent XOOPS CMS version, you might want
-        # to install a specific release tag or branch instead.
-        - git clone --depth=1 https://github.com/XOOPS/XoopsCore25
-        - git clone --depth=1 https://github.com/mambax7/tag
-        - git clone --depth=1 https://github.com/mambax7/xoopspoll
-        - git clone --depth=1 https://github.com/mambax7/xlanguage
-      project_setup:
-        override: true
+        override:
+          - git clone --depth=1 --branch v2.7.5-RC1 https://github.com/XOOPS/XoopsCore27.git XoopsCore27
       tests:
         override:
           - php-scrutinizer-run --enable-security-analysis
+
 filter:
   dependency_paths:
-    - XoopsCore25/*
-    - tag/*
-    - xoopspoll
-    - xlanguage
+    - 'XoopsCore27/'
+  excluded_paths:
+    - 'test/'
+    - 'tests/'
+    - 'testdata/'
+    - 'docs/'
+    - 'EXTRA/'
+    - 'extra/'
+    - 'extras/'

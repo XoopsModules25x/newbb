@@ -5,7 +5,7 @@ namespace XoopsModules\Newbb;
 /**
  * NewBB, XOOPS forum module
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -55,7 +55,7 @@ class Uploader extends \XoopsMediaUploader
                 $_allowedMimeTypes[] = $type;
             }
         }
-        parent::__construct($uploadDir, $_allowedMimeTypes, $maxFileSize, $maxWidth, $maxHeight);
+        parent::__construct($uploadDir, $_allowedMimeTypes, $maxFileSize, $maxWidth ?: null, $maxHeight ?: null);
     }
 
     /**
@@ -95,7 +95,7 @@ class Uploader extends \XoopsMediaUploader
      */
     public function getExt()
     {
-        $this->ext = \mb_strtolower(\ltrim(mb_strrchr($this->getMediaName(), '.'), '.'));
+        $this->ext = \mb_strtolower(\ltrim(mb_strrchr((string) $this->getMediaName(), '.'), '.'));
 
         return $this->ext;
     }

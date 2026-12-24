@@ -10,7 +10,7 @@
  */
 
 /**
- * @copyright       XOOPS Project (https://xoops.org)
+ * @copyright       2000-2026 XOOPS Project (https://xoops.org)
  * @license         GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @since           4.3
  * @author          irmtfan <irmtfan@yahoo.com>
@@ -39,5 +39,7 @@ foreach ($allfiles as $jsfile) {
 global $forumCookie;  // for $forumCookie["prefix"] revert last change - use global instead of include
 // add toggle script
 //$toggle_script = "var toggle_cookie=\"" . $forumCookie['prefix'] . 'G' . '\';';
-$toggle_script = 'var toggle_cookie="' . (isset($forumCookie['prefix'])?:'') . 'G";';
-$xoTheme->addScript(null, ['type' => 'text/javascript'], $toggle_script);
+if (isset($forumCookie)) {
+    $toggle_script = 'var toggle_cookie="' . $forumCookie['prefix'] . 'G";';
+    $xoTheme->addScript(null, ['type' => 'text/javascript'], $toggle_script);
+}

@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -35,7 +35,7 @@ class OnlineHandler
     /**
      * OnlineHandler constructor.
      */
-    public function __construct(XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         if (null === $db) {
             $db = \XoopsDatabaseFactory::getDatabaseConnection();
@@ -87,7 +87,7 @@ class OnlineHandler
         }
 
         /** @var \XoopsOnlineHandler $xoopsOnlineHandler */
-        $xoopsOnlineHandler = \xoops_getHandler('online');
+        $xoopsOnlineHandler = xoops_getHandler('online');
         $xoopsupdate        = $xoopsOnlineHandler->write($uid, $uname, \time(), $xoopsModule->getVar('mid'), \Xmf\IPAddress::fromRequest()->asReadable());
         if (!$xoopsupdate) {
             //xoops_error("newbb online upate error");
@@ -154,7 +154,7 @@ class OnlineHandler
             $online['users'][] = $user;
         }
 
-        $xoopsTpl->assign_by_ref('online', $online);
+        $xoopsTpl->assignByRef('online', $online);
     }
 
     /**
@@ -241,11 +241,8 @@ class OnlineHandler
         } else {
             $sql = 'SELECT COUNT(*) FROM ' . $this->db->prefix('newbb_online') . ' WHERE online_uid=' . $uid . " AND online_ip='" . $ip . "'";
         }
-        $result = $this->db->queryF($sql);
-        if (!$this->db->isResultSet($result)) {
-            \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
-        }
-        [$count] = $this->db->fetchRow($result);
+        $result = Utility::queryAndCheck($this->db, $sql);
+        [$count] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         if ($count > 0) {
             $sql = 'UPDATE ' . $this->db->prefix('newbb_online') . " SET online_updated= '" . $time . "', online_forum = '" . $forum_id . "', online_topic = '" . $topic_id . "' WHERE online_uid = " . $uid;
             if (0 == $uid) {
@@ -254,13 +251,13 @@ class OnlineHandler
         } else {
             $sql = \sprintf('INSERT INTO `%s` (online_uid, online_uname, online_updated, online_ip, online_forum, online_topic) VALUES (%u, %s, %u, %s, %u, %u)', $this->db->prefix('newbb_online'), $uid, $this->db->quote($uname), $time, $this->db->quote($ip), $forum_id, $topic_id);
         }
-        if (!$this->db->queryF($sql)) {
+        if (!$this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }
 
         /** @var \XoopsOnlineHandler $xoopsOnlineHandler */
-        $xoopsOnlineHandler = \xoops_getHandler('online');
+        $xoopsOnlineHandler = xoops_getHandler('online');
         $xoopsOnlineTable   = $xoopsOnlineHandler->table;
 
         $sql = 'DELETE FROM '
@@ -277,7 +274,7 @@ class OnlineHandler
                . $xoopsModule->getVar('mid')
                . ' AND online_uid = 0 ) )';
 
-        $result = $this->db->queryF($sql);
+        $result = $this->db->exec($sql);
         if ($result) {
             return true;
         }
@@ -296,10 +293,10 @@ class OnlineHandler
     {
         global $xoopsModule;
         $sql = 'DELETE FROM ' . $this->db->prefix('newbb_online') . ' WHERE online_updated < ' . (\time() - (int)$expire);
-        $this->db->queryF($sql);
+        $this->db->exec($sql);
 
         /** @var \XoopsOnlineHandler $xoopsOnlineHandler */
-        $xoopsOnlineHandler = \xoops_getHandler('online');
+        $xoopsOnlineHandler = xoops_getHandler('online');
         $xoopsOnlineHandler->gc($expire);
     }
 
@@ -320,8 +317,8 @@ class OnlineHandler
             $start = $criteria->getStart();
         }
         $result = $this->db->query($sql, $limit, $start);
-        if ($this->db->isResultSet($result)) {
-            while (false !== ($myrow = $this->db->fetchArray($result))) {
+        if ($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) {
+            while (false !== ($myrow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchArray($result) : false))) {
                 $ret[] = $myrow;
                 if ($myrow['online_uid'] > 0) {
                     $this->user_ids[] = $myrow['online_uid'];
@@ -350,12 +347,11 @@ class OnlineHandler
                 $sql .= ' WHERE online_uid IN (' . \implode(', ', \array_map('\intval', $uids)) . ')';
             }
 
-            $result = $this->db->query($sql);
-            if (!$this->db->isResultSet($result)) {
-//                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
+            $result = Utility::queryAndCheck($this->db, $sql);
+            if (!$result) {
                 return $ret;
             }
-            while ([$uid] = $this->db->fetchRow($result)) {
+            while (\is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) && ([$uid] = $_xfRow)) {
                 $online_users[] = $uid;
             }
         }
@@ -380,13 +376,11 @@ class OnlineHandler
         if (\is_object($criteria) && ($criteria instanceof \CriteriaCompo || $criteria instanceof \Criteria)) {
             $sql .= ' ' . $criteria->renderWhere();
         }
-        $result = $this->db->query($sql);
-        if (!$this->db->isResultSet($result)) {
-            //                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
+        $result = Utility::queryAndCheck($this->db, $sql);
+        if (!$result) {
             return false;
         }
-        [$ret] = $this->db->fetchRow($result);
-
+        [$ret] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         return $ret;
     }
 }

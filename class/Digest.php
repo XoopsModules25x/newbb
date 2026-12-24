@@ -3,25 +3,24 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
  */
 class Digest extends \XoopsObject
 {
-    public $digest_id;
-    public $digest_time;
-    public $digest_content;
-    public $items;
-    public $isHtml    = false;
-    public $isSummary = true;
+    public int    $digest_id;
+    public int    $digest_time;
+    public string $digest_content;
+    public array  $items;
+    public bool   $isHtml    = false;
+    public bool   $isSummary = true;
 
     public function __construct()
     {
-        parent::__construct();
         $this->initVar('digest_id', \XOBJ_DTYPE_INT);
         $this->initVar('digest_time', \XOBJ_DTYPE_INT);
         $this->initVar('digest_content', \XOBJ_DTYPE_TXTAREA);
@@ -39,12 +38,12 @@ class Digest extends \XoopsObject
     }
 
     /**
-     * @param        $title
-     * @param        $link
-     * @param        $author
+     * @param string $title
+     * @param string $link
+     * @param string $author
      * @param string $summary
      */
-    public function addItem($title, $link, $author, $summary = ''): void
+    public function addItem(string $title, string $link, string $author, string $summary = ''): void
     {
         $title  = $this->cleanup($title);
         $author = $this->cleanup($author);
@@ -55,17 +54,17 @@ class Digest extends \XoopsObject
     }
 
     /**
-     * @param $text
+     * @param string $text
      * @return string
      */
-    public function cleanup($text)
+    public function cleanup(string $text): string
     {
         global $myts;
 
         $clean = \stripslashes($text);
-        $clean = &$myts->displayTarea($clean, 1, 0, 1);
-        $clean = \strip_tags($clean);
-        $clean = \htmlspecialchars((string)$clean, \ENT_QUOTES);
+        $clean = $myts->displayTarea($clean, 1, 0, 1);
+        $clean = \strip_tags((string) $clean);
+        $clean = \htmlspecialchars($clean, \ENT_QUOTES | \ENT_HTML5);
 
         return $clean;
     }
@@ -75,7 +74,7 @@ class Digest extends \XoopsObject
      * @param bool $isHtml
      * @return bool
      */
-    public function buildContent($isSummary = true, $isHtml = false)
+    public function buildContent(bool $isSummary = true, bool $isHtml = false): bool
     {
         $digest_count = \count($this->items);
         $content      = '';

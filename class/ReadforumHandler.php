@@ -37,7 +37,7 @@ class ReadforumHandler extends Newbb\ReadHandler
     /**
      * @param \XoopsDatabase|null $db
      */
-    public function __construct(\XoopsDatabase $db = null)
+    public function __construct(?\XoopsDatabase $db = null)
     {
         parent::__construct($db, 'forum');
     }
@@ -52,8 +52,6 @@ class ReadforumHandler extends Newbb\ReadHandler
      */
     public function cleanOrphan($table_link = '', $field_link = '', $field_object = '') //cleanOrphan()
     {
-        parent::cleanOrphan($this->db->prefix('newbb_posts'), 'post_id');
-
         return parent::cleanOrphan($this->db->prefix('newbb_forums'), 'forum_id', 'read_item');
     }
 

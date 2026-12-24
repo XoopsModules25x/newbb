@@ -3,9 +3,9 @@
 namespace XoopsModules\Newbb;
 
 /**
- * NewBB 5.0x,  the forum module for XOOPS project
+ * NewBB,  the forum module for XOOPS project
  *
- * @copyright      XOOPS Project (https://xoops.org)
+ * @copyright      2000-2026 XOOPS Project (https://xoops.org)
  * @license        GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author         Taiwen Jiang (phppp or D.J.) <phppp@users.sourceforge.net>
  * @since          4.00
@@ -121,7 +121,6 @@ class TopicRenderer
                 //$val = (in_array($val, array_keys($this->getStatus( $this->userlevel ))) ) ? $val : "all"; //irmtfan no need to check if status is empty or not
                 //if ($val === "all" && !$this->is_multiple) $val = ""; irmtfan commented because it is done in sort
                 // END irmtfan to accept multiple status
-		$this->vars[$var] = $val;
                 break;
             default:
                 break;
@@ -141,6 +140,7 @@ class TopicRenderer
             if (!\in_array($var, $this->args, true)) {
                 continue;
             }
+            $this->vars[$var] = $this->setVar($var, $val);
         }
         $this->parseVars();
     }
@@ -153,19 +153,13 @@ class TopicRenderer
         $this->init();
 
         foreach ($this->args as $var) {
-            if (Request::hasVar($var, $hash)) {
+            if (!Request::hasVar($var, $hash)) {
                 continue;
             }
-            switch ($var) {
-                case 'forum':
-                case 'status':
-                  //  $this->setVar($var, Request::getArray($var, [], $hash));
-			    $this->setVar('status', Request::getArray('status', [], $hash));
-                    break;
-                default:
-                    $this->setVar($var, Request::getString($var, '', $hash));
-                    break;
-            }
+            $this->vars[$var] = match ($var) {
+                'forum', 'status' => $this->setVar($var, Request::getArray($var, [], $hash)),
+                default => $this->setVar($var, Request::getString($var, '', $hash)),
+            };
         }
         $this->parseVars();
     }
@@ -351,13 +345,13 @@ class TopicRenderer
                 break;
             case 'uid': // irmtfan add multi topic poster
                 if (-1 !== $val) {
-                    $val                    = \implode(',', \array_map('\intval', \explode(',', $val)));
+                    $val                    = \implode(',', \array_map('\intval', \explode(',', (string) $val)));
                     $this->query['where'][] = 't.topic_poster IN ( ' . $val . ' )';
                 }
                 break;
             case 'lastposter': // irmtfan add multi lastposter
                 if (-1 !== $val) {
-                    $val                    = \implode(',', \array_map('\intval', \explode(',', $val)));
+                    $val                    = \implode(',', \array_map('\intval', \explode(',', (string) $val)));
                     $this->query['where'][] = 'p.uid IN ( ' . $val . ' )';
                 }
                 break;
@@ -365,12 +359,12 @@ class TopicRenderer
                 if (!empty($val)) {
                     // START irmtfan if unread && read_mode = 1 and last_visit > startdate do not add where query | to accept multiple status
                     $startdate = \time() - \newbbGetSinceTime($val);
-                    if (\in_array('unread', \explode(',', $this->vars['status']), true) && 1 == $this->config['read_mode']
+                    if (\in_array('unread', \explode(',', (string) $this->vars['status']), true) && 1 == $this->config['read_mode']
                         && $GLOBALS['last_visit'] > $startdate) {
                         break;
                     }
                     // irmtfan digest_time | to accept multiple status
-                    if (\in_array('digest', \explode(',', $this->vars['status']), true)) {
+                    if (\in_array('digest', \explode(',', (string) $this->vars['status']), true)) {
                         $this->query['where'][] = 't.digest_time > ' . $startdate;
                     }
                     // irmtfan - should be >= instead of =
@@ -385,7 +379,7 @@ class TopicRenderer
                 break;
             case 'status':
                 // START irmtfan to accept multiple status
-                $val = \explode(',', $val);
+                $val = \explode(',', (string) $val);
                 // irmtfan - add 'all' to always parse t.approved = 1
                 if (0 === \count(\array_intersect($val, ['all', 'active', 'pending', 'deleted']))) {
                     $val[] = 'all';
@@ -581,7 +575,7 @@ class TopicRenderer
     {
         $links       = [
             //""            => "", /* irmtfan remove empty array */
-            'all'       => _ALL,
+            'all'       => \_ALL,
             'digest'    => \_MD_NEWBB_DIGEST,
             'undigest'  => \_MD_NEWBB_UNDIGEST, // irmtfan add
             'sticky'    => \_MD_NEWBB_STICKY, // irmtfan add
@@ -622,7 +616,7 @@ class TopicRenderer
         $selection         = ['action' => $this->page];
         $selection['vars'] = $this->vars;
         require_once \dirname(__DIR__) . '/include/functions.forum.php';
-        $forum_selected     = empty($this->vars['forum']) ? null : \explode('|', @$this->vars['forum']);
+        $forum_selected     = empty($this->vars['forum']) ? null : \explode('|', (string) @$this->vars['forum']);
         $selection['forum'] = '<select name="forum[]" multiple="multiple">';
         $selection['forum'] .= '<option value="0">' . \_MD_NEWBB_ALL . '</option>';
         $selection['forum'] .= \newbbForumSelectBox($forum_selected);
@@ -640,14 +634,14 @@ class TopicRenderer
         $selection['sort'] .= '</select>';
 
         $selection['order'] = "<select name='order'>";
-        $selection['order'] .= "<option value='0' " . (empty($this->vars['order']) ? " selected='selected'" : '') . '>' . _DESCENDING . '</option>';
-        $selection['order'] .= "<option value='1' " . (!empty($this->vars['order']) ? " selected='selected'" : '') . '>' . _ASCENDING . '</option>';
+        $selection['order'] .= "<option value='0' " . (empty($this->vars['order']) ? " selected='selected'" : '') . '>' . \_DESCENDING . '</option>';
+        $selection['order'] .= "<option value='1' " . (!empty($this->vars['order']) ? " selected='selected'" : '') . '>' . \_ASCENDING . '</option>';
         $selection['order'] .= '</select>';
 
         $since              = $this->vars['since'] ?? $this->config['since_default'];
         $selection['since'] = \newbbSinceSelectBox($since);
 
-        $xoopsTpl->assign_by_ref('selection', $selection);
+        $xoopsTpl->assignByRef('selection', $selection);
     }
 
     /**
@@ -660,7 +654,7 @@ class TopicRenderer
         $search['since']    = @$this->vars['since'];
         $search['searchin'] = 'both';
 
-        $xoopsTpl->assign_by_ref('search', $search);
+        $xoopsTpl->assignByRef('search', $search);
     }
 
     /**
@@ -689,7 +683,7 @@ class TopicRenderer
             $headers_data[$header]['title'] = $title;
             $headers_data[$header]['link']  = $this->page . '?' . \implode('&amp;', \array_merge($args, $_args));
         }
-        $xoopsTpl->assign_by_ref('headers', $headers_data);
+        $xoopsTpl->assignByRef('headers', $headers_data);
     }
 
     /**
@@ -713,7 +707,7 @@ class TopicRenderer
             $status[$link]['title'] = $title;
             $status[$link]['link']  = $this->page . '?' . \implode('&amp;', \array_merge($args, $_args));
         }
-        $xoopsTpl->assign_by_ref('filters', $status);
+        $xoopsTpl->assignByRef('filters', $status);
     }
 
     /**
@@ -727,7 +721,8 @@ class TopicRenderer
             /** @var Newbb\TypeHandler $typeHandler */
             $typeHandler = Helper::getInstance()->getHandler('Type');
 
-            $types = $typeHandler->getByForum(\explode('|', (string)@$this->vars['forum']));
+            $forum = $this->vars['forum'] ?? '';
+            $types = $typeHandler->getByForum(\explode('|', (string)$forum));
         }
 
         if (empty($type_id)) {
@@ -761,7 +756,7 @@ class TopicRenderer
             $status[$id]['title'] = $type['type_name'];
             $status[$id]['link']  = $this->page . '?' . \implode('&amp;', \array_merge($args, $_args));
         }
-        $xoopsTpl->assign_by_ref('types', $status);
+        $xoopsTpl->assignByRef('types', $status);
     }
 
     /**
@@ -784,7 +779,7 @@ class TopicRenderer
         //$status['link'] = $this->page.(empty($this->vars['status']) ? '' : '?status='.$this->vars['status']);
         $status['link'] = $this->page . (empty($args) ? '' : '?' . \implode('&amp;', $args));
 
-        $xoopsTpl->assign_by_ref('current', $status);
+        $xoopsTpl->assignByRef('current', $status);
     }
 
     /**
@@ -842,22 +837,19 @@ class TopicRenderer
 
         $sql = '    SELECT ' . \implode(', ', $selects) . '     FROM ' . \implode(', ', $froms) . '        ' . \implode(' ', $joins) . (!empty($this->query['join']) ? '        ' . \implode(' ', $this->query['join']) : '') . // irmtfan bug fix: Undefined index: join when post_excerpt = 0
                '     WHERE ' . \implode(' AND ', $wheres) . '        AND ' . @\implode(' AND ', @$this->query['where']);
-
-        $result = $this->handler->db->query($sql);
-        if (!$this->handler->db->isResultSet($result)) {
-            //            \trigger_error("Query Failed! SQL: $sql- Error: " . $this->handler->db->error(), E_USER_ERROR);
+        $result = Utility::queryAndCheck($this->handler->db, $sql);
+        if (!$result) {
             return 0;
         }
-        [$count] = $this->handler->db->fetchRow($result);
-
+        [$count] = \is_array($_xfRow = (($this->handler->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->handler->db->fetchRow($result) : false)) ? $_xfRow : [null];
         return $count;
     }
 
     /**
-     * @param \Smarty|null $xoopsTpl
+     * @param \XoopsTpl|null $xoopsTpl
      * @return array|void
      */
-    public function renderTopics(\Smarty $xoopsTpl = null)
+    public function renderTopics(?\XoopsTpl $xoopsTpl = null)
     {
         $myts = \MyTextSanitizer::getInstance(); // irmtfan Instanciate
 
@@ -866,7 +858,7 @@ class TopicRenderer
 
         if ($this->noperm) {
             if (\is_object($xoopsTpl)) {
-                $xoopsTpl->assign_by_ref('topics', $ret);
+                $xoopsTpl->assignByRef('topics', $ret);
 
                 return;
             }
@@ -897,10 +889,9 @@ class TopicRenderer
         $sql = '    SELECT ' . \implode(', ', $selects) . '     FROM ' . \implode(', ', $froms) . '        ' . \implode(' ', $joins) . (!empty($this->query['join']) ? '        ' . \implode(' ', $this->query['join']) : '') . // irmtfan bug fix: Undefined index join when post_excerpt = 0
                '     WHERE ' . \implode(' AND ', $wheres) . '        AND ' . @\implode(' AND ', @$this->query['where']) . '     ORDER BY ' . \implode(', ', $this->query['sort']);
 
-        $result = $this->handler->db->query($sql, $this->config['topics_per_page'], @$this->vars['start']);
-        if (!$this->handler->db->isResultSet($result)) {
+        if (!$result = $this->handler->db->query($sql, $this->config['topics_per_page'], $this->vars['start'] ?? 0)) {
             if (\is_object($xoopsTpl)) {
-                $xoopsTpl->assign_by_ref('topics', $ret);
+                $xoopsTpl->assignByRef('topics', $ret);
 
                 return;
             }
@@ -920,9 +911,9 @@ class TopicRenderer
         $reads     = [];
         $types     = [];
         $forums    = [];
-        $anonymous = \htmlspecialchars((string)$GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
+        $anonymous = \htmlspecialchars((string) $GLOBALS['xoopsConfig']['anonymous'], \ENT_QUOTES | \ENT_HTML5);
 
-        while (false !== ($myrow = $this->handler->db->fetchArray($result))) {
+        while (false !== ($myrow = (($this->handler->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->handler->db->fetchArray($result) : false))) {
             if ($myrow['topic_sticky']) {
                 ++$sticky;
             }
@@ -931,7 +922,7 @@ class TopicRenderer
             // START irmtfan remove topic_icon hardcode smarty
             // topic_icon: just regular topic_icon
             if (!empty($myrow['icon'])) {
-                $topic_icon = '<img align="middle" src="' . XOOPS_URL . '/images/subject/' . \htmlspecialchars((string)$myrow['icon'], \ENT_QUOTES | \ENT_HTML5) . '" alt="" >';
+                $topic_icon = '<img align="middle" src="' . XOOPS_URL . '/images/subject/' . \htmlspecialchars((string) $myrow['icon'], \ENT_QUOTES | \ENT_HTML5) . '" alt="" >';
             } else {
                 $topic_icon = '<img align="middle" src="' . XOOPS_URL . '/images/icons/no_posticon.gif" alt="" >';
             }
@@ -939,7 +930,7 @@ class TopicRenderer
 
             // ------------------------------------------------------
             // rating_img
-            $rating = \number_format($myrow['rating'] / 2, 0);
+            $rating = \number_format((float)$myrow['rating'] / 2, 0);
             // irmtfan - add alt key for rating
             if ($rating < 1) {
                 $rating_img = \newbbDisplayImage('blank');
@@ -977,7 +968,7 @@ class TopicRenderer
             // ------------------------------------------------------
             // => topic array
 
-            $topic_title = \htmlspecialchars((string)$myrow['topic_title'], \ENT_QUOTES | \ENT_HTML5);
+            $topic_title = \htmlspecialchars((string) $myrow['topic_title'], \ENT_QUOTES | \ENT_HTML5);
             // irmtfan use topic_title_excerpt for block topic title length
             $topic_title_excerpt = $topic_title;
             if (!empty($this->config['topic_title_excerpt'])) {
@@ -994,7 +985,7 @@ class TopicRenderer
                 $topic_excerpt = '';
             } else {
                 $topic_excerpt = \xoops_substr(\newbbHtml2text($myts->displayTarea($myrow['post_text'])), 0, $this->config['post_excerpt']);
-                $topic_excerpt = \str_replace('[', '&#91;', \htmlspecialchars((string)$topic_excerpt, \ENT_QUOTES | \ENT_HTML5));
+                $topic_excerpt = \str_replace('[', '&#91;', \htmlspecialchars($topic_excerpt, \ENT_QUOTES | \ENT_HTML5));
             }
 
             $topics[$myrow['topic_id']] = [
@@ -1013,14 +1004,14 @@ class TopicRenderer
                 'topic_page_jump_icon'   => $topic_page_jump_icon,
                 'topic_replies'          => $myrow['topic_replies'],
                 'topic_poster_uid'       => $myrow['topic_poster'],
-                'topic_poster_name'      => !empty($myrow['poster_name']) ? \htmlspecialchars((string)$myrow['poster_name'], \ENT_QUOTES | \ENT_HTML5) : $anonymous,
+                'topic_poster_name'      => !empty($myrow['poster_name']) ? \htmlspecialchars((string) $myrow['poster_name'], \ENT_QUOTES | \ENT_HTML5) : $anonymous,
                 'topic_views'            => $myrow['topic_views'],
                 'topic_time'             => \newbbFormatTimestamp($myrow['topic_time']),
                 'topic_last_post_id'     => $myrow['topic_last_post_id'],
                 //irmtfan added
                 'topic_last_posttime'    => \newbbFormatTimestamp($myrow['last_post_time']),
                 'topic_last_poster_uid'  => $myrow['uid'],
-                'topic_last_poster_name' => !empty($myrow['last_poster_name']) ? \htmlspecialchars((string)$myrow['last_poster_name'], \ENT_QUOTES | \ENT_HTML5) : $anonymous,
+                'topic_last_poster_name' => !empty($myrow['last_poster_name']) ? \htmlspecialchars((string) $myrow['last_poster_name'], \ENT_QUOTES | \ENT_HTML5) : $anonymous,
                 'topic_forum'            => $myrow['forum_id'],
                 'topic_excerpt'          => $topic_excerpt,
                 'sticky'                 => $myrow['topic_sticky'] ? \newbbDisplayImage('topic_sticky', \_MD_NEWBB_TOPICSTICKY) : '',
@@ -1063,7 +1054,7 @@ class TopicRenderer
         $forumHandler = Helper::getInstance()->getHandler('Forum');
 
         if (\count($forums) > 0) {
-            $forum_list = $forumHandler->getAll(new \Criteria('forum_id', '(' . \implode(', ', \array_keys($forums)) . ')', 'IN'), ['forum_name', 'hot_threshold'], false);
+            $forum_list = $forumHandler->getAll(new \Criteria('forum_id', array_map('intval', \array_keys($forums)), 'IN'), ['forum_name', 'hot_threshold'], false);
         } else {
             $forum_list = $forumHandler->getAll();
         }
@@ -1109,17 +1100,17 @@ class TopicRenderer
 
         if (\count($topics) > 0) {
             $sql    = ' SELECT DISTINCT topic_id FROM ' . $this->handler->db->prefix('newbb_posts') . " WHERE attachment != ''" . ' AND topic_id IN (' . \implode(',', \array_keys($topics)) . ')';
-            $result = $this->handler->db->query($sql);
-            if ($this->handler->db->isResultSet($result)) {
-                while ([$topic_id] = $this->handler->db->fetchRow($result)) {
+            $result = Utility::queryAndCheck($this->handler->db, $sql);
+            if ($result) {
+                while (\is_array($_xfRow = (($this->handler->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->handler->db->fetchRow($result) : false)) && ([$topic_id] = $_xfRow)) {
                     $topics[$topic_id]['attachment'] = '&nbsp;' . \newbbDisplayImage('attachment', \_MD_NEWBB_TOPICSHASATT);
                 }
             }
         }
 
         if (\is_object($xoopsTpl)) {
-            $xoopsTpl->assign_by_ref('sticky', $sticky);
-            $xoopsTpl->assign_by_ref('topics', $topics);
+            $xoopsTpl->assignByRef('sticky', $sticky);
+            $xoopsTpl->assignByRef('topics', $topics);
 
             return;
         }

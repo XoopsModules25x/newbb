@@ -71,7 +71,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
      * @param \XoopsDatabase     $db
      * @param                    $type
      */
-    public function __construct(\XoopsDatabase $db, $type)
+    public function __construct(?\XoopsDatabase $db, $type)
     {
         $type = ('forum' === $type) ? 'forum' : 'topic';
         parent::__construct($db, 'newbb_reads_' . $type, Read::class . $type, 'read_id', 'post_id');
@@ -96,7 +96,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         }
 
         $sql = 'DELETE bb FROM ' . $this->table . ' AS bb' . ' LEFT JOIN ' . $this->table . ' AS aa ON bb.read_item = aa.read_item ' . ' WHERE aa.post_id > bb.post_id';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }
@@ -107,7 +107,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         // irmtfan move here and rephrase
         $expire = \time() - (int)$this->lifetime;
         $sql    = 'DELETE FROM ' . $this->table . ' WHERE read_time < ' . $expire;
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             //xoops_error($this->db->error());
             return false;
         }
@@ -163,15 +163,11 @@ class ReadHandler extends \XoopsPersistableObjectHandler
             }
         }
         $sql = 'SELECT post_id ' . ' FROM ' . $this->table . ' WHERE read_item = ' . (int)$read_item . '     AND uid = ' . (int)$uid;
-
-        $result = $this->db->queryF($sql, 1);
-        if (!$this->db->isResultSet($result)) {
-            //                \trigger_error("Query Failed! SQL: $sql- Error: " . $this->db->error(), E_USER_ERROR);
+        $result = Utility::queryFAndCheck($this->db, $sql, 1);
+        if (!$result) {
             return null;
         }
-
-        [$post_id] = $this->db->fetchRow($result);
-
+        [$post_id] = \is_array($_xfRow = (($this->db->isResultSet($result) && ($result instanceof \mysqli_result)) ? $this->db->fetchRow($result) : false)) ? $_xfRow : [null];
         return $post_id;
     }
 
@@ -223,7 +219,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         }
 
         $sql = 'UPDATE ' . $this->table . ' SET post_id = ' . (int)$post_id . ',' . '     read_time =' . \time() . ' WHERE read_item = ' . (int)$read_item . '     AND uid = ' . (int)$uid;
-        if ($this->db->queryF($sql) && $this->db->getAffectedRows()) {
+        if ($this->db->exec($sql) && $this->db->getAffectedRows()) {
             return true;
         }
         $object = $this->create();
@@ -294,7 +290,7 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         }
 
         $criteria = new \CriteriaCompo(new \Criteria('uid', $uid));
-        $criteria->add(new \Criteria('read_item', '(' . \implode(', ', \array_map('\intval', \array_keys($items))) . ')', 'IN'));
+        $criteria->add(new \Criteria('read_item', \array_map('\intval', \array_keys($items)), 'IN'));
         $itemsObject = $this->getAll($criteria, ['read_item', 'post_id']);
 
         $items_list = [];
@@ -303,7 +299,10 @@ class ReadHandler extends \XoopsPersistableObjectHandler
         }
         unset($itemsObject);
 
+        //ray($items_list);
+
         foreach ($items as $key => $last_update) {
+          //  ray($key, $last_update);
             $ret[$key] = (@$items_list[$key] >= $last_update);
         }
 
@@ -324,44 +323,44 @@ class ReadHandler extends \XoopsPersistableObjectHandler
          * @todo The schema itself should preclude the duplicates
          */
         $sql = "SET sql_mode=(SELECT REPLACE(@@sql_mode, 'ONLY_FULL_GROUP_BY', ''))";
-        $this->db->queryF($sql);
+        $this->db->exec($sql);
 
         $sql = 'CREATE TABLE ' . $this->table . '_duplicate LIKE ' . $this->table . '; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;
         }
         $sql = 'INSERT ' . $this->table . '_duplicate SELECT * FROM ' . $this->table . ' GROUP BY read_item, uid; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;
         }
         $sql = 'RENAME TABLE ' . $this->table . ' TO ' . $this->table . '_with_duplicate; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;
         }
         $sql = 'RENAME TABLE ' . $this->table . '_duplicate TO ' . $this->table . '; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;
         }
         $sql    = 'SHOW INDEX FROM ' . $this->table . " WHERE KEY_NAME = 'read_item_uid'";
-        $result = $this->db->queryF($sql);
+        $result = $this->db->query($sql);
         if (empty($result)) {
             $sql .= 'ALTER TABLE ' . $this->table . ' ADD INDEX read_item_uid ( read_item, uid ); ';
-            if (!$result = $this->db->queryF($sql)) {
+            if (!$result = $this->db->query($sql)) {
                 \xoops_error($this->db->error() . '<br>' . $sql);
 
                 return false;
             }
         }
         $sql = 'DROP TABLE ' . $this->table . '_with_duplicate; ';
-        if (!$result = $this->db->queryF($sql)) {
+        if (!$result = $this->db->exec($sql)) {
             \xoops_error($this->db->error() . '<br>' . $sql);
 
             return false;

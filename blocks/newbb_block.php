@@ -11,12 +11,13 @@
  */
 
 /**
- * @copyright    XOOPS Project (https://xoops.org)
+ * @copyright    2000-2026 XOOPS Project (https://xoops.org)
  * @license      GNU GPL 2.0 or later (https://www.gnu.org/licenses/gpl-2.0.html)
  * @author       XOOPS Development Team
  */
 
 use XoopsModules\Newbb\{
+    Utility,
     Helper,
     TypeHandler
 };
@@ -71,12 +72,9 @@ function b_newbb_show($options)
         //require_once  \dirname(__DIR__) . '/include/functions.time.php';
         $extraCriteria .= ' AND p.post_time>' . (time() - newbbGetSinceTime($options[2]));
     }
-    switch ($options[0]) {
-        case 'time':
-        default:
-            $order = 't.topic_last_post_id';
-            break;
-    }
+    $order = match ($options[0]) {
+        default => 't.topic_last_post_id',
+    };
 
     if (!isset($accessForums)) {
         /** var Newbb\PermissionHandler $permHandler */
@@ -126,18 +124,18 @@ function b_newbb_show($options)
              . $order
              . ' DESC';
 
-    $result = $GLOBALS['xoopsDB']->query($query, $options[1], 0);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
-        //\trigger_error("Query Failed! SQL: $sql- Error: " . $xoopsDB->error(), E_USER_ERROR);
+    $result = $GLOBALS['xoopsDB']->query($query, (int)$options[1], 0);
+
+    if (!$result) {
+        //xoops_error($GLOBALS['xoopsDB']->error());
         return false;
     }
-
     $block['disp_mode'] = $options[3]; // 0 - full view; 1 - compact view; 2 - lite view;
     $rows               = [];
     $author             = [];
     $types              = [];
 
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $rows[]              = $row;
         $author[$row['uid']] = 1;
         if ($row['type_id'] > 0) {
@@ -154,7 +152,7 @@ function b_newbb_show($options)
 
     if (count($types) > 0) {
         $typeHandler = Helper::getInstance()->getHandler('Type');
-        $type_list   = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', array_keys($types)) . ')', 'IN'));
+        $type_list   = $typeHandler->getList(new \Criteria('type_id', array_map('intval', array_keys($types)), 'IN'));
     }
 
     foreach ($rows as $arr) {
@@ -167,10 +165,10 @@ function b_newbb_show($options)
         $topic['post_id']      = $arr['post_id'];
         $topic['topic_status'] = $arr['topic_status'];
         $topic['forum_id']     = $arr['forum_id'];
-        $topic['forum_name']   = htmlspecialchars((string)$arr['forum_name'], ENT_QUOTES | ENT_HTML5);
+        $topic['forum_name']   = htmlspecialchars((string) $arr['forum_name'], ENT_QUOTES | ENT_HTML5);
         $topic['id']           = $arr['topic_id'];
 
-        $title = htmlspecialchars((string)$arr['topic_title'], ENT_QUOTES | ENT_HTML5);
+        $title = htmlspecialchars((string) $arr['topic_title'], ENT_QUOTES | ENT_HTML5);
         if (!empty($options[5])) {
             $title = xoops_substr($title, 0, $options[5]);
         }
@@ -181,7 +179,7 @@ function b_newbb_show($options)
         if (!empty($author_name[$arr['uid']])) {
             $topic_poster = $author_name[$arr['uid']];
         } else {
-            $topic_poster = htmlspecialchars((string)$arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5);
+            $topic_poster = htmlspecialchars((string) ($arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
         }
         $topic['topic_poster']    = $topic_poster;
         $topic['topic_page_jump'] = $topic_page_jump;
@@ -299,8 +297,9 @@ function b_newbb_topic_show($options)
             'newbb_forums'
         ) . ' AS f ON f.forum_id=t.forum_id' . '    WHERE 1=1 ' . $forumCriteria . $approveCriteria . $extraCriteria . ' ORDER BY ' . $order . ' DESC';
 
-    $result = $GLOBALS['xoopsDB']->query($query, $options[1], 0);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
+    $result = $GLOBALS['xoopsDB']->query($query, (int)$options[1], 0);
+
+    if (!$result) {
         //xoops_error($GLOBALS['xoopsDB']->error());
         return $block;
     }
@@ -308,7 +307,7 @@ function b_newbb_topic_show($options)
     $rows               = [];
     $author             = [];
     $types              = [];
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $rows[]                       = $row;
         $author[$row['topic_poster']] = 1;
         if ($row['type_id'] > 0) {
@@ -322,7 +321,7 @@ function b_newbb_topic_show($options)
     $author_name = newbbGetUnameFromIds(array_keys($author), $newbbConfig['show_realname'], true);
     if (count($types) > 0) {
         $typeHandler = Helper::getInstance()->getHandler('Type');
-        $type_list   = $typeHandler->getList(new \Criteria('type_id', '(' . implode(', ', array_keys($types)) . ')', 'IN'));
+        $type_list   = $typeHandler->getList(new \Criteria('type_id', array_map('intval', array_keys($types)), 'IN'));
     }
 
     foreach ($rows as $arr) {
@@ -331,10 +330,10 @@ function b_newbb_topic_show($options)
         $topic                  = [];
         $topic['topic_subject'] = empty($type_list[$arr['type_id']]) ? '' : '[' . $type_list[$arr['type_id']] . '] ';
         $topic['forum_id']      = $arr['forum_id'];
-        $topic['forum_name']    = htmlspecialchars((string)$arr['forum_name'], ENT_QUOTES | ENT_HTML5);
+        $topic['forum_name']    = htmlspecialchars((string) $arr['forum_name'], ENT_QUOTES | ENT_HTML5);
         $topic['id']            = $arr['topic_id'];
 
-        $title = htmlspecialchars((string)$arr['topic_title'], ENT_QUOTES | ENT_HTML5);
+        $title = htmlspecialchars((string) $arr['topic_title'], ENT_QUOTES | ENT_HTML5);
         if (!empty($options[5])) {
             $title = xoops_substr($title, 0, $options[5]);
         }
@@ -345,7 +344,7 @@ function b_newbb_topic_show($options)
         if (!empty($author_name[$arr['topic_poster']])) {
             $topic_poster = $author_name[$arr['topic_poster']];
         } else {
-            $topic_poster = htmlspecialchars((string)$arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5);
+            $topic_poster = htmlspecialchars((string) ($arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
         }
         $topic['topic_poster'] = $topic_poster;
         // irmtfan remove $topic_page_jump because there is no last post
@@ -460,16 +459,15 @@ function b_newbb_post_show($options)
     }
     $query .= '    WHERE 1=1 ' . $forumCriteria . $approveCriteria . $extraCriteria . ' ORDER BY ' . $order . ' DESC';
 
-    $result = $GLOBALS['xoopsDB']->query($query, $options[1], 0);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
+    $result = $GLOBALS['xoopsDB']->query($query, (int)$options[1], 0);
+    if (!$result) {
         //xoops_error($GLOBALS['xoopsDB']->error());
         return $block;
     }
-
     $block['disp_mode'] = ('text' === $options[0]) ? 3 : $options[3]; // 0 - full view; 1 - compact view; 2 - lite view;
     $rows               = [];
     $author             = [];
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $rows[]              = $row;
         $author[$row['uid']] = 1;
     }
@@ -482,17 +480,17 @@ function b_newbb_post_show($options)
     foreach ($rows as $arr) {
         //if ($arr['icon'] && is_file($GLOBALS['xoops']->path('images/subject/' . $arr['icon']))) {
         if (!empty($arr['icon'])) {
-            $last_post_icon = '<img src="' . XOOPS_URL . '/images/subject/' . htmlspecialchars((string)$arr['icon'], ENT_QUOTES | ENT_HTML5) . '" alt="" >';
+            $last_post_icon = '<img src="' . XOOPS_URL . '/images/subject/' . htmlspecialchars((string) $arr['icon'], ENT_QUOTES | ENT_HTML5) . '" alt="" >';
         } else {
             $last_post_icon = '<img src="' . XOOPS_URL . '/images/subject/icon1.gif" alt="" >';
         }
         //$topic['jump_post'] = "<a href='" . XOOPS_URL . "/modules/newbb/viewtopic.php?post_id=" . $arr['post_id'] ."#forumpost" . $arr['post_id'] . "'>" . $last_post_icon . '</a>';
         $topic               = [];
         $topic['forum_id']   = $arr['forum_id'];
-        $topic['forum_name'] = htmlspecialchars((string)$arr['forum_name'], ENT_QUOTES | ENT_HTML5);
+        $topic['forum_name'] = htmlspecialchars((string) $arr['forum_name'], ENT_QUOTES | ENT_HTML5);
         //$topic['id'] = $arr['topic_id'];
 
-        $title = htmlspecialchars((string)$arr['subject'], ENT_QUOTES | ENT_HTML5);
+        $title = htmlspecialchars((string) $arr['subject'], ENT_QUOTES | ENT_HTML5);
         if ('text' !== $options[0] && !empty($options[5])) {
             $title = xoops_substr($title, 0, $options[5]);
         }
@@ -502,16 +500,16 @@ function b_newbb_post_show($options)
         if (!empty($author_name[$arr['uid']])) {
             $topic_poster = $author_name[$arr['uid']];
         } else {
-            $topic_poster = htmlspecialchars((string)$arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous'], ENT_QUOTES | ENT_HTML5);
+            $topic_poster = htmlspecialchars((string) ($arr['poster_name'] ?: $GLOBALS['xoopsConfig']['anonymous']), ENT_QUOTES | ENT_HTML5);
         }
         $topic['topic_poster'] = $topic_poster;
 
         if ('text' === $options[0]) {
             $post_text = $myts->displayTarea($arr['post_text'], $arr['dohtml'], $arr['dosmiley'], $arr['doxcode'], 1, $arr['dobr']);
             if (!empty($options[5])) {
-                $post_text = xoops_substr(strip_tags($post_text), 0, $options[5]);
+                $post_text = xoops_substr(strip_tags((string) $post_text), 0, $options[5]);
             }
-            $topic['post_text'] = $post_text;
+            $topic['post_text'] = Utility::quoteDirection((string) $post_text);
         }
         // START irmtfan remove hardcoded html in URLs
         //$seo_url       = XOOPS_URL . '/' . SEO_MODULE_NAME . '/viewtopic.php?post_id=' . $topic['post_id'];
@@ -625,22 +623,22 @@ function b_newbb_author_show($options)
                     WHERE uid > 0 ' . $forumCriteria . $approveCriteria . $extraCriteria . ' GROUP BY uid ORDER BY ' . $order . ' DESC';
     }
 
-    $result = $GLOBALS['xoopsDB']->query($query, $options[1], 0);
-    if (!$GLOBALS['xoopsDB']->isResultSet($result)) {
+    $result = $GLOBALS['xoopsDB']->query($query, (int)$options[1], 0);
+    if (!$result) {
         //xoops_error($GLOBALS['xoopsDB']->error());
         return $block;
     }
     $author = [];
-    while (false !== ($row = $GLOBALS['xoopsDB']->fetchArray($result))) {
+    while (false !== ($row = (($GLOBALS['xoopsDB']->isResultSet($result) && ($result instanceof \mysqli_result)) ? $GLOBALS['xoopsDB']->fetchArray($result) : false))) {
         $author[$row['author']]['count'] = $row['count'];
     }
     if (count($author) < 1) {
         return $block;
     }
     require_once \dirname(__DIR__) . '/include/functions.user.php';
-    $author_name = newbbGetUnameFromIds(array_keys($author), (int)(isset($newbbConfig['show_realname'])??0));
+    $author_name = newbbGetUnameFromIds(array_keys($author), $newbbConfig['show_realname']);
     foreach (array_keys($author) as $uid) {
-        $author[$uid]['name'] = htmlspecialchars((string)$author_name[$uid], ENT_QUOTES | ENT_HTML5);
+        $author[$uid]['name'] = htmlspecialchars((string) $author_name[$uid], ENT_QUOTES | ENT_HTML5);
     }
     $block['authors']   = &$author;
     $block['disp_mode'] = $options[3]; // 0 - full view; 1 - lite view;
@@ -930,7 +928,7 @@ function b_newbb_custom($options)
     // if no newbb module block set, we have to include the language file
     xoops_loadLanguage('blocks', 'newbb');
 
-    $options = explode('|', $options);
+    $options = explode('|', (string) $options);
     $block   = b_newbb_show($options);
     if (count($block['topics']) < 1) {
         return false;
@@ -951,7 +949,7 @@ function b_newbb_custom_topic($options)
     // if no newbb module block set, we have to include the language file
     $helper->loadLanguage('blocks');
 
-    $options = explode('|', $options);
+    $options = explode('|', (string) $options);
     $block   = b_newbb_topic_show($options);
     if (count($block['topics']) < 1) {
         return false;
@@ -972,7 +970,7 @@ function b_newbb_custom_post($options)
     // if no newbb module block set, we have to include the language file
     $helper->loadLanguage('blocks');
 
-    $options = explode('|', $options);
+    $options = explode('|', (string) $options);
     $block   = b_newbb_post_show($options);
     if (count($block['topics']) < 1) {
         return false;
@@ -993,7 +991,7 @@ function b_newbb_custom_author($options)
     // if no newbb module block set, we have to include the language file
     $helper->loadLanguage('blocks');
 
-    $options = explode('|', $options);
+    $options = explode('|', (string) $options);
     $block   = b_newbb_author_show($options);
     if (count($block['authors']) < 1) {
         return false;
