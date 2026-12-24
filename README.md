@@ -1,12 +1,12 @@
-# NewBB 5.1.1
+# NewBB 5.1.2
 
 Create discussion forums with group permissions, moderated topics, attachments and optional polls.
 
 **Requires PHP 8.2 or later and XOOPS 2.7.5 or later.**
 
-## 5.1.1 Final
+## 5.1.2 Final
 
-This release closes a security hole. Please update every site with NewBB.
+This release contains important security improvements and repairs the update of 5.1.1. We recommend that every site with NewBB updates soon.
 
 ## 5.1.0 Final
 

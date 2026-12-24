@@ -1,5 +1,10 @@
 <h1>NewBB changelog</h1>
 
+<h2>5.1.2 Final [2026-12-24]</h2>
+
+- The update under System > Modules works again. In 5.1.1 it stopped with an error, because a file with the table definitions was missing.
+- Improved permission handling in the moderation of topics and posts.
+
 <h2>5.1.1 Final [2026-12-24]</h2>
 
 - security: Unknown short addresses open the forum index. Please update every site with NewBB.
