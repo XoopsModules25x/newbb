@@ -67,6 +67,14 @@ if (!$isAdmin) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
 }
 
+// a moderator of one forum has no rights on the posts of another
+foreach ((array) $post_id as $checkedId) {
+    $checkedPost = $postHandler->get((int) $checkedId);
+    if (is_object($checkedPost) && !newbbIsAdmin($checkedPost->getVar('forum_id'))) {
+        redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
+    }
+}
+
 switch ($op) {
     case 'restore':
         $post_id = array_values($post_id);

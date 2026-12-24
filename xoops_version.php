@@ -14,7 +14,7 @@ $moduleDirName = basename(__DIR__);
 $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
 
 $modversion = [
-    'version'             => '5.1.1',
+    'version'             => '5.1.2',
     'module_status'       => 'Final',
     'module_github_repository' => 'mambax7/newbb',
     'release_date'        => '2026/12/24',

@@ -54,6 +54,12 @@ $isAdmin = newbbIsAdmin($forum_id);
 if (!$isAdmin) {
     redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
 }
+// a moderator of one forum has no rights on the topics of another
+foreach ($topicHandler->getAll(new \Criteria('topic_id', array_map('intval', $topic_id), 'IN')) as $checkedTopic) {
+    if (!newbbIsAdmin($checkedTopic->getVar('forum_id'))) {
+        redirect_header(XOOPS_URL . '/index.php', 2, _MD_NEWBB_NORIGHTTOACCESS);
+    }
+}
 switch ($op) {
     case 'restore':
         $forums       = [];
