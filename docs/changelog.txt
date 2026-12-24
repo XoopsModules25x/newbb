@@ -1,5 +1,9 @@
 <h1>NewBB changelog</h1>
 
+<h2>5.1.1 Final [2026-12-24]</h2>
+
+- security: Unknown short addresses open the forum index. Please update every site with NewBB.
+
 <h2>5.1.0 Final [2026-12-21]</h2>
 
 - Display guest names without the default anonymous prefix and keep the site label for unnamed guests.

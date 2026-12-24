@@ -14,10 +14,10 @@ $moduleDirName = basename(__DIR__);
 $moduleDirNameUpper = \mb_strtoupper($moduleDirName);
 
 $modversion = [
-    'version'             => '5.1.0',
+    'version'             => '5.1.1',
     'module_status'       => 'Final',
     'module_github_repository' => 'mambax7/newbb',
-    'release_date'        => '2026/12/21',
+    'release_date'        => '2026/12/24',
     'testdata_sets'       => true,
     'release_file'        => XOOPS_URL . '/modules/' . $moduleDirName . '/docs/changelog.txt',
     'name'                => _MI_NEWBB_NAME,
